@@ -237,7 +237,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 15px 24px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   border-bottom: 1px solid #ededf0;
 }
@@ -741,7 +741,7 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  font-size: 11px;
+  font-size: 12px;
   margin-bottom: 16px;
 }
 .footer {
@@ -877,7 +877,7 @@
     gap: 18px;
   }
   .caption {
-    font-size: 11px;
+    font-size: 12px;
   }
   .product {
     margin-top: 32px;
@@ -885,7 +885,7 @@
   }
   .productBar {
     padding: 12px 16px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .productBar strong {
     font-size: 13px;
@@ -1207,7 +1207,7 @@
 @media(max-width:500px) { .handover dl > div { grid-template-columns: 1fr; gap: 8px; } }
 .showcaseIndex {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -1239,7 +1239,7 @@
   height: 22px;
 }
 .showcaseNotes .visualCaption {
-  font-size: 10px;
+  font-size: 12px;
   max-width: 210px;
   line-height: 1.7;
 }
@@ -1396,7 +1396,7 @@
 .split .storyCaption {
   margin: 12px 0 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
 }
 @media (max-width: 1100px) {
@@ -1491,7 +1491,7 @@
     background-position: 75% center;
   }
   .heroHeading .eyebrow {
-    font-size: 10px;
+    font-size: 12px;
     max-width: 240px;
     line-height: 1.7;
     margin-bottom: 20px;
@@ -1615,3 +1615,17 @@
 @media(max-width:900px) { .experience .umkmPrices .priceCard:nth-child(2) { transform:none; }.experience .wash { padding-block:80px; } }
 @media(max-width:650px) { .experience .studioServices { width:calc(100% - 36px);padding:42px 24px;margin-block:40px 15px; }.experience .studioServices .sectionHead h2 { font-size:34px; }.experience .studioServices .three > .feature:nth-child(n) { padding:24px 0; }.experience .studioServices .feature p { font-size:14px;line-height:1.7; }.experience .studioServices .sectionHead p { font-size:15px; }.experience .umkmPrices .priceCard { padding:28px 24px; }.experience .handover { padding-block:45px; } }
 @media(prefers-reduced-motion:reduce) { .experience .processPhoto { animation:none;transform:none; } }
+
+
+/* Unslop craft pass — WUUS, 4 November 2026. */
+.site{background:#f7f2e8;--line:#d5cec2;--wash:#fffdf8;--blue:#eee9df}.header{background:#fffcf6;border-color:#d5cec2}.formCard,.reviewInfo,.priceCard,.feature,.conceptTile{background-image:none;box-shadow:none}.reviewMain .hero{background:#eee9df;background-image:none}.footer{background:#1c2e43;color:#f7f2e8}.footer .brand,.footerLinks a{color:inherit}.footerTop>div>p{color:#d4dce5}.footerBottom{color:#d4dce5;border-color:#ffffff24}.experience{background:var(--studio-paper)}.experience .wash::before{display:none}
+
+
+/* Unslop craft pass — WUUS, 4 November 2026. */
+.legal{max-width:76ch;font-size:16px;line-height:1.8}.legal h1,.reviewMain h1{letter-spacing:-.02em;font-weight:500}.eyebrow{letter-spacing:0;text-transform:none}.reviewMain{padding-block:48px 80px}.reviewMain .hero{padding:48px 32px;margin-bottom:32px}.formCard{padding:32px;border:1px solid var(--line);border-radius:12px}.reviewLayout{gap:32px}.formField label{font-size:14px}.formField input,.formField select,.formField textarea{font-size:16px}.feature h3{font-weight:500}.brand{font-weight:600}@media(max-width:650px){.reviewMain{padding-block:32px 56px}.reviewMain .hero,.formCard{padding:24px}.container{width:calc(100% - 40px)}.legal{line-height:1.8}}
+
+
+/* Unslop craft pass — WUUS, 4 November 2026. */
+.experience .processPhoto{animation:none;transform:none}
+
+.footer a,.footer a:hover{color:#f7f2e8}.footer .brandArtwork{filter:brightness(0) invert(1)}.legal h2{font-weight:500;letter-spacing:0}.site .footer a{min-height:36px}.site .footerLinks{gap:24px}.site .footerTop,.site .footerBottom{gap:24px}

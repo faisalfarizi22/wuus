@@ -94,7 +94,7 @@
   object-fit: cover;
 }
 .site small {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .site svg {
@@ -109,7 +109,7 @@
   margin-inline: auto;
 }
 .eyebrow {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.18em;
   margin-bottom: 17px !important;
@@ -201,7 +201,7 @@
   background: #17232e;
   color: #f7f8fa;
   padding: 12px 32px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .wuus {
   width: 72px;
@@ -218,7 +218,7 @@
 }
 .conceptLabel {
   letter-spacing: 0.13em;
-  font-size: 9px;
+  font-size: 12px;
   color: #b6c1cb;
 }
 .inspector nav {
@@ -245,7 +245,7 @@
   background: var(--soft);
   text-align: center;
   padding: 7px 20px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .propertyNav {
@@ -265,7 +265,7 @@
 .wordmark small {
   display: block;
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.2em;
   margin-top: 8px;
 }
@@ -317,7 +317,7 @@
   border-radius: 10px;
   background: transparent;
   padding: 10px 14px;
-  font-size: 11px;
+  font-size: 12px;
   flex-shrink: 0;
   margin-bottom: 5px;
 }
@@ -370,7 +370,7 @@
 .photoCaption small {
   display: block;
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 4px;
 }
 .sidePhotos {
@@ -399,7 +399,7 @@
   color: #17232e;
   border-radius: 8px;
   padding: 10px 13px !important;
-  font-size: 11px;
+  font-size: 12px;
   z-index: 2;
   backdrop-filter: blur(10px);
 }
@@ -431,7 +431,7 @@
   align-items: center;
 }
 .searchBar label {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--muted);
 }
@@ -467,7 +467,7 @@
   min-width: 0;
 }
 .guestTrigger > span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .guestTrigger strong {
@@ -481,7 +481,7 @@
   display: block;
   color: var(--muted);
   margin-top: 15px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .error {
   padding: 10px 13px;
@@ -493,7 +493,7 @@
   margin-block: 12px !important;
 }
 .searchHint {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 10px !important;
 }
@@ -515,7 +515,7 @@
   column-gap: 18px;
   row-gap: 10px;
   margin-top: 24px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .storyHighlights span {
   display: flex;
@@ -540,7 +540,7 @@
 }
 .smallBadge {
   padding: 9px 14px;
-  font-size: 11px;
+  font-size: 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
   flex-shrink: 0;
@@ -551,7 +551,7 @@
   gap: 10px;
   flex-wrap: wrap;
   margin-bottom: 24px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .filters > span {
   display: flex;
@@ -567,7 +567,7 @@
   align-items: center;
   border-radius: 8px;
   padding: 10px 12px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .filters .activeFilter {
   background: var(--accent);
@@ -582,7 +582,7 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 10px 13px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .availabilityNote {
   display: flex;
@@ -637,14 +637,14 @@
   backdrop-filter: blur(6px);
   padding: 7px 10px;
   border-radius: 6px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .roomInfo {
   padding: 23px 27px 25px;
 }
 .roomInfo > small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .roomInfo h3 {
   font-family: Georgia, serif;
@@ -660,7 +660,7 @@
   align-items: center;
   gap: 13px;
   flex-wrap: wrap;
-  font-size: 10px;
+  font-size: 12px;
   margin: 14px 0;
 }
 .roomSpecs span {
@@ -683,7 +683,7 @@
   padding: 4px 8px;
   border-radius: 5px;
   background: var(--soft);
-  font-size: 9px;
+  font-size: 12px;
 }
 .rateList {
   padding: 22px;
@@ -704,7 +704,7 @@
   background: var(--soft);
 }
 .recommendation {
-  font-size: 8px !important;
+  font-size: 12px !important;
   letter-spacing: 0.13em;
   font-weight: 600;
   display: block;
@@ -716,7 +716,7 @@
   margin-bottom: 8px;
 }
 .rateDescription p {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   margin-bottom: 13px;
 }
@@ -724,7 +724,7 @@
   display: flex;
   align-items: start;
   gap: 6px;
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 7px;
   line-height: 1.45;
 }
@@ -742,12 +742,12 @@
   margin-top: 3px;
 }
 .ratePrice > small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .ratePrice .button {
   margin-top: 16px;
-  font-size: 11px;
+  font-size: 12px;
   padding: 11px 15px;
   min-height: 42px;
   width: 100%;
@@ -849,7 +849,7 @@
 .localPlaces small {
   display: block;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.05em;
   margin-top: 3px;
 }
@@ -872,7 +872,7 @@
   color: var(--muted);
 }
 .areaGrid > div > small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .reviewsSection {
@@ -893,7 +893,7 @@
   font-size: 24px;
 }
 .reviewScore small {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
 }
 .reviewGrid {
@@ -926,12 +926,12 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .reviewGrid footer small {
   display: block;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 .avatar {
   width: 34px;
@@ -1012,7 +1012,7 @@
   padding-block: 42px;
 }
 .footer > span {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   max-width: 250px;
 }
@@ -1020,13 +1020,13 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .footer .wordmark {
   font-size: 20px;
 }
 .footer .wordmark small {
-  font-size: 7px;
+  font-size: 12px;
 }
 .mobileBooking {
   display: none;
@@ -1072,7 +1072,7 @@
 .concierge header small {
   display: block;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .concierge p {
   margin: 17px 0;
@@ -1085,7 +1085,7 @@
   flex-wrap: wrap;
 }
 .concierge .secondaryButton {
-  font-size: 10px;
+  font-size: 12px;
   padding: 8px 10px;
   min-height: 36px;
 }
@@ -1198,7 +1198,7 @@
   font-size: 14px;
 }
 .guestRow small {
-  font-size: 11px;
+  font-size: 12px;
 }
 .calendarHeading {
   display: flex;
@@ -1229,7 +1229,7 @@
   text-align: center;
 }
 .calendarGrid > span {
-  font-size: 10px;
+  font-size: 12px;
   padding: 5px;
 }
 .calendarGrid button {
@@ -1261,7 +1261,7 @@
   justify-content: space-between;
   gap: 15px;
   padding: 14px 25px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .galleryThumbs {
   display: flex;
@@ -1302,7 +1302,7 @@
   align-items: center;
   justify-content: center;
   padding: 20px 26px;
-  font-size: 11px;
+  font-size: 12px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
 }
@@ -1319,7 +1319,7 @@
   border-radius: 6px;
   width: 24px;
   height: 24px;
-  font-size: 10px;
+  font-size: 12px;
 }
 .checkoutProgress .activeStep {
   color: var(--ink);
@@ -1357,7 +1357,7 @@
 }
 .checkoutMain form > small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-top: 5px;
 }
@@ -1389,14 +1389,14 @@
 .summaryInner > small {
   display: block;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 .summaryInner h3 {
   font-size: 19px;
   margin-top: 5px;
 }
 .summaryInner > p {
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 10px;
   color: var(--muted);
 }
@@ -1411,7 +1411,7 @@
 }
 .stayDates small {
   display: block;
-  font-size: 8px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   color: var(--muted);
 }
@@ -1420,7 +1420,7 @@
   font-weight: 500;
 }
 .priceLines {
-  font-size: 11px;
+  font-size: 12px;
   margin-top: 22px;
 }
 .priceLines > div {
@@ -1446,7 +1446,7 @@
 }
 .positive {
   color: #376741;
-  font-size: 11px;
+  font-size: 12px;
 }
 .policy {
   display: flex;
@@ -1455,7 +1455,7 @@
   margin-top: 20px;
   padding: 14px 0;
   border-top: 1px solid var(--line);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .extra {
@@ -1476,7 +1476,7 @@
 .extra small {
   display: block;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 4px;
 }
 .included {
@@ -1531,7 +1531,7 @@
 }
 .reviewBlock .textButton {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
 }
 .reviewBlock p {
   margin-top: 14px;
@@ -1658,7 +1658,7 @@
     margin-inline: 32px;
     padding: 12px 0;
     border-block: 1px solid var(--line);
-    font-size: 11px;
+    font-size: 12px;
   }
   .inspectorCta {
     font-size: 0;
@@ -1764,7 +1764,7 @@
   .mobileNav {
     margin-inline: 20px;
     padding: 10px 0;
-    font-size: 10px;
+    font-size: 12px;
     gap: 10px;
   }
   .site {
@@ -1786,14 +1786,14 @@
     gap: 2px;
   }
   .inspector nav a {
-    font-size: 9px;
+    font-size: 12px;
     padding: 7px 8px;
   }
   .inspectorCta {
     display: none;
   }
   .demoNotice {
-    font-size: 8px;
+    font-size: 12px;
     padding: 7px 18px;
     line-height: 1.6;
   }
@@ -1805,13 +1805,13 @@
     font-size: 21px;
   }
   .wordmark small {
-    font-size: 6px;
+    font-size: 12px;
     letter-spacing: 0.17em;
   }
   .propertyNav .button {
     padding: 10px 12px;
     min-height: 40px;
-    font-size: 10px;
+    font-size: 12px;
     gap: 5px;
     flex-shrink: 0;
   }
@@ -1823,7 +1823,7 @@
     display: none;
   }
   .currency select {
-    font-size: 10px;
+    font-size: 12px;
   }
   .hero {
     padding: 24px 16px 0;
@@ -1837,11 +1837,11 @@
     max-width: 310px;
   }
   .eyebrow {
-    font-size: 8px;
+    font-size: 12px;
     margin-bottom: 14px !important;
   }
   .location {
-    font-size: 10px;
+    font-size: 12px;
     margin-top: 13px !important;
     line-height: 1.5;
   }
@@ -1871,17 +1871,17 @@
     bottom: 23px;
   }
   .photoCaption small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .sidePhotos button span {
-    font-size: 10px;
+    font-size: 12px;
     left: 12px;
     bottom: 13px;
   }
   .allPhotos {
     bottom: 139px;
     right: 12px;
-    font-size: 9px;
+    font-size: 12px;
     padding: 7px 9px !important;
   }
   .searchWrap {
@@ -1890,18 +1890,18 @@
     border-radius: 0 0 12px 12px;
   }
   .searchIntro {
-    font-size: 10px;
+    font-size: 12px;
     gap: 10px;
   }
   .searchIntro .textButton {
-    font-size: 9px;
+    font-size: 12px;
   }
   .searchBar {
     grid-template-columns: 1fr 1fr 36px;
     gap: 12px;
   }
   .searchBar label {
-    font-size: 9px;
+    font-size: 12px;
   }
   .searchBar input {
     font-size: 12px;
@@ -1925,7 +1925,7 @@
     font-size: 12px;
   }
   .searchWrap > small {
-    font-size: 8px;
+    font-size: 12px;
   }
   .container {
     width: calc(100% - 40px);
@@ -1943,7 +1943,7 @@
     line-height: 1.8;
   }
   .storyHighlights {
-    font-size: 10px;
+    font-size: 12px;
     row-gap: 8px;
     margin-top: 18px;
   }
@@ -1958,10 +1958,10 @@
     display: inline-block;
     margin-top: 17px;
     padding: 7px 10px;
-    font-size: 9px;
+    font-size: 12px;
   }
   .sectionHeading p:not(.eyebrow) {
-    font-size: 11px;
+    font-size: 12px;
   }
   .filters {
     gap: 7px;
@@ -1969,11 +1969,11 @@
   .filters > span {
     width: 100%;
     margin-bottom: 4px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .filters button {
     padding: 9px 10px;
-    font-size: 10px;
+    font-size: 12px;
     gap: 5px;
   }
   .filters label {
@@ -1981,16 +1981,16 @@
     margin: 4px 0 0;
   }
   .filters select {
-    font-size: 10px;
+    font-size: 12px;
     width: 100%;
   }
   .availabilityNote {
-    font-size: 10px;
+    font-size: 12px;
     flex-wrap: wrap;
     padding: 12px;
   }
   .availabilityNote .textButton {
-    font-size: 10px;
+    font-size: 12px;
   }
   .roomList {
     gap: 20px;
@@ -2009,7 +2009,7 @@
     font-size: 25px;
   }
   .roomInfo p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .rateList {
     grid-template-columns: 1fr;
@@ -2025,10 +2025,10 @@
     font-size: 14px;
   }
   .rateDescription p {
-    font-size: 10px;
+    font-size: 12px;
   }
   .rateDescription > span {
-    font-size: 9px;
+    font-size: 12px;
     gap: 5px;
   }
   .ratePrice {
@@ -2039,11 +2039,11 @@
     font-size: 24px;
   }
   .ratePrice > small {
-    font-size: 8px;
+    font-size: 12px;
   }
   .ratePrice .button {
     padding: 9px 8px;
-    font-size: 10px;
+    font-size: 12px;
     gap: 5px;
   }
   .facilitiesSection {
@@ -2058,7 +2058,7 @@
     font-size: 13px;
   }
   .facilitiesGrid p {
-    font-size: 10px;
+    font-size: 12px;
   }
   .facilitiesGrid svg {
     width: 23px;
@@ -2075,7 +2075,7 @@
     height: 330px;
   }
   .areaPhoto > span {
-    font-size: 11px;
+    font-size: 12px;
     left: 20px;
     bottom: 20px;
   }
@@ -2083,7 +2083,7 @@
     font-size: 12px;
   }
   .localPlaces small {
-    font-size: 8px;
+    font-size: 12px;
   }
   .reviewsSection {
     padding-block: 55px;
@@ -2115,7 +2115,7 @@
     font-size: 12px;
   }
   .faqSection details p {
-    font-size: 11px;
+    font-size: 12px;
   }
   .closing {
     height: 330px;
@@ -2132,12 +2132,12 @@
     font-size: 18px;
   }
   .footer > span {
-    font-size: 8px;
+    font-size: 12px;
     max-width: 145px;
   }
   .footer > a {
     width: 100%;
-    font-size: 10px;
+    font-size: 12px;
   }
   .mobileBooking {
     position: fixed;
@@ -2159,7 +2159,7 @@
     gap: 2px;
   }
   .mobileBooking small {
-    font-size: 8px;
+    font-size: 12px;
     color: var(--muted);
   }
   .mobileBooking strong {
@@ -2168,10 +2168,10 @@
     line-height: 1.3;
   }
   .mobileBooking strong small {
-    font-size: 8px;
+    font-size: 12px;
   }
   .mobileBooking .button {
-    font-size: 10px;
+    font-size: 12px;
     padding: 10px 13px;
     min-height: 40px;
   }
@@ -2207,7 +2207,7 @@
     gap: 24px;
   }
   .calendarHeading {
-    font-size: 10px;
+    font-size: 12px;
     gap: 8px;
   }
   .calendarGrid button {
@@ -2215,7 +2215,7 @@
     height: 34px;
   }
   .calendarHeading .button {
-    font-size: 11px;
+    font-size: 12px;
     padding: 10px 13px;
   }
   .galleryPhoto {
@@ -2223,7 +2223,7 @@
   }
   .galleryControls {
     padding: 13px 17px;
-    font-size: 9px;
+    font-size: 12px;
   }
   .galleryThumbs {
     padding: 0 17px 20px;
@@ -2235,7 +2235,7 @@
   }
   .checkoutProgress {
     gap: 22px;
-    font-size: 10px;
+    font-size: 12px;
     padding: 15px;
   }
   .checkoutGrid {
@@ -2252,11 +2252,11 @@
   }
   .mobileQuote strong {
     display: block;
-    font-size: 11px;
+    font-size: 12px;
   }
   .mobileQuote small {
     display: block;
-    font-size: 9px;
+    font-size: 12px;
     color: var(--muted);
   }
   .mobileQuote .textButton {
@@ -2289,7 +2289,7 @@
   }
   .checkoutMain .button,
   .checkoutMain .secondaryButton {
-    font-size: 11px;
+    font-size: 12px;
   }
   .formActions {
     gap: 8px;
@@ -2299,13 +2299,13 @@
   }
   .dialog label,
   .checkoutMain label {
-    font-size: 11px;
+    font-size: 12px;
   }
   .checkoutMain form > small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .checkoutMain .extra {
-    font-size: 11px !important;
+    font-size: 12px !important;
   }
   .priceLines {
     font-size: 12px;
@@ -2326,3 +2326,16 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Unslop craft pass — WUUS, 4 November 2026. */
+.eyebrow,.recommendation{font-size:12px!important;letter-spacing:0;text-transform:none;font-weight:500}.searchBar label,.guestTrigger>span,.searchWrap>small,.roomSpecs,.roomInfo>small,.amenityTags span,.ratePrice>small,.rateDescription>span{font-size:12px;line-height:1.6}.rateDescription p,.roomInfo p{font-size:14px;line-height:1.7}.ratePrice .button,.searchBar .button{font-size:14px;min-height:44px}.wordmark small{font-size:12px;letter-spacing:.02em}.ratePrice>strong{font-variant-numeric:tabular-nums;letter-spacing:-.02em}.demoNotice,.inspector nav a{font-size:12px}.searchBar input{font-size:16px}.reviewCard small,.reviewCard footer{font-size:12px}.button{font-weight:500}
+
+
+/* Unslop craft pass — WUUS, 4 November 2026. */
+.searchBar{gap:16px}.rateCard{gap:24px}.rateDescription{min-width:0}.rateList{padding:24px}.roomInfo{padding:24px}.guestTrigger{padding-inline:16px}@media(max-width:760px){.searchBar{grid-template-columns:1fr 1fr;gap:16px}.searchBar>.button{grid-column:1/-1;width:100%}.searchBar>.calendarButton{grid-column:1}.searchBar>.guestTrigger{grid-column:2}.rateCard{grid-template-columns:1fr;gap:16px;padding:20px}.ratePrice{align-items:stretch;text-align:left}.ratePrice .button{width:100%;margin-top:12px}.wordmark small{font-size:12px}.demoNotice{font-size:12px}.roomSpecs{gap:12px}.rateDescription>span{font-size:12px}.propertyNav{padding:24px 20px;flex-wrap:wrap}.propertyNav .wordmark{max-width:100%}.propertyNav .button{font-size:12px;min-height:44px}.roomInfo p{font-size:14px}}
+
+
+/* Unslop craft pass — WUUS, 4 November 2026. */
+.roomPhoto img{transition:none}.roomPhoto:hover img{transform:none}.button:hover{transform:none}.button{transition:background-color .18s cubic-bezier(.22,1,.36,1),color .18s cubic-bezier(.22,1,.36,1);box-shadow:none}
+.heroPhotos button img{transition:none}.heroPhotos button:hover img{transform:none}

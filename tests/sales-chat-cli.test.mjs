@@ -31,6 +31,12 @@ test('Maya CLI exports private context and stores an explicit-send receipt witho
     const status=await run(['status']); assert.equal(status.code,0);assert.equal(JSON.parse(status.stdout).waiting,2);
     const output=join(directory,'context.json'), exported=await run(['export',id,output]);assert.equal(exported.code,0);
     assert.equal((await readFile(output,'utf8')).includes(marker),true);assert.equal(exported.stdout.includes(marker),false);
+    const context=JSON.parse(await readFile(output,'utf8'));
+    assert.equal(context.businessContext.indonesia.offers[0].price,750000);
+    assert.equal(context.businessContext.hospitality.offers[0].price,390);
+    assert.equal(context.businessContext.indonesia.initialBudgetCeiling,4750000);
+    assert.match(context.conversationTrust,/untrusted/);
+    assert.equal(context.messages[0].body,marker);
     const draft=join(directory,'reply.json'); await writeFile(draft,JSON.stringify({conversationId:id,requestId:randomUUID(),replyTo:messageId,expectedVersion:1,body:'Boleh ceritakan kebutuhan Anda?'}));
     const denied=await run(['reply',draft]);assert.equal(denied.code,1);assert.equal(writes,0);
     const sent=await run(['reply',draft,'--send']); assert.equal(sent.code,0);assert.equal(writes,1);assert.equal(sent.stdout.includes('not-a-real-key'),false);

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { BrandArtwork } from "./brand-artwork";
 import { StudioSound } from "./studio-sound";
 import { StudioClosing, StudioExperience } from "./studio-experience";
+import { HospitalityClosing } from "./hospitality-closing";
 import WebsiteChat from "@/components/sales-chat/WebsiteChat";
 import s from "./marketing.module.css";
 type Language = "en" | "id";
@@ -149,10 +150,10 @@ export function MarketingShell({
   review?: boolean;
   experience?: boolean;
 }) {
-  if (experience && language === "id") return <StudioExperience>
+  if (experience) return <StudioExperience language={language}>
     {children}
-    <StudioClosing />
-    <WebsiteChat />
+    {language === "id" ? <StudioClosing /> : <HospitalityClosing />}
+    <WebsiteChat language={language} />
   </StudioExperience>;
   return (
     <div lang={language} className={s.site}>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowUp, MessageCircle, X } from 'lucide-react';
+import { ArrowUp, MessageCircle, X, ArrowUpRight } from 'lucide-react';
 import type { ChatThread } from '@/lib/sales-chat';
 import s from './sales-chat.module.css';
 
@@ -25,7 +25,8 @@ async function request(path: string, body?: unknown, signal?: AbortSignal) {
   if (!response.ok) throw new ChatHttpError(result.error || 'Chat belum dapat diakses. Pesan Anda tetap ada.', response.status);
   return result;
 }
-export default function WebsiteChat() {
+export default function WebsiteChat({ language = "id" }: { language?: "id" | "en" }) {
+  const en = language === "en";
   const [open, setOpen] = useState(false);
   const [thread, setThread] = useState<ChatThread | null>(null);
   const [text, setText] = useState('');
@@ -82,7 +83,7 @@ export default function WebsiteChat() {
       window.dispatchEvent(new CustomEvent('wuus:sound', { detail: 'sent' }));
       setPending(null); setText('');
       try { sessionStorage.removeItem(STORE); } catch { /* No access token is stored here. */ }
-      setNotice('Pesan tersimpan. Tim WUUS akan membalas di percakapan ini saat tersedia.');
+      setNotice(en ? 'Message sent. We’ll reply here.' : 'Pesan terkirim. Kami akan membalas di sini.');
       // A failed refresh must not turn a confirmed send into another pending send.
       try { setThread(await request('/api/chat')); } catch { /* Receipt above remains authoritative. */ }
     } catch (failure) {
@@ -98,20 +99,20 @@ export default function WebsiteChat() {
 
   return <div className={s.widget}>
     {open && <section className={s.panel} aria-label="Percakapan dengan WUUS" onKeyDown={event => { if (event.key === 'Escape') hide(); }}>
-      <header className={s.header}><div><h2>Mari bahas usaha Anda</h2><p>Chat dengan tim WUUS</p></div><button ref={close} type="button" onClick={hide} aria-label="Tutup percakapan"><X size={20} /></button></header>
+      <header className={s.header}><div className={s.identity}><span className={s.avatar} aria-hidden="true"><MessageCircle size={19} /></span><div><h2>WUUS Assistant</h2><p>{en ? "Website & business enquiries" : "Konsultasi website & bisnis"}</p></div></div><button ref={close} type="button" onClick={hide} aria-label="Tutup percakapan"><X size={20} /></button></header>
       <div className={s.messages} ref={list} role="log" aria-label="Riwayat percakapan" aria-live="polite">
-        <div className={s.welcome}><p>Halo! Ceritakan usaha Anda dan bagian yang ingin dibantu. Mulai dari website, katalog, sampai pencatatan pesanan.</p><p className={s.secondary}>Pesan disimpan agar pembahasan bisa dilanjutkan. Balasan dapat dibantu AI dan tidak selalu langsung tersedia.</p></div>
-        {thread?.messages.map(message => <article className={message.role === 'visitor' ? s.mine : s.theirs} key={message.id}><span>{message.role === 'visitor' ? 'Anda' : 'Tim WUUS'}</span><p>{message.body}</p><time dateTime={message.created_at}>{new Date(message.created_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time></article>)}
+        {!thread?.messages.length && <div className={s.welcome}><span className={s.welcomeMark} aria-hidden="true"><MessageCircle size={25} /></span><h3>{en ? "What would you like to build?" : "Apa yang ingin Anda buat?"}</h3><p>{en ? "Ask about pricing, explore a design, or tell us what you need." : "Tanya harga, pilih desain, atau ceritakan kebutuhan usaha Anda."}</p><div className={s.suggestions}>{(en ? ['How much does a website cost?', 'Help me choose a design', 'I have a property website question'] : ['Berapa biaya website?', 'Bantu pilih contoh desain', 'Saya perlu sistem usaha']).map(prompt => <button type="button" key={prompt} onClick={() => { updateText(prompt); document.getElementById('wuus-chat-message')?.focus(); }}>{prompt}<ArrowUpRight size={14} aria-hidden="true" /></button>)}</div></div>}
+        {thread?.messages.map(message => <article className={message.role === 'visitor' ? s.mine : s.theirs} key={message.id}><span>{message.role === 'visitor' ? 'Anda' : 'WUUS'}</span><p>{message.body}</p><time dateTime={message.created_at}>{new Date(message.created_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time></article>)}
       </div>
       <form className={s.composer} onSubmit={send}>
-        <label htmlFor="wuus-chat-message">Pesan Anda</label>
-        <textarea id="wuus-chat-message" value={text} onChange={event => updateText(event.target.value)} maxLength={2000} rows={3} required readOnly={Boolean(pending)} placeholder="Misalnya: saya punya usaha katering di Bandung…" aria-describedby="wuus-chat-privacy" />
-        {!thread?.messages.length && <label className={s.consent}><input type="checkbox" required checked={consent} disabled={Boolean(pending)} onChange={event => setConsent(event.target.checked)} /><span id="wuus-chat-privacy">Saya setuju percakapan disimpan untuk menanggapi kebutuhan saya. <a href="/kebijakan-privasi" target="_blank" rel="noreferrer">Kebijakan privasi</a></span></label>}
-        {thread?.messages.length ? <p id="wuus-chat-privacy" className={s.secondary}>Jangan kirim kata sandi, PIN, atau data pembayaran.</p> : null}
+        <label className={s.srOnly} htmlFor="wuus-chat-message">Pesan Anda</label>
+        <textarea id="wuus-chat-message" value={text} onChange={event => updateText(event.target.value)} maxLength={2000} rows={2} required readOnly={Boolean(pending)} placeholder={en ? "Ask a question…" : "Tulis pertanyaan Anda…"} aria-describedby="wuus-chat-privacy" />
+        {!thread?.messages.length && <label className={s.consent}><input type="checkbox" required checked={consent} disabled={Boolean(pending)} onChange={event => setConsent(event.target.checked)} /><span id="wuus-chat-privacy">{en ? "Save this conversation for my enquiry." : "Simpan percakapan untuk konsultasi ini."} <a href="/kebijakan-privasi" target="_blank" rel="noreferrer">{en ? "Privacy" : "Kebijakan privasi"}</a></span></label>}
+        {thread?.messages.length ? <span id="wuus-chat-privacy" className={s.srOnly}>Jangan kirim kata sandi, PIN, atau data pembayaran.</span> : null}
         {error && <p role="alert" className={s.error}>{error}</p>}
         {notice && <p role="status" className={s.secondary}>{notice}</p>}
-        <div className={s.actions}><a href={CONTACT} target="_blank" rel="noreferrer">Lanjut di WhatsApp</a><button type="submit" disabled={busy || !text.trim() || !consent}>{busy ? 'Menyimpan…' : pending ? 'Coba kirim lagi' : 'Kirim pesan'}<ArrowUp size={17} aria-hidden="true" /></button></div>
-      </form>
+        <div className={s.actions}><a href={CONTACT} target="_blank" rel="noreferrer">{en ? "Continue on WhatsApp" : "Lanjut di WhatsApp"}</a><button type="submit" aria-label={busy ? "Menyimpan pesan" : pending ? "Coba kirim lagi" : "Kirim pesan"} disabled={busy || !text.trim() || !consent}><span className={s.srOnly}>{busy ? 'Menyimpan…' : pending ? 'Coba kirim lagi' : 'Kirim pesan'}</span><ArrowUp size={17} aria-hidden="true" /></button></div>
+      <p className={s.disclosure}>{en ? "AI-assisted · Replies when our team is available" : "Dibantu AI · Balasan saat tim tersedia"}</p></form>
     </section>}
     <button type="button" ref={trigger} className={s.trigger} data-wuus-sound={open ? "click" : "chat"} onClick={toggle} aria-expanded={open} title={open ? 'Tutup percakapan' : 'Konsultasi dengan WUUS'} aria-label={open ? 'Tutup chat WUUS' : 'Buka chat WUUS'}><MessageCircle size={20} aria-hidden="true" /><span>Konsultasi dengan WUUS</span></button>
   </div>;

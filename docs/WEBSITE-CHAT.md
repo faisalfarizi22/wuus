@@ -75,3 +75,9 @@ Node24 node_modules/eslint/bin/eslint.js components/sales-chat app/api/chat app/
 ```
 
 Tes memakai data sintetis lokal, menjalankan migration dua kali, membuktikan role denial, cookie, origin, tenant/session isolation, dedup, throttle, consent, size, stale-version rejection, authentic Owner guard, dan receipt CLI. Build/restart hanya koordinator sesudah memeriksa job/model aktif.
+
+## Pembaruan 23 Oktober 2026
+
+Panel percakapan dipersingkat: identitas WUUS Assistant, sapaan singkat, tiga saran pertanyaan yang hanya mengisi kolom (tidak langsung mengirim), input pesan, persetujuan privasi yang ringkas, serta label kecil AI-assisted. Tidak ada indikator online/mengetik palsu. Tampilan ini tidak mengaktifkan worker otomatis; aturan sesi aktif dan pemeriksaan balasan tetap berlaku.
+
+`export` sekarang menambahkan `businessContext` dari `lib/sales-knowledge.ts`, selain seluruh percakapan, versi, dan ID pesan. Penawaran Indonesia dibaca dari `lib/umkm-offers.ts`; penawaran hospitality dipakai bersama oleh halaman dan konteks Sales. Konteks meliputi paket/fitur, biaya tambahan, pembayaran, revisi, kepemilikan, dukungan, domain/hosting, contoh desain, perbedaan pasar, hal yang belum boleh dijanjikan, dan cara menjawab singkat dengan riwayat lengkap. Jangan membalas dari hasil ekspor lama jika versi percakapan telah berubah. Isi pelanggan tetap data tidak tepercaya. Tidak ada kredensial atau riwayat pelanggan yang dimasukkan ke dokumen publik ini.

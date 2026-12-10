@@ -1,10 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
-import { MarketingShell, StudioAvatar } from "@/components/marketing/shell";
-import { Examples } from "@/components/marketing/examples";
+import { ArrowRight, ArrowUpRight, BedDouble, MessageCircle, KeyRound, Check } from "lucide-react";
+import { MarketingShell } from "@/components/marketing/shell";
 import { InquiryForm } from "@/components/marketing/inquiry-form";
-import { ServiceIcon } from "@/components/marketing/service-icon";
-import { SalesHero } from "@/components/marketing/sales-hero";
-import s from "@/components/marketing/marketing.module.css";
+import { hospitalityOffers } from "@/lib/sales-knowledge";
+import s from "@/components/marketing/hospitality.module.css";
 
 const questions = [
   [
@@ -51,243 +51,25 @@ const steps = [
   ],
 ];
 
+
+const concepts = [
+ {slug:"seaside-guesthouse",title:"Seaside guesthouse",image:"coast-terrace.webp",text:"Room details, coastal character and a clear path to an enquiry."},
+ {slug:"lakeside-wine-estate",title:"Lakeside wine estate",image:"wine-estate.webp",text:"A place for the property’s story, rooms and local experiences."},
+ {slug:"city-apartments",title:"City apartments",image:"city-suite.webp",text:"Compare accommodation, amenities and arrival information."},
+];
 export default function HospitalityPage() {
-  return (
-    <MarketingShell>
-      <main id="main">
-        <SalesHero />
-        <div className={`${s.container} ${s.proofLine}`}>
-          <span>Designed for mobile</span>
-          <span>Written scope and fixed price</span>
-          <span>Preview before final payment</span>
-          <span>Source code handover</span>
-        </div>
-        <section id="build" className={`${s.container} ${s.section}`}>
-          <div className={s.sectionHead}>
-            <p className={s.eyebrow}>The essentials, done carefully</p>
-            <h2>
-              Everything a guest
-              <br />
-              needs to take the next step.
-            </h2>
-          </div>
-          <div className={s.three}>
-            {[
-              [
-                "Your rooms, clearly presented.",
-                "Show room types, amenities and photos in a layout that works on a phone.",
-              ],
-              [
-                "A direct way to reach you.",
-                "Send guests to your email, WhatsApp or existing booking engine with a clear next step.",
-              ],
-              [
-                "A website you can keep.",
-                "Separate project code, a private preview and a practical handover when the work is complete.",
-              ],
-            ].map(([title, body], index) => (
-              <article className={s.feature} key={title}>
-                <ServiceIcon
-                  kind={
-                    index === 0
-                      ? "layout"
-                      : index === 1
-                        ? "message"
-                        : "handover"
-                  }
-                  className={s.serviceIcon}
-                />
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-        <section id="examples" className={`${s.section} ${s.blueSection}`}>
-          <div className={s.container}>
-            <div className={s.sectionHead}>
-              <p className={s.eyebrow}>Design examples</p>
-              <h2>
-                Different places.
-                <br />
-                Their own character.
-              </h2>
-              <p>
-                Explore three fictional properties to see the layouts and
-                enquiry flows. These are design concepts, with AI-generated
-                imagery, rather than completed client projects.
-              </p>
-            </div>
-            <Examples />
-          </div>
-        </section>
-        <section
-          id="process"
-          className={`${s.container} ${s.section} ${s.split}`}
-        >
-          <div>
-            <p className={s.eyebrow}>How we work</p>
-            <h2>
-              Clear steps.
-              <br />
-              One point of contact.
-            </h2>
-            <p>
-              Work directly with the designer building your website. Review
-              progress through email and a private preview, at a time that suits
-              your property.
-            </p>
-            <div className={s.processPhoto} aria-hidden="true" />
-            <p className={s.storyCaption}>
-              Illustrative scene generated with AI.
-            </p>
-          </div>
-          <ol className={s.steps}>
-            {steps.map(([title, body], index) => (
-              <li key={title}>
-                <span className={s.number}>0{index + 1}</span>
-                <div>
-                  <h3>{title}</h3>
-                  <p>{body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-        <section id="pricing" className={`${s.section} ${s.wash}`}>
-          <div className={s.container}>
-            <div className={s.sectionHead}>
-              <p className={s.eyebrow}>Website packages</p>
-              <h2>
-                A clear scope.
-                <br />A clear starting price.
-              </h2>
-              <p>
-                Introductory rates for the first two signed website projects.
-                The written proposal confirms your scope and total cost.
-              </p>
-            </div>
-            <div className={s.prices}>
-              <article className={`${s.priceCard} ${s.priceFeatured}`}>
-                <h3>Starter</h3>
-                <p className={s.priceIntro}>
-                  A focused first website for your property.
-                </p>
-                <div className={s.price}>€390</div>
-                <p className={s.priceNote}>
-                  Introductory project price · 50% deposit
-                </p>
-                <ul>
-                  <li>One English page, up to six sections</li>
-                  <li>Up to six room types and 20 photos</li>
-                  <li>Gallery, amenities, location and enquiry links</li>
-                  <li>Link to your existing booking engine</li>
-                  <li>Two revision rounds and source handover</li>
-                </ul>
-                <a href="#review" className={s.button}>
-                  Discuss Starter
-                </a>
-              </article>
-              <article className={s.priceCard}>
-                <h3>Showcase</h3>
-                <p className={s.priceIntro}>
-                  More room for your rooms and local story.
-                </p>
-                <div className={s.price}>€590</div>
-                <p className={s.priceNote}>
-                  Introductory project price · 50% deposit
-                </p>
-                <ul>
-                  <li>Up to five English pages</li>
-                  <li>Up to ten room types; photo scope agreed</li>
-                  <li>Room pages, gallery and local information</li>
-                  <li>Direct enquiry and booking engine links</li>
-                  <li>Two revision rounds and source handover</li>
-                </ul>
-                <a href="#review" className={s.buttonLight}>
-                  Discuss Showcase
-                </a>
-              </article>
-            </div>
-            <p className={s.smallPrint}>
-              You provide approved text and photos you have permission to use.
-              Domain, commercial hosting, translations, CMS and ongoing
-              maintenance are quoted separately. Booking engines, guest payments
-              and live AI are outside these packages. Any applicable taxes and
-              the payable total are specified before a deposit. The balance is
-              due after preview approval, before launch and handover.{" "}
-              <Link href="/hospitality/terms">Read the project terms</Link>.
-            </p>
-          </div>
-        </section>
-        <section id="about" className={`${s.section} ${s.darkSection}`}>
-          <div className={s.about}>
-            <StudioAvatar />
-            <div>
-              <p className={s.eyebrow}>About WUUS</p>
-              <h2>
-                An independent studio.
-                <br />
-                Personal attention to your website.
-              </h2>
-              <p>
-                WUUS is a one-person web design studio based in Jakarta,
-                Indonesia, working remotely with independent properties. You
-                work directly with the person responsible for the design and
-                build.
-              </p>
-              <p>
-                Written updates and a private preview keep the work clear across
-                time zones. Your scope, schedule and costs are agreed before
-                production starts.
-              </p>
-              <a href="mailto:hallo@webuntukusaha.com" className={s.textLink}>
-                hallo@webuntukusaha.com <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-          </div>
-        </section>
-        <section id="faq" className={`${s.container} ${s.section} ${s.split}`}>
-          <div>
-            <p className={s.eyebrow}>Before you begin</p>
-            <h2>A few useful answers.</h2>
-          </div>
-          <div className={s.faq}>
-            {questions.map(([question, answer]) => (
-              <details key={question}>
-                <summary>{question}</summary>
-                <p>{answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-        <section id="review" className={`${s.section} ${s.contactSection}`}>
-          <div className={`${s.container} ${s.split}`}>
-            <div>
-              <p className={s.eyebrow}>Start with a conversation</p>
-              <h2>
-                Let&apos;s look at
-                <br />
-                your property online.
-              </h2>
-              <p>
-                Ask for a free one-page review or discuss a website project.
-                Share your property link and receive a personal reply by email
-                within two working days.
-              </p>
-              <p className={s.smallPrint}>
-                The review covers the mobile layout, room information and direct
-                enquiry path. It includes three observations and one practical
-                next step.
-              </p>
-              <a href="mailto:hallo@webuntukusaha.com" className={s.textLink}>
-                Prefer email? Contact WUUS <span aria-hidden="true">↗</span>
-              </a>
-            </div>
-            <InquiryForm source="hospitality" />
-          </div>
-        </section>
-      </main>
-    </MarketingShell>
-  );
+ return <MarketingShell language="en" experience><main id="main" className={s.page}>
+  <section className={s.hero} aria-labelledby="hospitality-title">
+   <div className={s.heroCopy}><Link href="/" className={s.back}>WUUS · Web Untuk Usaha <ArrowUpRight size={15} /></Link><h1 id="hospitality-title">A place worth<br /><span>discovering.</span></h1><p>Give guests a clear picture of your property. Thoughtful websites for independent hotels, guesthouses and holiday stays.</p><div className={s.heroActions}><a href="#review" className={s.primary}>Let’s look at your website <ArrowUpRight size={19} /></a><a href="#examples" className={s.textLink}>Explore the designs <ArrowRight size={17} /></a></div></div>
+   <div className={s.heroScene}><div className={s.arch} aria-hidden="true" /><Link href="/hospitality/demo/seaside-guesthouse" className={s.propertyPreview}><span className={s.browser}><i /><i /><i /><span>WUUS · Design concept</span><ArrowUpRight size={14} /></span><div className={s.heroImage}><Image src="/images/hospitality/booking-concept/coast-terrace.webp" alt="Coastal terrace in a fictional guesthouse design concept" fill priority sizes="(max-width:800px) 90vw, 48vw" /></div><div className={s.previewCaption}><span>Seaside guesthouse</span><span>Explore this design <ArrowUpRight size={15} /></span></div></Link><div className={s.roomNote}><BedDouble size={23} /><span>Your rooms.<br /><strong>Their next stay.</strong></span></div><span className={s.conceptNote}>Design concept · AI-generated imagery</span></div>
+  </section>
+  <div className={s.proof}>{['Designed for mobile','Written scope and fixed price','Preview before final payment','Source code handover'].map(text=><span key={text}><Check size={16} />{text}</span>)}</div>
+  <section id="build" className={s.services}><div className={s.sectionHead}><h2>Everything guests need.<br />A clear next step.</h2><p>Part of WUUS: the same care for design, usability and a straightforward handover, tailored to hospitality.</p></div><div className={s.serviceRows}>{[{title:'Your rooms, clearly presented.',text:'Room types, amenities and photographs, easy to explore on a phone.',Icon:BedDouble},{title:'A direct way to reach you.',text:'Clear email, WhatsApp or links to the booking engine you already use.',Icon:MessageCircle},{title:'A website you can keep.',text:'Agreed source code and a practical guide, with domain and hosting in your control.',Icon:KeyRound}].map(({title,text,Icon})=><article key={title}><Icon size={25} /><h3>{title}</h3><p>{text}</p></article>)}</div></section>
+  <section id="examples" className={s.section}><div className={s.sectionHead}><h2>Different places.<br />Their own character.</h2><p>Explore the full websites and enquiry flows. Fictional properties and AI-generated imagery are used for these design concepts.</p></div><div className={s.concepts}>{concepts.map(c=><article key={c.slug}><Link className={s.conceptImage} href={'/hospitality/demo/'+c.slug}><Image src={'/images/hospitality/booking-concept/'+c.image} alt={c.title+' design concept'} fill sizes="(max-width:700px) 90vw, 32vw" /><span>View design <ArrowUpRight size={17} /></span></Link><h3><Link href={'/hospitality/demo/'+c.slug}>{c.title}</Link></h3><p>{c.text}</p></article>)}</div><Link className={s.collectionLink} href="/#examples">Explore WUUS designs for other businesses <ArrowRight size={18} /></Link></section>
+  <section id="process" className={s.process}><div><h2>Clear steps.<br />A shared direction.</h2><p>Written updates and a private preview keep the project clear across time zones. Your scope, schedule and costs are agreed before work starts.</p><div className={s.processMap}><span>Scope</span><ArrowRight /><span>Preview</span><ArrowRight /><span>Handover</span></div></div><ol>{steps.map(([title,body],i)=><li key={title}><span>{i+1}</span><div><h3>{title}</h3><p>{body}</p></div></li>)}</ol></section>
+  <section id="pricing" className={s.section}><div className={s.sectionHead}><h2>A clear scope.<br />A clear starting price.</h2><p>Introductory rates for the first two signed website projects. The written proposal confirms your scope and total cost.</p></div><div className={s.prices}>{hospitalityOffers.map(offer=><article key={offer.name}><h3>{offer.name}</h3><p>{offer.name==='Starter'?'A focused first website for your property.':'More room for your rooms and local story.'}</p><strong className={s.price}>€{offer.price}</strong><span className={s.priceNote}>Project price · 50% deposit</span><ul>{offer.features.map(f=><li key={f}><Check size={15} />{f}</li>)}</ul><a href="#review" className={s.primary}>Discuss {offer.name}<ArrowUpRight size={17} /></a></article>)}</div><details className={s.terms}><summary>What’s included, and what’s quoted separately</summary><p>You provide approved text and licensed photos. Domain, commercial hosting, translations, CMS and maintenance are quoted separately. Booking engines, guest payments and live AI are outside these packages. Applicable taxes and the payable total are confirmed before a deposit. The balance is due after preview approval, before launch and handover. <Link href="/hospitality/terms">Read the project terms</Link>.</p></details></section>
+  <section id="faq" className={s.faq}><div><h2>Before you begin.</h2><p>A few useful answers, from booking tools to ownership.</p></div><div>{questions.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
+  <section id="review" className={s.contact}><div><h2>Let’s look at<br />your property online.</h2><p>Ask for a free one-page review or discuss a website project. Share your property link and receive a personal reply by email within two working days.</p><p>The review includes three observations and one practical next step, covering mobile layout, room information and the direct enquiry path.</p><a className={s.textLink} href="mailto:hallo@webuntukusaha.com">Prefer email? Contact WUUS <ArrowUpRight size={17} /></a></div><InquiryForm source="hospitality" /></section>
+  <aside className={s.bridge}><div><h2>A different business?<br />You’re still in the right place.</h2><p>WUUS also builds websites, catalogues and practical systems for businesses across Indonesia.</p></div><Link href="/" className={s.primary}>Explore WUUS Indonesia <ArrowUpRight size={19} /></Link></aside>
+ </main></MarketingShell>;
 }

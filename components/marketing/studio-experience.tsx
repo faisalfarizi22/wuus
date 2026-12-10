@@ -11,7 +11,7 @@ import base from "./marketing.module.css";
 import s from "./studio-experience.module.css";
 import h from "./studio-hero.module.css";
 
-export function StudioExperience({ children }: { children: React.ReactNode }) {
+export function StudioExperience({ children, language = "id" }: { children: React.ReactNode; language?: "id" | "en" }) {
   const [night, setNight] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -20,8 +20,8 @@ export function StudioExperience({ children }: { children: React.ReactNode }) {
     document.addEventListener("visibilitychange", visibility);
     return () => document.removeEventListener("visibilitychange", visibility);
   }, []);
-  return <div ref={root} lang="id" className={[base.site, base.experience, s.experience].join(" ")} data-wuus-tone={night ? "night" : "day"}>
-    <StudioHeader night={night} onToggleNight={() => setNight(value => !value)} />
+  return <div ref={root} lang={language} className={[base.site, base.experience, s.experience].join(" ")} data-wuus-tone={night ? "night" : "day"}>
+    <StudioHeader language={language} night={night} onToggleNight={() => setNight(value => !value)} />
     {children}
   </div>;
 }

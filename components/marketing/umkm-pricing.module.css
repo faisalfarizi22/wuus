@@ -78,3 +78,5 @@ section.pricing .heading h2 { letter-spacing: -.02em; text-wrap: balance; font-s
   .assurances { grid-template-columns: 1fr; gap: 18px; }
   .assurances strong { margin-bottom: 2px; }
 }
+
+.offers{margin-top:48px}.offer{padding:24px}.offerLabel{gap:12px}.eyebrow,.recommendation,.consultation,.assurances strong{font-weight:500}.budget{padding:32px;margin-top:32px;gap:40px}.budgetAmount{padding-left:32px}.amount{padding-block:24px}.priceNote{margin-top:8px}.assurances{padding-block:24px}.assurances strong{margin-bottom:8px}@media(max-width:760px){.offer{padding:24px}.offers{gap:24px;margin-top:32px}.budget{padding:24px;gap:24px}.budgetAmount{padding:24px 0 0}.assurances{gap:16px}}

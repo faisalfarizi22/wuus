@@ -14,12 +14,15 @@ const links = [
   { label: "Cara kerja", id: "process" },
 ] as const;
 const mobileLinks = [...links, { label: "FAQ", id: "faq" }];
+const englishLinks = [{label:"Examples",id:"examples"},{label:"Services",id:"build"},{label:"Pricing",id:"pricing"},{label:"Process",id:"process"}];
 
 const consultation = "https://wa.me/6281383521750?text=" + encodeURIComponent(
   "Halo WUUS, saya ingin membahas website usaha.\nJenis usaha:\nKota:\nKebutuhan:",
 );
 
-export function StudioHeader({ night, onToggleNight }: { night: boolean; onToggleNight: () => void }) {
+export function StudioHeader({ night, onToggleNight, language = "id" }: { night: boolean; onToggleNight: () => void; language?: "id" | "en" }) {
+  const en = language === "en";
+  const pageLinks = en ? englishLinks : links;
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState("");
   const header = useRef<HTMLElement>(null);
@@ -27,8 +30,8 @@ export function StudioHeader({ night, onToggleNight }: { night: boolean; onToggl
 
   useEffect(() => {
     // Observe a reading band below the header, rather than updating on every scroll frame.
-    const sections = links.map(link => document.getElementById(link.id)).filter((node): node is HTMLElement => Boolean(node));
-    const contact = document.getElementById("contact");
+    const sections = pageLinks.map(link => document.getElementById(link.id)).filter((node): node is HTMLElement => Boolean(node));
+    const contact = document.getElementById(en ? "review" : "contact");
     const hero = document.querySelector("main > section");
     const targets = [...sections, ...(contact ? [contact] : []), ...(hero ? [hero] : [])];
     const update = () => {
@@ -36,14 +39,14 @@ export function StudioHeader({ night, onToggleNight }: { night: boolean; onToggl
       const positions = targets.map(node => ({ node, rect: node.getBoundingClientRect() }));
       const current = positions.find(({ rect }) => rect.top <= readingLine && rect.bottom > readingLine)
         ?? positions.find(({ rect }) => rect.top >= readingLine && rect.top < window.innerHeight * .5);
-      if (current) setActive(links.some(link => link.id === current.node.id) ? current.node.id : "");
+      if (current) setActive(pageLinks.some(link => link.id === current.node.id) ? current.node.id : "");
     };
     const observer = new IntersectionObserver(update, { rootMargin: "-104px 0px -55% 0px", threshold: [0, .25, .6, 1] });
     targets.forEach(node => observer.observe(node));
     const hashChanged = () => {
       const id = window.location.hash.slice(1);
-      if (links.some(link => link.id === id)) setActive(id);
-      else if (id === "main" || id === "contact") setActive("");
+      if (pageLinks.some(link => link.id === id)) setActive(id);
+      else if (id === "main" || id === "contact" || id === "review") setActive("");
     };
     update();
     window.addEventListener("hashchange", hashChanged);
@@ -55,7 +58,7 @@ export function StudioHeader({ night, onToggleNight }: { night: boolean; onToggl
       window.removeEventListener("hashchange", hashChanged);
       window.removeEventListener("scrollend", update);
     };
-  }, []);
+  }, [pageLinks, en]);
 
   useEffect(() => {
     const dismissOutside = (event: PointerEvent) => {
@@ -94,12 +97,12 @@ export function StudioHeader({ night, onToggleNight }: { night: boolean; onToggl
   }}>
     <a href="#main" className={s.skip}>Lewati ke konten</a>
     <div className={s.bar}>
-      <a href="#main" className={s.brand} aria-label="WUUS — beranda"><BrandArtwork className={s.brandArtwork} /></a>
+      <a href={en ? "/" : "#main"} className={s.brand} aria-label="WUUS — beranda"><BrandArtwork className={s.brandArtwork} /></a>
       <nav className={s.nav} aria-label="Navigasi utama">
-        <ul>{links.map(link => <li key={link.id}><a href={`#${link.id}`} aria-current={active === link.id ? "location" : undefined} onClick={() => followSection(link.id)}>{link.label}</a></li>)}</ul>
-        <a href="#contact" className={s.consult} onClick={() => followSection("contact")}>Mari ngobrol <ArrowUpRight size={16} aria-hidden="true" /></a>
+        <ul>{pageLinks.map(link => <li key={link.id}><a href={`#${link.id}`} aria-current={active === link.id ? "location" : undefined} onClick={() => followSection(link.id)}>{link.label}</a></li>)}</ul>
+        <a href={en ? "#review" : "#contact"} className={s.consult} onClick={() => followSection(en ? "review" : "contact")}>{en ? "Let’s talk" : "Mari ngobrol"} <ArrowUpRight size={16} aria-hidden="true" /></a>
       </nav>
-      <div className={s.actions}>
+      <div className={s.actions}><Link className={s.audienceLink} href={en ? "/" : "/hospitality"} lang={en ? "id" : "en"}>{en ? "Indonesia" : "Hospitality"}<ArrowUpRight size={12} aria-hidden="true" /></Link>
         <div className={s.tools} aria-label="Suasana tampilan">
           <StudioSound compact />
           <button type="button" className={s.iconButton} aria-pressed={night} aria-label={night ? "Aktifkan tampilan siang" : "Aktifkan tampilan malam"} title={night ? "Tampilan siang" : "Tampilan malam"} onClick={onToggleNight}>
@@ -113,11 +116,11 @@ export function StudioHeader({ night, onToggleNight }: { night: boolean; onToggl
       </div>
     </div>
     {menu ? <div id="studio-mobile-menu" className={s.mobileMenu}>
-      <nav aria-label="Navigasi utama di ponsel"><ul>{mobileLinks.map(link => <li key={link.id}><a href={`#${link.id}`} aria-current={active === link.id ? "location" : undefined} onClick={() => followSection(link.id)}>{link.label}<ArrowUpRight size={16} aria-hidden="true" /></a></li>)}</ul></nav>
+      <nav aria-label="Navigasi utama di ponsel"><ul>{(en ? [...pageLinks,{label:"FAQ",id:"faq"}] : mobileLinks).map(link => <li key={link.id}><a href={`#${link.id}`} aria-current={active === link.id ? "location" : undefined} onClick={() => followSection(link.id)}>{link.label}<ArrowUpRight size={16} aria-hidden="true" /></a></li>)}</ul></nav>
       <a href={consultation} className={s.mobileConsult} onClick={() => setMenu(false)}>Konsultasi lewat WhatsApp <ArrowUpRight size={17} aria-hidden="true" /></a>
       <div className={s.mobileAudience}>
-        <span>Anda sedang di WUUS Indonesia</span>
-        <Link href="/hospitality" lang="en" onClick={() => setMenu(false)}>Hospitality · English <ArrowUpRight size={14} aria-hidden="true" /></Link>
+        <span>{en ? "WUUS · International hospitality" : "WUUS · Website untuk usaha"}</span>
+        <Link href={en ? "/" : "/hospitality"} lang={en ? "id" : "en"} onClick={() => setMenu(false)}>{en ? "Beranda · Indonesia" : "Hospitality · English"} <ArrowUpRight size={14} aria-hidden="true" /></Link>
         <Link href="/blog" lang="en" onClick={() => setMenu(false)}>Blog · English <ArrowUpRight size={14} aria-hidden="true" /></Link>
       </div>
     </div> : null}

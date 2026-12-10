@@ -19,7 +19,6 @@ import {
   Plus,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
   Star,
   Sun,
   Users,
@@ -57,7 +56,7 @@ const themes: Record<
   "seaside-guesthouse": {
     key: "coast",
     name: "ARTISAN",
-    intro: "A SLOWER KIND OF SEASIDE",
+    intro: "A slower kind of seaside",
     title: "Stay a little closer to the sea.",
     story:
       "Salt in the air. Sun on the stone. A small coastal hideaway made for unhurried mornings and finding your own corner of the Riviera.",
@@ -65,7 +64,7 @@ const themes: Record<
   "lakeside-wine-estate": {
     key: "wine",
     name: "SAVORIA",
-    intro: "LAKE. LAND. A LITTLE HISTORY.",
+    intro: "Lake, land and a little history",
     title: "Good days age beautifully.",
     story:
       "Wake to the lake, wander through the vines, and linger over something local. An intimate estate where the best plans leave a little room for discovery.",
@@ -73,7 +72,7 @@ const themes: Record<
   "city-apartments": {
     key: "city",
     name: "METROPOLITAN",
-    intro: "YOUR OWN PIECE OF THE CITY",
+    intro: "Your own piece of the city",
     title: "Check in. Step out. Belong.",
     story:
       "A quiet place above the rhythm of the old town. Thoughtful suites, beautiful details, and a neighborhood worth getting a little lost in.",
@@ -377,7 +376,7 @@ export function DemoPropertyClient({
           <div id="stay-search" className={s.searchWrap}>
             <div className={s.searchIntro}>
               <span>
-                <Sparkles size={16} /> Make yourself at home
+                <CalendarDays size={16} /> Make yourself at home
               </span>
               <button className={s.textButton} onClick={trySample}>
                 Try a sample stay <ArrowRight size={14} />
@@ -460,10 +459,9 @@ export function DemoPropertyClient({
         </section>
         <section className={`${s.story} ${s.container}`}>
           <div>
-            <p className={s.eyebrow}>LESS ORDINARY. MORE YOURS.</p>
+            <p className={s.eyebrow}>The place and its surroundings</p>
             <h2>
-              A place to settle in.
-              <br />A reason to step outside.
+              {theme.key === "coast" ? <>Mornings by the water<br />Days at your own pace</> : theme.key === "wine" ? <>Between the vines<br />And the lake</> : <>Your own quiet corner<br />In the old town</>}
             </h2>
           </div>
           <div>
@@ -485,8 +483,8 @@ export function DemoPropertyClient({
           <div className={s.container}>
             <div className={s.sectionHeading}>
               <div>
-                <p className={s.eyebrow}>FIND YOUR FAVORITE</p>
-                <h2>Rooms with a point of view.</h2>
+                <p className={s.eyebrow}>Choose your room</p>
+                <h2>{theme.key === "coast" ? "Rooms facing the coast" : theme.key === "wine" ? "Stay at the estate" : "Suites for a city stay"}</h2>
                 <p>
                   {stay
                     ? `${shortDate(stay.checkIn)}–${shortDate(stay.checkOut)} · ${stayNights(stay)} nights · ${stay.adults + stay.children} guests · ${stay.rooms} room(s)`

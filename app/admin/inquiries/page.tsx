@@ -5,6 +5,7 @@ import type { Session } from '@supabase/supabase-js';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { INQUIRY_STATUSES, type InquiryStatus } from '@/lib/inquiry';
+import ui from '@/components/sales-chat/sales-chat.module.css';
 
 type Inquiry = {
   id: number | string; request_id: string | null; hotel_name: string; website_url: string; contact_name: string;
@@ -152,17 +153,17 @@ export default function AdminInquiriesPage() {
     } catch { setError('Unable to copy. Please write the reply in your email app.'); }
   }
 
-  if (session === undefined) return <main className="p-10" role="status">Loading sign-in…</main>;
+  if (session === undefined) return <main className="p-10" role="status">Memeriksa akses…</main>;
   if (!session) return (
-    <main className="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-slate-900">
+    <main className={`${ui.admin} min-h-screen flex items-center justify-center`}>
       <form onSubmit={login} className="bg-white border border-slate-200 rounded-2xl p-8 w-full max-w-md space-y-5">
-        <Link href="/hospitality" className="text-sm underline">WUUS</Link>
-        <h1 className="text-2xl font-bold">Owner sign-in</h1>
-        <p className="text-sm text-slate-600">Use your Supabase Auth owner account. Inquiry access is verified by the server.</p>
+        <Link href="/" className="text-sm underline">WUUS</Link>
+        <h1 className="text-2xl font-bold">Masuk ke inbox</h1>
+        <p className="text-sm text-slate-600">Gunakan akun Owner yang sudah terdaftar. Akses permintaan diperiksa oleh server.</p>
         <label className="block text-sm">Email<input required type="email" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} className="block border rounded-lg p-3 w-full mt-1" /></label>
-        <label className="block text-sm">Password<input required type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} className="block border rounded-lg p-3 w-full mt-1" /></label>
+        <label className="block text-sm">Kata sandi<input required type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} className="block border rounded-lg p-3 w-full mt-1" /></label>
         {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-        <button disabled={busy} className="w-full rounded-lg p-3 bg-slate-900 text-white disabled:opacity-50">{busy ? 'Signing in…' : 'Sign in'}</button>
+        <button disabled={busy} className="w-full rounded-lg p-3 bg-slate-900 text-white disabled:opacity-50">{busy ? 'Memeriksa…' : 'Masuk'}</button>
       </form>
     </main>
   );
@@ -170,32 +171,32 @@ export default function AdminInquiriesPage() {
   const visible = inquiries.filter(item => (filter === 'all' || item.status === filter)
     && [item.hotel_name, item.contact_name, item.email, item.website_url, item.request_id].some(value => value?.toLowerCase().includes(query.toLowerCase())));
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900 p-6 md:p-10">
+    <main className={ui.admin}>
       <div className="max-w-6xl mx-auto space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div><Link href="/hospitality" className="text-sm underline">WUUS</Link><h1 className="text-2xl font-bold mt-2">Hospitality inquiries</h1><p className="text-sm text-slate-600">Page {page + 1} · up to 100 inquiries per page · check twice each working day</p></div>
-          <div className="flex gap-3"><button onClick={refresh} disabled={loading || busy} className="border rounded-lg px-4 py-2 disabled:opacity-50">{loading ? 'Refreshing…' : 'Refresh'}</button><button onClick={logout} disabled={busy} className="border rounded-lg px-4 py-2">Sign out</button></div>
+        <header className={ui.adminHeader}>
+          <div><Link href="/" className="text-sm underline">WUUS</Link><h1 className="text-2xl font-medium mt-2">Permintaan hospitality</h1><nav aria-label="Inbox WUUS"><Link href="/admin/chat">Percakapan website</Link><Link href="/admin/inquiries" aria-current="page">Permintaan hospitality</Link></nav><p className="text-sm text-slate-600">Halaman {page + 1} · maksimal 100 permintaan per halaman</p></div>
+          <div className="flex gap-3"><button onClick={refresh} disabled={loading || busy} className="border rounded-lg px-4 py-2 disabled:opacity-50">{loading ? 'Memuat…' : 'Perbarui'}</button><button onClick={logout} disabled={busy} className="border rounded-lg px-4 py-2">Keluar</button></div>
         </header>
-        <NotificationPanel />
+        <details className={ui.guidance}><summary>Pengiriman notifikasi</summary><NotificationPanel /></details>
         {error && <p role="alert" className="bg-red-50 text-red-800 p-4 rounded-lg">{error}</p>}
         {notice && <p role="status" className="bg-emerald-50 text-emerald-800 p-4 rounded-lg">{notice}</p>}
         <div className="flex flex-wrap gap-4">
-          <label className="text-sm">Search this page<input value={query} onChange={event => setQuery(event.target.value)} placeholder="Hotel, name, email, request ID" className="block border rounded-lg p-3 mt-1" /></label>
-          <label className="text-sm">Status<select value={filter} onChange={event => setFilter(event.target.value)} className="block border rounded-lg p-3 mt-1"><option value="all">All statuses</option>{INQUIRY_STATUSES.map(status => <option key={status} value={status}>{labels[status]}</option>)}</select></label>
+          <label className="text-sm">Cari di halaman ini<input value={query} onChange={event => setQuery(event.target.value)} placeholder="Properti, nama, email, ID permintaan" className="block border rounded-lg p-3 mt-1" /></label>
+          <label className="text-sm">Status<select value={filter} onChange={event => setFilter(event.target.value)} className="block border rounded-lg p-3 mt-1"><option value="all">Semua status</option>{INQUIRY_STATUSES.map(status => <option key={status} value={status}>{labels[status]}</option>)}</select></label>
         </div>
-        <p className="text-sm text-slate-600">{visible.length} shown. Client won is a pipeline stage; confirm cleared payment separately.</p>
-        <div className="flex gap-3"><button disabled={page === 0 || loading || busy} onClick={() => { setLoading(true); setInquiries([]); setPage(value => value - 1); }} className="border rounded-lg px-4 py-2 disabled:opacity-50">Previous page</button><button disabled={!hasMore || loading || busy} onClick={() => { setLoading(true); setInquiries([]); setPage(value => value + 1); }} className="border rounded-lg px-4 py-2 disabled:opacity-50">Next page</button></div>
-        {!error && visible.length === 0 && <p className="border bg-white rounded-xl p-6">No inquiries to show. Refresh to check for new requests.</p>}
-        <div className="grid gap-4 md:grid-cols-2">
+        <p className="text-sm text-slate-600">{visible.length} permintaan ditampilkan. Status klien diperoleh belum membuktikan pembayaran diterima.</p>
+        <div className="flex gap-3"><button disabled={page === 0 || loading || busy} onClick={() => { setLoading(true); setInquiries([]); setPage(value => value - 1); }} className="border rounded-lg px-4 py-2 disabled:opacity-50">Sebelumnya</button><button disabled={!hasMore || loading || busy} onClick={() => { setLoading(true); setInquiries([]); setPage(value => value + 1); }} className="border rounded-lg px-4 py-2 disabled:opacity-50">Berikutnya</button></div>
+        {loading && <p role="status" className="border bg-white rounded-xl p-6">Memuat permintaan…</p>}{!loading && !error && visible.length === 0 && <p className="border bg-white rounded-xl p-6">{query || filter !== 'all' ? 'Tidak ada permintaan yang cocok dengan pencarian ini.' : 'Belum ada permintaan pada halaman ini.'}</p>}
+        <div className="grid gap-4">
           {visible.map(inquiry => <article key={inquiry.id} className="bg-white border border-slate-200 rounded-xl p-6 space-y-3 break-words">
-            <div><h2 className="font-bold text-lg">{inquiry.hotel_name}</h2><p className="text-xs text-slate-500">{new Date(inquiry.created_at).toLocaleString()} · {inquiry.source || 'Legacy inquiry'} · {inquiry.request_type || 'review'}</p></div>
+            <div><h2 className="font-medium text-lg">{inquiry.hotel_name}</h2><p className="text-xs text-slate-500">{new Date(inquiry.created_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', timeZoneName: 'short' })} · {inquiry.source || 'Legacy inquiry'} · {inquiry.request_type || 'review'}</p></div>
             <p className="text-sm">{inquiry.contact_name} · <a className="underline" href={`mailto:${encodeURIComponent(inquiry.email)}`}>{inquiry.email}</a></p>
             {safeLink(inquiry.website_url) ? <a className="text-sm underline" href={safeLink(inquiry.website_url)} target="_blank" rel="noopener noreferrer">{inquiry.website_url}</a> : <p className="text-sm">{inquiry.website_url}</p>}
             <p className="text-sm whitespace-pre-wrap">{inquiry.notes || 'No extra notes.'}</p>
-            <p className="text-xs text-slate-500">Consent: {inquiry.consent_at ? new Date(inquiry.consent_at).toLocaleString() : 'Not recorded on legacy inquiry'}</p>
+            <p className="text-xs text-slate-500">Consent: {inquiry.consent_at ? new Date(inquiry.consent_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', timeZoneName: 'short' }) : 'Not recorded on legacy inquiry'}</p>
             {inquiry.request_id && <p className="text-xs text-slate-500">Request ID: {inquiry.request_id}</p>}
-            <label className="block text-sm">Pipeline status<select value={inquiry.status || 'new'} disabled={busy} onChange={event => changeStatus(inquiry.id, event.target.value as InquiryStatus)} className="block border rounded-lg p-2 mt-1 w-full">{INQUIRY_STATUSES.map(status => <option key={status} value={status}>{labels[status]}</option>)}</select></label>
-            <button onClick={() => copyDraft(inquiry)} className="text-sm underline">Copy reply draft</button>
+            <label className="block text-sm">Tahap hubungan<select value={inquiry.status || 'new'} disabled={busy} onChange={event => changeStatus(inquiry.id, event.target.value as InquiryStatus)} className="block border rounded-lg p-2 mt-1 w-full">{INQUIRY_STATUSES.map(status => <option key={status} value={status}>{labels[status]}</option>)}</select></label>
+            <button onClick={() => copyDraft(inquiry)} className="text-sm underline">Salin draft balasan</button>
           </article>)}
         </div>
       </div>
