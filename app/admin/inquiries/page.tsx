@@ -174,7 +174,7 @@ export default function AdminInquiriesPage() {
     <main className={ui.admin}>
       <div className="max-w-6xl mx-auto space-y-6">
         <header className={ui.adminHeader}>
-          <div><Link href="/" className="text-sm underline">WUUS</Link><h1 className="text-2xl font-medium mt-2">Permintaan hospitality</h1><nav aria-label="Inbox WUUS"><Link href="/admin/chat">Percakapan website</Link><Link href="/admin/inquiries" aria-current="page">Permintaan hospitality</Link></nav><p className="text-sm text-slate-600">Halaman {page + 1} · maksimal 100 permintaan per halaman</p></div>
+          <div><Link href="/" className="text-sm underline">WUUS</Link><h1 className="text-2xl font-medium mt-2">Permintaan masuk (UMKM &amp; Hospitality)</h1><nav aria-label="Inbox WUUS"><Link href="/admin/chat">Percakapan website</Link><Link href="/admin/inquiries" aria-current="page">Permintaan masuk</Link></nav><p className="text-sm text-slate-600">Halaman {page + 1} · maksimal 100 permintaan per halaman</p></div>
           <div className="flex gap-3"><button onClick={refresh} disabled={loading || busy} className="border rounded-lg px-4 py-2 disabled:opacity-50">{loading ? 'Memuat…' : 'Perbarui'}</button><button onClick={logout} disabled={busy} className="border rounded-lg px-4 py-2">Keluar</button></div>
         </header>
         <details className={ui.guidance}><summary>Pengiriman notifikasi</summary><NotificationPanel /></details>

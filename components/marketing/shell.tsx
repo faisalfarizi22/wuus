@@ -68,13 +68,11 @@ export function MarketingHeader({
           ))}
         </nav>
         <div className={s.navAction}>
-          <Link
-            className={s.language}
-            href={en ? "/" : "/hospitality"}
-            lang={en ? "id" : "en"}
-          >
-            {en ? "Indonesia" : "English"}
-          </Link>
+          {en ? (
+            <Link className={s.language} href="/" lang="id">
+              Indonesia
+            </Link>
+          ) : null}
           <Link
             className={s.button}
             href={
@@ -91,9 +89,9 @@ export function MarketingHeader({
                   {label}
                 </Link>
               ))}
-              <Link href={en ? "/" : "/hospitality"}>
-                {en ? "Bahasa Indonesia" : "English"}
-              </Link>
+              {en ? (
+                <Link href="/">Bahasa Indonesia</Link>
+              ) : null}
             </nav>
           </details>
         </div>
@@ -116,11 +114,13 @@ export function MarketingFooter({ language = "en", experience = false }: { langu
             </p>
           </div>
           <div className={s.footerLinks}>
-            <Link href="/blog">{en ? "Blog" : "Blog (English)"}</Link>
+            <Link href="/blog">{en ? "Blog" : "Catatan & artikel"}</Link>
             <a href="mailto:hallo@webuntukusaha.com">hallo@webuntukusaha.com</a>
-            <Link href={en ? "/" : "/hospitality"}>
-              {en ? "Bahasa Indonesia" : "Hospitality · English"}
-            </Link>
+            {en ? (
+              <Link href="/">Bahasa Indonesia</Link>
+            ) : (
+              <Link href="/inquiries">Form konsultasi</Link>
+            )}
           </div>
         </div>
         {en || experience ? null : <StudioSound />}

@@ -186,7 +186,7 @@ export function KineticGallery() {
             <div className={s.screenshot}><Image src={`/images/concepts/${item.slug}/preview-v2.webp`} alt={`Tampilan website ${item.name}`} fill sizes="(max-width:600px) 84vw, (max-width:1100px) 65vw, 700px" /></div>
             <span className={s.open}>Jelajahi website <ArrowUpRight size={16} /></span>
           </Link>
-          <div className={s.cardCopy}><div><h4><Link href={`/contoh/${item.slug}`}>{item.name}</Link></h4><p>{item.description}</p></div><ArrowUpRight size={21} aria-hidden="true" /></div>
+          <div className={s.cardCopy}><div><span className={s.packageBadge}>{item.packageTag}</span><h4><Link href={`/contoh/${item.slug}`}>{item.name}</Link></h4><p>{item.description}</p></div><ArrowUpRight size={21} aria-hidden="true" /></div>
         </article>)}</div>
       </div>)}
     </div>

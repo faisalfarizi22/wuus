@@ -8,12 +8,12 @@ import { StudioSound } from "./studio-sound";
 import s from "./studio-header.module.css";
 
 const links = [
-  { label: "Contoh desain", id: "examples" },
   { label: "Layanan", id: "services" },
   { label: "Harga", id: "pricing" },
-  { label: "Cara kerja", id: "process" },
+  { label: "Batas Kelola", id: "scope" },
+  { label: "Contoh desain", id: "examples" },
 ] as const;
-const mobileLinks = [...links, { label: "FAQ", id: "faq" }];
+const mobileLinks = [...links, { label: "Cara kerja", id: "process" }, { label: "FAQ", id: "faq" }];
 const englishLinks = [{label:"Examples",id:"examples"},{label:"Services",id:"build"},{label:"Pricing",id:"pricing"},{label:"Process",id:"process"}];
 
 const consultation = "https://wa.me/6281383521750?text=" + encodeURIComponent(
@@ -102,7 +102,7 @@ export function StudioHeader({ night, onToggleNight, language = "id" }: { night:
         <ul>{pageLinks.map(link => <li key={link.id}><a href={`#${link.id}`} aria-current={active === link.id ? "location" : undefined} onClick={() => followSection(link.id)}>{link.label}</a></li>)}</ul>
         <a href={en ? "#review" : "#contact"} className={s.consult} onClick={() => followSection(en ? "review" : "contact")}>{en ? "Let’s talk" : "Mari ngobrol"} <ArrowUpRight size={16} aria-hidden="true" /></a>
       </nav>
-      <div className={s.actions}><Link className={s.audienceLink} href={en ? "/" : "/hospitality"} lang={en ? "id" : "en"}>{en ? "Indonesia" : "Hospitality"}<ArrowUpRight size={12} aria-hidden="true" /></Link>
+      <div className={s.actions}>{en ? <Link className={s.audienceLink} href="/" lang="id">Indonesia<ArrowUpRight size={12} aria-hidden="true" /></Link> : null}
         <div className={s.tools} aria-label="Suasana tampilan">
           <StudioSound compact />
           <button type="button" className={s.iconButton} aria-pressed={night} aria-label={night ? "Aktifkan tampilan siang" : "Aktifkan tampilan malam"} title={night ? "Tampilan siang" : "Tampilan malam"} onClick={onToggleNight}>
@@ -119,9 +119,9 @@ export function StudioHeader({ night, onToggleNight, language = "id" }: { night:
       <nav aria-label="Navigasi utama di ponsel"><ul>{(en ? [...pageLinks,{label:"FAQ",id:"faq"}] : mobileLinks).map(link => <li key={link.id}><a href={`#${link.id}`} aria-current={active === link.id ? "location" : undefined} onClick={() => followSection(link.id)}>{link.label}<ArrowUpRight size={16} aria-hidden="true" /></a></li>)}</ul></nav>
       <a href={consultation} className={s.mobileConsult} onClick={() => setMenu(false)}>Konsultasi lewat WhatsApp <ArrowUpRight size={17} aria-hidden="true" /></a>
       <div className={s.mobileAudience}>
-        <span>{en ? "WUUS · International hospitality" : "WUUS · Website untuk usaha"}</span>
-        <Link href={en ? "/" : "/hospitality"} lang={en ? "id" : "en"} onClick={() => setMenu(false)}>{en ? "Beranda · Indonesia" : "Hospitality · English"} <ArrowUpRight size={14} aria-hidden="true" /></Link>
-        <Link href="/blog" lang="en" onClick={() => setMenu(false)}>Blog · English <ArrowUpRight size={14} aria-hidden="true" /></Link>
+        <span>{en ? "WUUS · International hospitality (paused)" : "WUUS · Buat & Kelola Website UMKM"}</span>
+        {en ? <Link href="/" lang="id" onClick={() => setMenu(false)}>Beranda · Indonesia <ArrowUpRight size={14} aria-hidden="true" /></Link> : <Link href="/syarat-ketentuan" onClick={() => setMenu(false)}>Syarat &amp; Ketentuan <ArrowUpRight size={14} aria-hidden="true" /></Link>}
+        <Link href="/blog" lang="en" onClick={() => setMenu(false)}>Artikel &amp; catatan <ArrowUpRight size={14} aria-hidden="true" /></Link>
       </div>
     </div> : null}
   </header>;

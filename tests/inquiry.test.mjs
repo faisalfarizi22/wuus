@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateInquiry, createInquiryHandler, createOwnerGuard, calculateCommissionEstimate, isOwner, validateStatusChange, MAX_BODY_BYTES } from '../lib/inquiry.ts';
 import { requestIdentity, submitInquiry } from '../lib/inquiry-client.ts';
+import { umkmOffers, managedPlans, cycleBenefits, minorUpdateScope, umkmInitialBudgetCeiling } from '../lib/umkm-offers.ts';
 
 const payload = () => ({
   requestId: '5d3fe66a-4176-4b4f-bd83-3c6c2d3842c2', hotelName: 'Example Hotel',
@@ -133,4 +134,20 @@ test('commission estimate cannot claim savings beyond commission or use negative
   assert.deepEqual(calculateCommissionEstimate(-100, 15, 10), { commission: 0, saving: 0 });
   assert.deepEqual(calculateCommissionEstimate(Infinity, 15, 10), { commission: 0, saving: 0 });
   assert.deepEqual(calculateCommissionEstimate(100, 200, 200), { commission: 100, saving: 100 });
+});
+
+test('umkm inquiry source is accepted and managed website pricing contract is aligned', () => {
+  const validated = validateInquiry({ ...payload(), source: 'umkm', requestType: 'proposal' });
+  assert.equal(validated.source, 'umkm');
+  assert.equal(umkmOffers.map(o => o.price).join(','), '750000,1750000,3500000');
+  assert.equal(umkmInitialBudgetCeiling, 4750000);
+  const web = managedPlans.find(p => p.id === 'web');
+  const sys = managedPlans.find(p => p.id === 'sistem');
+  assert.equal(web?.monthlyPrice, 175000);
+  assert.equal(web?.yearlyPrice, 1750000);
+  assert.equal(sys?.monthlyPrice, 300000);
+  assert.equal(sys?.yearlyPrice, 3000000);
+  assert.equal(cycleBenefits.monthly.bullets.length, 4);
+  assert.equal(cycleBenefits.yearly.bullets.length, 4);
+  assert.ok(minorUpdateScope.included.length >= 3);
 });

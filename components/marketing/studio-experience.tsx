@@ -6,6 +6,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowUpRight, ChartNoAxesColumnIncreasing, LayoutPanelTop, PanelsTopLeft } from "lucide-react";
 import { BrandArtwork } from "./brand-artwork";
 import { StudioHeader } from "./studio-header";
+import { UmkmInquiryForm } from "./umkm-inquiry-form";
 import { umkmGeneralInquiry } from "@/lib/umkm-offers";
 import base from "./marketing.module.css";
 import s from "./studio-experience.module.css";
@@ -26,7 +27,11 @@ export function StudioExperience({ children, language = "id" }: { children: Reac
   </div>;
 }
 
-const greetings = ["Website yang pas untuk usaha Anda.", "Lihat contohnya. Coba fiturnya.", "Mulai dari yang paling Anda butuhkan."];
+const greetings = [
+  "Dibangunkan lalu dirawat setiap bulan.",
+  "Server, SSL & perbaikan bug kami yang jaga.",
+  "Mulai buat Rp750 ribu, sudah termasuk Kelola Bulan ke-1.",
+];
 
 export function StudioHero() {
   const section = useRef<HTMLElement>(null);
@@ -53,13 +58,13 @@ export function StudioHero() {
     </svg>
     <div className={h.inner}>
       <div className={h.copy}>
-        <h1 id="studio-hero-title">Website usaha.<br /><span>Mulai Rp750 ribu.</span></h1>
-        <p>Biar pelanggan mudah melihat produk, mengenal layanan, dan menghubungi Anda. Kami bantu buatkan website yang enak dilihat dan mudah dipakai.</p>
+        <h1 id="studio-hero-title">Website usaha dibuatkan<br /><span>dan dirawat.</span></h1>
+        <p>Anda fokus jalankan usaha—kami yang membangun website, merawat server, menjaga SSL/backup, memperbaiki bug, dan memperbarui info ringan tiap bulan atau tahun.</p>
         <div className={h.actions}>
-          <a href={umkmGeneralInquiry()} className={h.primary}>Konsultasi via WhatsApp <span><ArrowUpRight size={22} aria-hidden="true" /></span></a>
-          <a href="#pricing" className={h.price}><span><strong>Lihat paket & biaya</strong></span><ArrowUpRight size={19} aria-hidden="true" /></a>
+          <a href="#pricing" className={h.primary}>Lihat paket Buat &amp; Kelola <span><ArrowUpRight size={22} aria-hidden="true" /></span></a>
+          <a href="#examples" className={h.price}><span><strong>Lihat contoh desain</strong></span><ArrowUpRight size={19} aria-hidden="true" /></a>
         </div>
-        <p className={h.note}>Biaya pengerjaan sekali bayar. Cakupan dan total biaya disepakati sebelum mulai.</p>
+        <p className={h.note}>Biaya buat mulai Rp750 ribu (termasuk Kelola Bulan ke-1). Pilih Kelola Bulanan Rp175rb atau Tahunan Rp1,75jt mulai bulan ke-2.</p>
       </div>
       <div className={h.world}>
         <div className={h.halo} aria-hidden="true" />
@@ -81,27 +86,36 @@ export function StudioHero() {
         <p className={h.greeting} aria-live="polite"><svg className={h.spark} viewBox="0 0 32 36" fill="none" aria-hidden="true"><path d="M24 12L20 2M16 20L4 13M15 29L2 31" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>{greetings[greeting]}</p>
       </div>
     </div>
-    <div className={h.bottom}><span><i aria-hidden="true" />Website. Katalog. Sistem usaha.</span><a href="#examples">Jelajahi WUUS <ArrowDown size={17} aria-hidden="true" /></a><span>Jakarta · Seluruh Indonesia</span></div>
+    <div className={h.bottom}>
+      <span><i aria-hidden="true" />Server &amp; SSL terawat · Perbaikan bug ditanggung · Update ringan rutin</span>
+      <a href="#examples">Jelajahi WUUS <ArrowDown size={17} aria-hidden="true" /></a>
+      <span>Domain milik usaha Anda</span>
+    </div>
   </section>;
 }
 
 export function StudioClosing() {
   return <footer id="contact" className={s.closing} aria-labelledby="studio-contact-title">
     <div className={s.horizon} aria-hidden="true" />
-    <div className={s.closingCopy}>
-      <h2 id="studio-contact-title">Ceritakan usaha Anda.<br /><em>Kami bantu petakan kebutuhannya.</em></h2>
-      <p>Cukup kirim jenis usaha, kota, dan kebutuhan utama. Setelah dibahas, Anda menerima penawaran tertulis berisi cakupan, jadwal, dan total biaya.</p>
-      <div className={s.closingActions}>
-        <a href={umkmGeneralInquiry()} className={s.primary}>Kirim 3 info lewat WhatsApp <ArrowUpRight size={19} aria-hidden="true" /></a>
-        <a href="mailto:hallo@webuntukusaha.com?subject=Diskusi%20website%20usaha">Atau lewat email <ArrowUpRight size={17} aria-hidden="true" /></a>
+    <div className={s.closingIntake}>
+      <div className={s.closingIntro}>
+        <h2 id="studio-contact-title">Ceritakan usaha Anda.<br /><em>Kami bantu bangun dan merawatnya.</em></h2>
+        <p>Kirim gambaran singkat usaha, pilih paket buat dan rencana kelola yang Anda inginkan. Anda mendapat penawaran tertulis dengan rincian cakupan, biaya, dan jadwal sebelum ada kewajiban bayar.</p>
+        <div className={s.closingDirect}>
+          <a href={umkmGeneralInquiry()} className={s.primary} target="_blank" rel="noreferrer">Konsultasi lewat WhatsApp <ArrowUpRight size={19} aria-hidden="true" /></a>
+          <a href="mailto:hallo@webuntukusaha.com?subject=Konsultasi%20Buat%20dan%20Kelola%20Website">Atau email hallo@webuntukusaha.com <ArrowUpRight size={17} aria-hidden="true" /></a>
+        </div>
+      </div>
+      <div className={s.closingFormWrap}>
+        <UmkmInquiryForm />
       </div>
     </div>
     <div className={s.footerDirectory}>
-      <div><p>Desain dan pengembangan website.<br />Studio independen di Jakarta,<br />untuk seluruh Indonesia.</p><a href="mailto:hallo@webuntukusaha.com">hallo@webuntukusaha.com</a></div>
-      <nav aria-label="Jelajahi WUUS"><a href="#services">Layanan</a><a href="#pricing">Harga UMKM</a><a href="#examples">Contoh desain</a><a href="#process">Cara kerja</a><a href="#faq">FAQ</a></nav>
-      <nav aria-label="Untuk pengunjung berbahasa Inggris"><span className={s.audienceLabel}>Untuk audiens internasional</span><Link href="/hospitality" lang="en">Hospitality · English <ArrowUpRight size={14} aria-hidden="true" /></Link><Link href="/blog" lang="en">Artikel berbahasa Inggris</Link><a href="#main">Kembali ke atas <ArrowUpRight size={14} aria-hidden="true" /></a></nav>
+      <div><p>Jasa buat &amp; kelola website UMKM.<br />Studio independen di Jakarta,<br />melayani seluruh Indonesia.</p><a href="mailto:hallo@webuntukusaha.com">hallo@webuntukusaha.com</a></div>
+      <nav aria-label="Jelajahi WUUS"><a href="#services">Layanan</a><a href="#pricing">Paket Buat &amp; Kelola</a><a href="#scope">Kelola vs Tambah Fitur</a><a href="#examples">Contoh desain</a><a href="#faq">FAQ</a></nav>
+      <nav aria-label="Informasi dan ketentuan"><Link href="/inquiries">Form konsultasi</Link><Link href="/syarat-ketentuan">Syarat &amp; Ketentuan</Link><Link href="/kebijakan-privasi">Kebijakan privasi</Link><Link href="/blog">Catatan &amp; artikel</Link><a href="#main">Kembali ke atas <ArrowUpRight size={14} aria-hidden="true" /></a></nav>
     </div>
     <Link href="/" className={s.wordmark} aria-label="WUUS beranda"><BrandArtwork /></Link>
-    <div className={s.closingMeta}><span>© {new Date().getFullYear()} WUUS · Web Untuk Usaha</span><span>Jakarta, Indonesia</span><div><Link href="/kebijakan-privasi">Privasi</Link><Link href="/syarat-ketentuan">Ketentuan proyek</Link></div></div>
+    <div className={s.closingMeta}><span>© {new Date().getFullYear()} WUUS · Web Untuk Usaha</span><span>Jakarta · Melayani seluruh Indonesia</span><div><Link href="/kebijakan-privasi">Privasi</Link><Link href="/syarat-ketentuan">Ketentuan proyek</Link></div></div>
   </footer>;
 }

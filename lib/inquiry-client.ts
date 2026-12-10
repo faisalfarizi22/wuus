@@ -1,7 +1,7 @@
 type Submission = {
   requestId: string; hotelName: string; websiteUrl: string; contactName: string;
   email: string; notes: string; requestType: 'review' | 'proposal';
-  source: 'hospitality' | 'review'; consent: boolean; companyWebsite: string;
+  source: 'hospitality' | 'review' | 'umkm'; consent: boolean; companyWebsite: string;
 };
 
 export function requestIdentity(payload: unknown, previous: { fingerprint: string; id: string } | null) {

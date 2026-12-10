@@ -10,7 +10,7 @@ export type InquiryInput = {
   email: string;
   notes: string;
   requestType: 'review' | 'proposal';
-  source: 'hospitality' | 'review';
+  source: 'hospitality' | 'review' | 'umkm';
   consent: true;
 };
 
@@ -61,7 +61,7 @@ export function validateInquiry(value: unknown): InquiryInput {
     websiteUrl = url.href;
   } catch { throw new RequestError('Please enter a valid website, listing, or social profile link.'); }
   if (input.requestType !== 'review' && input.requestType !== 'proposal') throw new RequestError('Please choose a valid request type.');
-  if (input.source !== 'review' && input.source !== 'hospitality') throw new RequestError('Invalid request source.');
+  if (input.source !== 'review' && input.source !== 'hospitality' && input.source !== 'umkm') throw new RequestError('Invalid request source.');
   return {
     requestId, email, websiteUrl,
     hotelName: field(input.hotelName, 'hotel name', 160),

@@ -32,26 +32,26 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://webuntukusaha.com"),
-  title: "WUUS - Web Design & Digital Solutions",
+  title: "WUUS — Jasa Buat & Kelola Website UMKM dan Sistem Usaha",
   description:
-    "WUUS is an independent web development and digital design studio building fast and thoughtful websites for businesses and hospitality.",
+    "Website usaha dibuatkan mulai Rp750 ribu dan dirawat terus-menerus: server, SSL, backup, perbaikan bug, serta update ringan bulanan atau tahunan.",
   alternates: {
     canonical: "https://webuntukusaha.com",
   },
   openGraph: {
-    title: "WUUS — Independent web design studio",
+    title: "WUUS — Buat & Kelola Website UMKM Indonesia",
     description:
-      "Clear websites for businesses and independent properties. Written scope, private preview and source code handover.",
+      "Anda fokus jalankan usaha—kami yang membangun website, merawat server, menjaga keamanan dasar, memperbaiki bug, dan membantu pembaruan ringan.",
     url: "https://webuntukusaha.com",
-    siteName: "WUUS Studio",
-    locale: "en_US",
+    siteName: "WUUS — Web Untuk Usaha",
+    locale: "id_ID",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "WUUS — Independent web design studio",
+    title: "WUUS — Buat & Kelola Website Usaha & UMKM",
     description:
-      "Websites for businesses and independent properties. Clear scope and a personal point of contact.",
+      "Jasa buat dan kelola website mulai Rp750 ribu dengan perawatan bulanan atau tahunan, cakupan tertulis, dan domain milik usaha Anda.",
     images: ["/opengraph-image"],
   },
 };
