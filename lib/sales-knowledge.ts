@@ -32,12 +32,12 @@ export function salesKnowledge(umkmOffers: readonly object[], umkmInitialBudgetC
         perRequestLimit: 'Maksimal gabungan 3 blok teks, 5 ubah harga/item eksisting (atau <= 2 item baru pada tata letak sama), dan 3 ganti foto eksisting dalam 1 daftar pesan; selesai 1–3 hari kerja; tidak akumulatif.',
         monthlyStreakBonus: 'Aktif 6 bulan berturut-turut gratis 1× penyegaran banner promo.',
       },
-      maintenance: 'Kelola Web Rp175.000/bln (Rp1.750.000/thn) atau Kelola Sistem Rp300.000/bln (Rp3.000.000/thn). Bulan ke-1 sudah termasuk pada biaya buat awal.',
-      timeline: 'Disepakati dalam penawaran setelah kebutuhan dan materi diketahui; jangan menjanjikan durasi baru.',
+      maintenance: 'Kelola Web Rp175.000/bulan (atau Rp1.750.000/tahun) untuk Website Mulai & Tumbuh; Kelola Sistem Rp300.000/bulan (atau Rp3.000.000/tahun) untuk Sistem Satu Alur. Bulan ke-1 sudah termasuk gratis di biaya buat awal.',
+      timeline: 'Jadwal disepakati tertulis setelah kebutuhan dan materi usaha diterima; jangan menjanjikan durasi baru.',
       exclusions: [
-        'Keranjang dan pembayaran online otomatis tidak termasuk paket standar',
-        'Sistem Satu Alur bukan ERP, akuntansi penuh atau integrasi API berbayar',
-        'Tambah halaman baru (mulai Rp250.000), redesign total, atau fitur baru dikutip terpisah via persetujuan tertulis',
+        'Pembayaran otomatis di dalam web tidak termasuk paket standar',
+        'Sistem Satu Alur bukan software akuntansi penuh atau sambungan aplikasi berbayar pihak ketiga',
+        'Tambah halaman baru (mulai Rp250.000), rombak total desain, atau fitur baru selalu diajukan terpisah dan disetujui tertulis sebelum dikerjakan',
       ],
     },
     hospitality: {

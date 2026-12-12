@@ -21,7 +21,7 @@ function normalizeBusinessLink(raw: string): string {
 
 export function UmkmInquiryForm({
   heading = "Kirim kebutuhan usaha Anda",
-  subheading = "Permintaan Anda tersimpan di sistem kami dan kami balas melalui email/WhatsApp maksimal 1 hari kerja.",
+  subheading = "Pesan Anda langsung masuk ke tim WUUS dan kami balas lewat email atau WhatsApp maksimal dalam 1 hari kerja.",
 }: {
   heading?: string;
   subheading?: string;
@@ -220,7 +220,7 @@ export function UmkmInquiryForm({
                 <option value="Website Mulai (Rp750.000)">Website Mulai · Rp750rb</option>
                 <option value="Website Tumbuh (Rp1.750.000)">Website Tumbuh · Rp1,75jt</option>
                 <option value="Sistem Satu Alur (Rp3.500.000)">Sistem Satu Alur · Rp3,5jt</option>
-                <option value="Belum yakin — bantu pilihkan">Belum yakin — bantu pilih</option>
+                <option value="Belum yakin — bantu pilihkan">Bantu pilihkan paket</option>
               </select>
             </div>
 
@@ -234,14 +234,14 @@ export function UmkmInquiryForm({
               >
                 <option value="Kelola Bulanan (fleksibel H-7)">Bulanan · mulai Rp175rb</option>
                 <option value="Kelola Tahunan (hemat 2 bulan)">Tahunan · hemat 2 bulan</option>
-                <option value="Ingin diskusi dahulu">Diskusi lebih dulu</option>
+                <option value="Ingin diskusi dahulu">Tanya &amp; diskusi dulu</option>
               </select>
             </div>
 
             <div className={`${s.field} ${s.full}`}>
               <label htmlFor="umkm-link">
-                Tautan usaha saat ini{" "}
-                <span className={s.optional}>(opsional: web / Instagram / Maps)</span>
+                Website atau Instagram usaha saat ini{" "}
+                <span className={s.optional}>(opsional)</span>
               </label>
               <input
                 id="umkm-link"
@@ -249,13 +249,13 @@ export function UmkmInquiryForm({
                 maxLength={500}
                 value={values.websiteLink}
                 onChange={(event) => update("websiteLink", event.target.value)}
-                placeholder="Kosongkan jika belum punya website (atau isi @akunig)"
+                placeholder="Boleh kosong jika belum ada (atau isi @akunig / link Maps)"
               />
             </div>
 
             <div className={`${s.field} ${s.full}`}>
               <label htmlFor="umkm-notes">
-                Ceritakan kebutuhan usaha Anda{" "}
+                Ceritakan singkat kebutuhan usaha Anda{" "}
                 <span className={s.optional}>(opsional)</span>
               </label>
               <textarea
@@ -265,7 +265,7 @@ export function UmkmInquiryForm({
                 rows={3}
                 value={values.notes}
                 onChange={(event) => update("notes", event.target.value)}
-                placeholder="Misalnya: ingin tampilkan katalog menu katering, lokasi, dan update harga promo tiap bulan."
+                placeholder="Contoh: usaha katering di Bandung, butuh web katalog menu dan update harga promo tiap bulan."
               />
             </div>
           </div>
@@ -309,8 +309,7 @@ export function UmkmInquiryForm({
           ) : null}
 
           <p className={s.hint}>
-            Tidak ada kewajiban bayar saat konsultasi. Anda menerima penawaran tertulis
-            lebih dulu sebelum membayar uang muka.
+            Belum ada biaya apa pun saat Anda mengirim formulir ini. Pekerjaan baru dimulai setelah Anda setuju dengan penawaran tertulis dari kami.
           </p>
         </form>
       )}

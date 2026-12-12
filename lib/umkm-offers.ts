@@ -16,13 +16,13 @@ export const umkmOffers: readonly UmkmOffer[] = [
     name: 'Website Mulai',
     price: 750_000,
     managedClass: 'web',
-    description: 'Untuk usaha mikro atau jasa lokal yang butuh profil, daftar layanan, lokasi, dan kontak WhatsApp rapi tanpa pusing mengurus teknis.',
+    description: 'Pas untuk usaha rintisan atau jasa lokal yang ingin punya profil usaha, daftar layanan, lokasi Google Maps, dan tombol WhatsApp yang rapi.',
     features: [
-      '1 halaman terstruktur (maks. 6 bagian) siap dibuka mulus di ponsel & desktop',
-      'Hingga 10 produk atau layanan dari materi Anda + tombol WhatsApp & peta lokasi',
-      'Koneksi domain atas nama usaha Anda, SSL/HTTPS aktif, dan SEO dasar',
-      'Sudah termasuk Layanan Kelola Web Bulan ke-1 (server, backup & jaga bug)',
-      '1 tahap revisi terpusat sebelum website ditayangkan',
+      '1 halaman rapi (maks. 6 bagian), enak dibuka lewat HP maupun laptop',
+      'Tampilkan hingga 10 produk atau layanan lengkap dengan tombol WhatsApp & peta lokasi',
+      'Pakai nama domain usaha Anda sendiri, keamanan website (HTTPS), dan pengaturan dasar Google',
+      'Sudah termasuk gratis biaya kelola bulan ke-1 (server, cadangan data & perbaikan error)',
+      '1 kali putaran revisi sebelum website resmi tayang',
     ],
     revisionRounds: 1,
   },
@@ -31,13 +31,13 @@ export const umkmOffers: readonly UmkmOffer[] = [
     name: 'Website Tumbuh',
     price: 1_750_000,
     managedClass: 'web',
-    description: 'Untuk UMKM berkembang dengan katalog beragam, halaman produk terpisah, tanya jawab lengkap, dan jalur inquiry per produk.',
+    description: 'Cocok untuk UMKM yang produk atau jasanya sudah beragam dan butuh halaman katalog, galeri foto, serta tanya jawab pelanggan yang lengkap.',
     features: [
-      'Hingga 5 halaman terstruktur (profil, katalog, galeri, FAQ & kontak)',
-      'Hingga 20 produk atau layanan dengan tombol tanya WhatsApp per produk',
-      'Koneksi domain atas nama usaha Anda, SSL/HTTPS aktif, dan SEO dasar',
-      'Sudah termasuk Layanan Kelola Web Bulan ke-1 (server, backup & jaga bug)',
-      '2 tahap revisi terpusat sebelum website ditayangkan',
+      'Hingga 5 halaman terpisah (beranda, katalog produk, galeri, tanya jawab & kontak)',
+      'Hingga 20 produk atau layanan dengan tombol tanya langsung ke WhatsApp di tiap produk',
+      'Pakai nama domain usaha Anda sendiri, keamanan website (HTTPS), dan pengaturan dasar Google',
+      'Sudah termasuk gratis biaya kelola bulan ke-1 (server, cadangan data & perbaikan error)',
+      '2 kali putaran revisi sebelum website resmi tayang',
     ],
     revisionRounds: 2,
   },
@@ -46,13 +46,13 @@ export const umkmOffers: readonly UmkmOffer[] = [
     name: 'Sistem Satu Alur',
     price: 3_500_000,
     managedClass: 'sistem',
-    description: 'Untuk usaha yang pesanan atau pekerjaannya sering tercecer di chat dan butuh 1 alur kerja internal yang rapi beserta datanya.',
+    description: 'Untuk usaha yang pesanannya sering tercecer di chat dan butuh 1 alur kerja internal yang rapi agar mudah dipantau tim.',
     features: [
-      'Pemetaan kebutuhan & perancangan 1 alur kerja prioritas (masuk → status → ringkas)',
-      'Akses staf 1 tingkat izin (maks. 3 akun) lengkap dengan ekspor CSV data usaha',
-      'Pengujian fungsi bersama (UAT) & panduan pemakaian sebelum dipakai tim Anda',
-      'Sudah termasuk Layanan Kelola Sistem Bulan ke-1 (server, database & backup)',
-      '2 tahap revisi terpusat sebelum sistem ditayangkan',
+      'Diskusi alur usaha & pembuatan 1 alur kerja utama (pesanan masuk → proses → selesai)',
+      'Akses hingga 3 akun staf dan data bisa diunduh kapan saja dalam format Excel (CSV)',
+      'Uji coba bareng sebelum dipakai serta panduan penggunaan untuk tim Anda',
+      'Sudah termasuk gratis biaya kelola sistem bulan ke-1 (server khusus, database & cadangan data)',
+      '2 kali putaran revisi sebelum sistem resmi dipakai',
     ],
     revisionRounds: 2,
   },
@@ -79,11 +79,11 @@ export const managedPlans: readonly ManagedPlan[] = [
     monthlyPrice: 175_000,
     yearlyPrice: 1_750_000,
     yearlySavings: 350_000,
-    summary: 'Website usaha tetap hidup, cepat, aman dengan SSL, dan dijaga perbaikan bug-nya tanpa Anda mengurus server sendiri.',
+    summary: 'Website usaha Anda tetap aktif, cepat dibuka, aman dengan gembok HTTPS, dan langsung kami perbaiki bila ada error—tanpa Anda repot mengurus teknis.',
     coreCare: [
-      'Hosting terkelola WUUS, sertifikat SSL/HTTPS, dan pemantauan error dasar',
-      'Cadangan (backup) berkala agar konten website aman dipulihkan jika dibutuhkan',
-      'Perbaikan bug pada kode yang dibangun WUUS (target respons hari kerja ≤ 1 hari kerja)',
+      'Hosting terkelola, keamanan website (HTTPS/gembok aman), dan pemantauan rutin agar tetap aktif',
+      'Penyimpanan cadangan (backup) rutin sehingga isi website aman bila sewaktu-waktu perlu dipulihkan',
+      'Perbaikan langsung bila ada error atau kendala teknis pada website (ditanggapi maks. 1 hari kerja)',
     ],
   },
   {
@@ -93,11 +93,11 @@ export const managedPlans: readonly ManagedPlan[] = [
     monthlyPrice: 300_000,
     yearlyPrice: 3_000_000,
     yearlySavings: 600_000,
-    summary: 'Mencakup seluruh perawatan web ditambah pemeliharaan database terpisah, backup data pesanan berkala, dan kelancaran ekspor CSV.',
+    summary: 'Sudah mencakup seluruh perawatan web ditambah penjagaan server database terpisah, cadangan data pesanan rutin, dan kelancaran unduh data Excel (CSV).',
     coreCare: [
-      'Semua cakupan Kelola Web (hosting terkelola, SSL/HTTPS & perbaikan bug alur kerja)',
-      'Pemeliharaan server & database terpisah khusus untuk alur kerja usaha Anda',
-      'Backup data rutin serta pengecekan berkala fungsi input & ekspor laporan CSV',
+      'Semua manfaat Kelola Web (hosting terkelola, keamanan HTTPS & perbaikan error sistem)',
+      'Perawatan server dan penyimpanan data (database) terpisah khusus untuk alur kerja usaha Anda',
+      'Cadangan data pesanan berkala serta pengecekan rutin agar tombol unduh laporan Excel (CSV) selalu lancar',
     ],
   },
 ] as const;
@@ -110,80 +110,80 @@ export const cycleBenefits: Record<ManagedCycle, {
 }> = {
   monthly: {
     label: 'Bayar Bulanan (Fleksibel)',
-    tagline: 'Ringan di arus kas tanpa mengikat kontrak setahun penuh.',
-    quotaLabel: 'Kuota 1× update ringan per bulan',
+    tagline: 'Ringan di pengeluaran bulanan dan tidak mengikat setahun penuh.',
+    quotaLabel: 'Jatah 1× update ringan per bulan',
     bullets: [
-      'Arus kas ringan & bebas ikatan panjang — berhenti cukup beri tahu H-7 sebelum jatuh tempo.',
-      'Tetap mendapat perawatan server penuh, SSL/HTTPS, backup berkala & perbaikan bug sejak hari ke-1.',
-      'Kuota 1× permintaan update ringan setiap bulan (teks, harga, atau ganti foto eksisting).',
-      'Bonus konsistensi bulan ke-6: pelanggan lancar 6 bulan berturut-turut mendapat 1× penyegaran banner promo gratis.',
+      'Ringan di arus kas & bebas berhenti kapan saja—cukup kabari minimal 7 hari sebelum tanggal tagihan berikutnya.',
+      'Tetap mendapat perawatan server penuh, keamanan HTTPS, cadangan data rutin, dan perbaikan error sejak hari pertama.',
+      'Jatah 1× bantuan update ringan tiap bulan untuk mengganti tulisan, harga produk, atau foto yang sudah ada.',
+      'Bonus berlangganan 6 bulan beruntun: gratis 1× pembaruan tampilan spanduk promo di halaman depan.',
     ],
   },
   yearly: {
     label: 'Bayar Tahunan (Hemat 2 Bulan)',
-    tagline: 'Untuk usaha yang ingin tenang setahun penuh sambil menghemat biaya total.',
-    quotaLabel: 'Kuota 2× update ringan per bulan',
+    tagline: 'Untuk usaha yang ingin langsung beres setahun penuh dan lebih hemat.',
+    quotaLabel: 'Jatah 2× update ringan per bulan',
     bullets: [
-      'Gratis 2 bulan penuh — cukup bayar 10 bulan untuk masa aktif 12 bulan (hemat Rp350.000 s.d. Rp600.000).',
-      'Perpanjangan 1 domain standar (.com / .id maks. Rp250.000/thn) tahun berikutnya diurus & ditanggung WUUS.',
-      'Kuota update lebih lega 2×/bulan ditambah 1× audit mobile/SEO & penyegaran promo banner tahunan.',
-      'Tarif dikunci penuh selama 12 bulan kontrak berjalan meski ada penyesuaian tarif baru.',
+      'Gratis 2 bulan penuh—cukup bayar 10 bulan untuk aktif 12 bulan (hemat Rp350.000 di Kelola Web atau Rp600.000 di Kelola Sistem).',
+      'Perpanjangan 1 nama domain standar (.com atau .id maksimal Rp250.000/tahun) tahun berikutnya sudah kami urus dan tanggung.',
+      'Jatah update lebih lega 2× tiap bulan, ditambah 1× pengecekan tampilan HP, kerapian Google & penyegaran promo tahunan.',
+      'Harga tetap aman dikunci selama 12 bulan penuh tanpa kena kenaikan tarif tahun berjalan.',
     ],
   },
 } as const;
 
 export const minorUpdateScope = {
-  headline: 'Rincian pasti 1× permintaan update ringan',
-  turnaround: 'Dikumpulkan terpusat dalam 1 pesan WA/Email · selesai 1–3 hari kerja · kuota bulan berjalan tidak menumpuk ke bulan berikutnya.',
+  headline: 'Apa saja yang termasuk jatah 1× update ringan?',
+  turnaround: 'Cukup kumpulkan perubahan dalam 1 pesan WhatsApp atau Email · kami kerjakan dalam 1–3 hari kerja · jatah bulan berjalan tidak bisa ditabung ke bulan berikutnya.',
   included: [
-    'Ubah teks & informasi usaha: hingga 3 blok teks pada bagian yang sudah ada (mis. promo bulanan, jam operasional, pengumuman libur).',
-    'Ubah harga / daftar produk eksisting: perbarui hingga 5 item harga/status yang ada (atau tambah/ganti maks. 2 item baru pada tata letak kartu yang sama selama kuota paket mencukupi).',
-    'Ganti foto siap pakai: hingga 3 foto pada slot gambar eksisting (WUUS bantu rapikan ukuran/kompresi agar tetap ringan dibuka).',
+    'Ganti tulisan & info usaha: ubah hingga 3 bagian tulisan yang sudah ada (misalnya teks promo bulan ini, jam buka tutup, info libur, atau alamat cabang).',
+    'Ubah harga atau daftar produk: perbarui hingga 5 harga atau keterangan produk yang sudah ada (atau tambah/tukar maksimal 2 produk baru di susunan yang sama selama batas paket masih cukup).',
+    'Ganti foto: tukar hingga 3 foto siap pakai di tempat foto yang sudah ada (ukuran foto kami rapikan agar website tetap ringan saat dibuka).',
   ],
-  excludedNote: 'Untuk paket Tahunan (2×/bulan), Anda dapat mengirim hingga 2 momen perubahan terpisah setiap bulannya dengan batas item yang sama per permintaan.',
+  excludedNote: 'Untuk paket Tahunan (2×/bulan), Anda bisa mengirim permintaan perubahan di 2 waktu berbeda dalam sebulan, dengan batas yang sama per permintaan.',
 } as const;
 
 export const scopeComparisonRows = [
   {
-    category: 'Server, SSL & Backup',
-    care: 'Hosting terkelola, sertifikat HTTPS/SSL, monitoring error dasar, backup berkala.',
-    extra: 'Lonjakan trafik besar yang butuh server khusus (dedicated VPS) atau akun enterprise terpisah.',
+    category: 'Server, Keamanan & Cadangan Data',
+    care: 'Hosting website tetap aktif, pengamanan HTTPS (gembok aman), pantauan error dasar, dan cadangan data rutin.',
+    extra: 'Lonjakan pengunjung sangat tinggi yang butuh server khusus berskala besar atau layanan terpisah.',
   },
   {
-    category: 'Bug & Keamanan Dasar',
-    care: 'Perbaikan kesalahan fungsi (bug) dari kode WUUS & pembaruan keamanan rutin dependency.',
-    extra: 'Kerusakan akibat DNS/akun diubah sendiri/pihak ketiga tanpa koordinasi WUUS.',
+    category: 'Perbaikan Error Teknis',
+    care: 'Perbaikan langsung bila ada error atau fungsi bermasalah pada website buatan WUUS, termasuk pembaruan komponen pendukungnya.',
+    extra: 'Gangguan akibat pengaturan domain/akun diubah sendiri atau oleh pihak luar tanpa koordinasi dengan WUUS.',
   },
   {
-    category: 'Konten & Tampilan',
-    care: 'Perubahan ringan sesuai kuota (1×/bln Bulanan · 2×/bln Tahunan): teks, harga/item eksisting & ganti foto.',
-    extra: 'Tambah halaman baru (mulai Rp250.000), ubah struktur layout total (redesign), atau tambah bahasa asing.',
+    category: 'Update Tampilan & Konten',
+    care: 'Perubahan ringan sesuai jatah bulanan/tahunan (1× atau 2× per bulan): ganti teks, ubah harga/item, atau tukar foto yang sudah ada.',
+    extra: 'Tambah halaman baru (mulai Rp250.000/halaman), rombak total desain tampilan, atau tambah bahasa asing.',
   },
   {
-    category: 'Fitur & Integrasi',
-    care: 'Menjaga alur yang sudah disepakati & ekspor CSV tetap berjalan normal.',
-    extra: 'Alur kerja baru, akun staf > 3, payment gateway otomatis, atau integrasi API berbayar pihak ketiga.',
+    category: 'Fitur & Tambahan Sistem',
+    care: 'Menjaga alur kerja yang sudah disepakati dan tombol unduh data Excel (CSV) berjalan normal setiap hari.',
+    extra: 'Tambah alur kerja baru, akun staf di atas 3 orang, pembayaran otomatis di dalam website, atau sambungan aplikasi berbayar lain.',
   },
 ] as const;
 
 export const fairExitRules = {
-  title: 'Dikelola penuh, tanpa mengikat secara sepihak.',
+  title: 'Kami kelola penuh, tapi usahanya tetap milik Anda.',
   items: [
     {
-      label: 'Domain tetap atas nama Anda',
-      detail: 'Alamat website (.com/.id) didaftarkan memakai identitas usaha Anda. WUUS mengelola teknisnya, bukan menyandera kepemilikannya.',
+      label: 'Nama domain tetap atas nama Anda',
+      detail: 'Alamat website (.com atau .id) didaftarkan memakai identitas usaha Anda sendiri. WUUS hanya membantu merawat teknisnya, bukan menahan hak milik Anda.',
     },
     {
-      label: 'Masa tenggang tagihan 14 hari',
-      detail: 'Pengingat dikirim H-7. Jika terlambat, website tetap hidup 14 hari kalender sebelum dijeda sementara (suspend) dan diarsipkan pada hari ke-45.',
+      label: 'Jika telat bayar, web tidak langsung dimatikan',
+      detail: 'Pengingat dikirim 7 hari sebelum jatuh tempo. Jika terlewat, website tetap menyala selama masa tenggang 14 hari kalender sebelum dinonaktifkan sementara, dan cadangan data disimpan hingga hari ke-45.',
     },
     {
-      label: 'Berhenti kapan saja & terima ekspor file',
-      detail: 'Setelah menyelesaikan periode aktif (H-7 untuk bulanan atau akhir tahun untuk tahunan), Anda berhak membawa domain beserta ekspor file statis/konten (+ CSV untuk sistem).',
+      label: 'Bebas berhenti kapan saja & bawa datanya',
+      detail: 'Setelah periode aktif berjalan selesai (kabari 7 hari sebelum jatuh tempo bulanan, atau di akhir tahun untuk tahunan), Anda berhak membawa nama domain beserta salinan file, gambar, dan data Excel (CSV) milik usaha Anda.',
     },
     {
-      label: 'Tanpa biaya kejutan',
-      detail: 'Penambahan halaman atau fitur baru selalu diawali kutipan tertulis; tidak ada yang dikerjakan sebelum Anda menyetujui biaya dan estimasinya.',
+      label: 'Tidak ada biaya kejutan di tengah jalan',
+      detail: 'Bila Anda meminta halaman atau fitur baru di luar perawatan rutin, kami berikan rincian biaya dan lama pengerjaan tertulis dulu. Tidak dikerjakan sebelum Anda setuju.',
     },
   ],
 } as const;
@@ -199,7 +199,7 @@ export function umkmInquiry(offer: UmkmOffer, cycle: ManagedCycle = 'monthly') {
       : `Kelola Bulanan (${rupiah(plan.monthlyPrice)}/bln)`
     : '';
   return `${WA}?text=${encodeURIComponent(
-    `Halo WUUS, saya ingin konsultasi Buat & Kelola paket ${offer.name} (buat ${rupiah(offer.price)}, sudah termasuk Kelola Bulan ke-1)${cycleText ? ` + rencana ${cycleText}` : ''}.\nJenis usaha:\nKota:\nKebutuhan utama:`,
+    `Halo WUUS, saya tertarik paket ${offer.name} (biaya buat ${rupiah(offer.price)}, sudah gratis Kelola Bulan ke-1)${cycleText ? ` dan rencana lanjut ${cycleText}` : ''}.\nJenis usaha:\nKota:\nYang ingin dibuat:`,
   )}`;
 }
 

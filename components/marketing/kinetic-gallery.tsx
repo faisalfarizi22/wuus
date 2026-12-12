@@ -190,6 +190,6 @@ export function KineticGallery() {
         </article>)}</div>
       </div>)}
     </div>
-    <div className={s.bottom}><div className={s.progress} aria-hidden="true"><span ref={progress} /></div><p>Contoh desain. Nama dan isi usaha fiktif; gambar usaha dibuat dengan AI.</p></div>
+    <div className={s.bottom}><div className={s.progress} aria-hidden="true"><span ref={progress} /></div><p>Contoh desain untuk gambaran usaha. Nama, daftar produk, dan gambar di dalamnya hanya simulasi, bukan proyek klien nyata.</p></div>
   </section>;
 }

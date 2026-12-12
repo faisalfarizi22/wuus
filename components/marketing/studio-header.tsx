@@ -10,10 +10,10 @@ import s from "./studio-header.module.css";
 const links = [
   { label: "Layanan", id: "services" },
   { label: "Harga", id: "pricing" },
-  { label: "Batas Kelola", id: "scope" },
+  { label: "Aturan Kelola", id: "scope" },
   { label: "Contoh desain", id: "examples" },
 ] as const;
-const mobileLinks = [...links, { label: "Cara kerja", id: "process" }, { label: "FAQ", id: "faq" }];
+const mobileLinks = [...links, { label: "Alur kerja", id: "process" }, { label: "Tanya jawab", id: "faq" }];
 const englishLinks = [{label:"Examples",id:"examples"},{label:"Services",id:"build"},{label:"Pricing",id:"pricing"},{label:"Process",id:"process"}];
 
 const consultation = "https://wa.me/6281383521750?text=" + encodeURIComponent(
@@ -100,7 +100,7 @@ export function StudioHeader({ night, onToggleNight, language = "id" }: { night:
       <a href={en ? "/" : "#main"} className={s.brand} aria-label="WUUS — beranda"><BrandArtwork className={s.brandArtwork} /></a>
       <nav className={s.nav} aria-label="Navigasi utama">
         <ul>{pageLinks.map(link => <li key={link.id}><a href={`#${link.id}`} aria-current={active === link.id ? "location" : undefined} onClick={() => followSection(link.id)}>{link.label}</a></li>)}</ul>
-        <a href={en ? "#review" : "#contact"} className={s.consult} onClick={() => followSection(en ? "review" : "contact")}>{en ? "Let’s talk" : "Mari ngobrol"} <ArrowUpRight size={16} aria-hidden="true" /></a>
+        <a href={en ? "#review" : "#contact"} className={s.consult} onClick={() => followSection(en ? "review" : "contact")}>{en ? "Let’s talk" : "Konsultasi"} <ArrowUpRight size={16} aria-hidden="true" /></a>
       </nav>
       <div className={s.actions}>{en ? <Link className={s.audienceLink} href="/" lang="id">Indonesia<ArrowUpRight size={12} aria-hidden="true" /></Link> : null}
         <div className={s.tools} aria-label="Suasana tampilan">
