@@ -39,7 +39,7 @@ const reviews = [
 ];
 
 export function Testimonial() {
-  const [activePage, setActivePage] = useState(0);
+  const [, setActivePage] = useState(0);
 
   return (
     <section className="py-16 md:py-24">

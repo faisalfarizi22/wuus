@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { CheckCircle2, Cpu, ShieldCheck, Zap, Globe } from "lucide-react";
+import { CheckCircle2, Cpu } from "lucide-react";
 
 const stacks = [
   { name: "Next.js 16", desc: "React Server Components" },

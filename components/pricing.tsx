@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Plus, Minus, Star, Zap, ShoppingCart, RefreshCcw, MessageCircle, ChevronRight, Code, Server, FileText, Gauge, ShieldCheck, Eye, Globe, ArrowRight } from "lucide-react";
+import { Check, Plus, Minus, Star, Zap, ShoppingCart, MessageCircle, ChevronRight, Code, Server, FileText, Gauge, ShieldCheck, Globe } from "lucide-react";
 import { motion } from "framer-motion";
 
 const plans = [
@@ -131,17 +131,7 @@ const aLaCarteServices = [
   { id: "alc-maint", name: "Maintenance Bulanan", desc: "Pembaruan sistem, backup, dan bantuan teknis ringan.", price: 100000, icon: <ShieldCheck size={24} />, type: "counter" as const, unit: "/ bln", scheme: 'green' },
 ];
 
-const cardPatterns = [
-  `url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%239C92AC' fill-opacity='0.1' fill-rule='evenodd'%3E%3Ccircle cx='3' cy='3' r='1'/%3E%3C/g%3E%3C/svg%3E")`,
-  `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 40h40V0H0v40zM1 39h38V1H1v38z' fill='%239C92AC' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E")`,
-  `url("data:image/svg+xml,%3Csvg width='30' height='30' viewBox='0 0 30 30' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M15 0L30 15L15 30L0 15L15 0z' fill='%239C92AC' fill-opacity='0.1' fill-rule='evenodd'/%3E%3C/svg%3E")`,
-  `url("data:image/svg+xml,%3Csvg width='40' height='12' viewBox='0 0 40 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 6c10 0 10-6 20-6s10 6 20 6 10-6 20-6 10 6 20 6' fill='none' stroke='%239C92AC' stroke-opacity='0.1' stroke-width='1'/%3E%3C/svg%3E")`,
-  `url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0l20 20M10 0l10 10M0 10l10 10' stroke='%239C92AC' stroke-opacity='0.1' stroke-width='1'/%3E%3C/svg%3E")`,
-  `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath d='M0 40L40 0' stroke='%239C92AC' stroke-opacity='0.1' stroke-width='1'/%3E%3Cpath d='M40 40L0 0' stroke='%239C92AC' stroke-opacity='0.1' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E")`,
-];
-
 export function Pricing() {
-  const [activeTab, setActiveTab] = useState<"paket" | "alacarte">("paket");
   const [addonState, setAddonState] = useState<Record<string, number>>({});
   const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
 

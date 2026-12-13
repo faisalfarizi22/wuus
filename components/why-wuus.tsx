@@ -3,7 +3,7 @@
 import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { useRef } from "react";
 import { useViewportWidth } from "@/lib/use-viewport";
-import { Rocket, Gem, Clock, Palette, ShieldCheck, Handshake, HeartHandshake } from "lucide-react";
+import { Rocket, Clock, Palette, ShieldCheck, Handshake, HeartHandshake } from "lucide-react";
 
 const reasons = [
   {
