@@ -10,8 +10,8 @@ import s from "./studio-header.module.css";
 const links = [
   { label: "Layanan", id: "services" },
   { label: "Harga", id: "pricing" },
-  { label: "Aturan Kelola", id: "scope" },
   { label: "Contoh desain", id: "examples" },
+  { label: "Aturan Kelola", id: "scope" },
 ] as const;
 const mobileLinks = [...links, { label: "Alur kerja", id: "process" }, { label: "Tanya jawab", id: "faq" }];
 const englishLinks = [{label:"Examples",id:"examples"},{label:"Services",id:"build"},{label:"Pricing",id:"pricing"},{label:"Process",id:"process"}];

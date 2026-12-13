@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, Check, FileCheck2, KeyRound, LayoutTemplate, MonitorCheck, ShieldCheck, Wrench } from "lucide-react";
-import { MarketingShell, StudioAvatar } from "@/components/marketing/shell";
-import { KineticGallery } from "@/components/marketing/kinetic-gallery";
+import { ArrowUpRight, Check, KeyRound, LayoutTemplate, ShieldCheck } from "lucide-react";
+import { MarketingShell } from "@/components/marketing/shell";
+import { ConceptShowcase } from "@/components/marketing/concept-showcase";
+import { RulesTabs } from "@/components/marketing/rules-tabs";
 import { SalesHero } from "@/components/marketing/sales-hero";
 import { UmkmPricing } from "@/components/marketing/umkm-pricing";
-import { fairExitRules, scopeComparisonRows } from "@/lib/umkm-offers";
 import a from "@/components/marketing/studio-audit.module.css";
 
 const title = "Jasa Buat & Kelola Website Usaha UMKM Mulai Rp750 Ribu | WUUS";
-const description = "Website usaha dibuatkan mulai Rp750 ribu lalu dirawat bulanan atau tahunan: keamanan website, cadangan data, perbaikan error teknis, dan bantuan update ringan berkala untuk UMKM Indonesia.";
+const description = "Website usaha dibuatkan mulai Rp750 ribu lalu dirawat bulanan atau tahunan: keamanan HTTPS, backup data, perbaikan error, dan update ringan rutin untuk UMKM Indonesia.";
 const socialImage = { url: "/opengraph-image", width: 1200, height: 630, alt: "WUUS — Jasa Buat & Kelola Website Usaha untuk UMKM Indonesia" };
 export const metadata: Metadata = {
   title,
@@ -18,124 +18,151 @@ export const metadata: Metadata = {
 };
 
 const steps = [
-  ["Ngobrol & pilih paket", "Ceritakan usaha Anda, kota lokasi, dan tujuannya. Pilih paket pembuatan yang pas serta rencana perawatan Bulanan atau Tahunan."],
-  ["Setujui rincian & uang muka 50%", "Kami kirimkan rincian tertulis berisi daftar halaman, fitur, nama domain atas nama usaha Anda, biaya, serta jadwalnya sebelum uang muka (DP) dibayar."],
-  ["Cek hasil uji coba & pelunasan", "Anda coba dulu tampilan website di HP dan laptop lewat link sementara. Setelah revisi beres dan sesuai, baru lakukan pelunasan."],
-  ["Resmi tayang & langsung kami rawat", "Website mengudara dengan gembok aman (HTTPS) serta gratis perawatan bulan ke-1. Selanjutnya keamanan, cadangan data, error, dan update ringan tetap kami jaga."],
-];
+  ["01", "Paket & Kebutuhan", "Diskusi singkat", "Pilih paket sesuai ukuran usaha dan rencana kelolanya."],
+  ["02", "Rincian & DP 50%", "Setujui biaya", "Terima rincian tertulis berisi isi halaman, domain & jadwal."],
+  ["03", "Link Uji Coba", "Cek di HP dulu", "Coba tampilan langsung dan ajukan revisi sebelum pelunasan."],
+  ["04", "Tayang & Dirawat", "Gratis bln ke-1", "Website aktif dengan HTTPS, lalu kami rawat setiap bulan."],
+] as const;
 
 const questions = [
-  ["Apa bedanya biaya pembuatan di awal dengan biaya kelola tiap bulan atau tahun?", "Biaya pembuatan awal (Website Mulai Rp750.000, Website Tumbuh Rp1.750.000, atau Sistem Satu Alur Rp3.500.000) cukup dibayar sekali di depan, dan sudah termasuk gratis layanan kelola bulan pertama. Mulai bulan ke-2 (atau langsung bayar tahunan di muka), Anda tinggal pilih Kelola Web (Rp175.000/bln atau Rp1.750.000/thn) atau Kelola Sistem (Rp300.000/bln atau Rp3.000.000/thn) supaya server, keamanan HTTPS, cadangan data, perbaikan error, dan update isi rutin tetap kami tangani."],
-  ["Lebih untung mana: bayar per bulan atau langsung per tahun?", "Dua-duanya dirancang menguntungkan sesuai kondisi keuangan usaha Anda. Bayar Bulanan lebih ringan di kas dan tidak mengikat lama (boleh berhenti asal kabari minimal 7 hari sebelum tagihan bulan depan), tetap dapat perbaikan error, jatah 1× update ringan/bulan, serta hadiah pembaruan spanduk promo di bulan ke-6. Sementara Bayar Tahunan langsung gratis 2 bulan penuh, dapat perpanjangan nama domain (.com/.id maks. Rp250rb/thn) di tahun berikutnya, jatah update 2×/bulan, cek kerapian tahunan, plus harga terkunci selama 12 bulan."],
-  ["Memangnya 1× update ringan per bulan itu boleh minta apa saja?", "Dalam 1 kali permintaan (dikumpulkan dalam 1 pesan WhatsApp atau Email, beres 1–3 hari kerja), Anda bisa menggabungkan: ubah hingga 3 bagian tulisan yang ada (info promo, jam buka, pengumuman), perbarui hingga 5 harga atau keterangan produk yang sudah tampil (atau tukar/tambah maksimal 2 produk baru di susunan yang sama), serta ganti maksimal 3 foto siap pakai. Jatah ini berlaku per bulan berjalan dan tidak ditabung ke bulan berikutnya."],
-  ["Kalau ada kendala error, apakah gratis atau kena biaya lagi?", "Selama paket kelola aktif, perbaikan error teknis atau kendala fungsi pada website buatan WUUS, urusan hosting, dan keamanan HTTPS semuanya kami tangani gratis tanpa biaya tambahan (dibalas maksimal 1 hari kerja). Biaya tambahan hanya muncul bila Anda ingin menambah halaman baru (mulai Rp250.000/halaman), merombak total desain, atau menambah fitur sistem baru—dan itu pun selalu kami hitung tertulis dulu untuk disetujui sebelum dikerjakan."],
-  ["Apakah nama domain (.com / .id) benar-benar atas nama usaha saya?", "Benar. Alamat domain didaftarkan menggunakan identitas usaha Anda sendiri. WUUS hanya membantu merawat sisi teknisnya supaya Anda terima beres tanpa perlu takut nama domainnya ditahan."],
-  ["Bagaimana kalau suatu saat saya ingin berhenti memakai jasa kelola WUUS?", "Boleh sekali. Anda bebas berhenti kapan pun setelah periode yang sudah dibayar selesai (kabari 7 hari sebelum jatuh tempo untuk bulanan, atau di akhir masa 12 bulan untuk tahunan). Anda tetap membawa pulang hak atas nama domain plus salinan file dan gambar website (termasuk file Excel/CSV data bila memakai Sistem Satu Alur)."],
-  ["Apa yang terjadi seandainya saya telat membayar tagihan bulanan?", "Kami akan mengingatkan dengan sopan 7 hari sebelum tanggal jatuh tempo. Kalau terlewat, website tidak langsung mati—ada masa tenggang 14 hari kalender dengan tampilan tetap menyala. Lewat 14 hari tanpa kabar, website kami nonaktifkan sementara tanpa menghapus data usaha Anda, dan salinan cadangannya kami simpan hingga hari ke-45."],
-  ["Lokasi saya di luar Pulau Jawa, apakah tetap bisa dibantu?", "Bisa sekali. WUUS melayani UMKM dari seluruh Indonesia secara online dari Jakarta—mulai dari diskusi kebutuhan, pengecekan hasil website, revisi, hingga perawatan bulanannya."],
-  ["Kalau usaha saya ternyata belum butuh sistem khusus Rp3,5 juta bagaimana?", "Kami akan bilang apa adanya. Bila kebutuhan usaha Anda ternyata cukup diselesaikan lewat Website Mulai/Tumbuh atau aplikasi gratis siap pakai seperti SI APIK dari Bank Indonesia, kami akan menyarankan opsi yang paling hemat tersebut."],
-  ["Apakah website ini dijamin langsung muncul di halaman 1 Google?", "Setiap website sudah kami rapikan pengaturan dasarnya supaya mudah dibaca dan diindeks Google. Namun posisi hasil pencarian serta jumlah omzet dipengaruhi persaingan pasar dan isi usaha masing-masing, sehingga WUUS tidak pernah menjanjikan peringkat 1 secara pasti atau jaminan omzet."],
-];
-
-const services = [
-  {
-    title: "Dibuatkan pas untuk kebutuhan usaha Anda",
-    text: "Pilih Website Mulai (1 halaman rapi), Website Tumbuh (katalog hingga 5 halaman), atau Sistem Satu Alur untuk merapikan pesanan. Sudah langsung gratis perawatan bulan ke-1.",
-    href: "#pricing",
-    action: "Lihat paket pembuatan",
-    Icon: LayoutTemplate,
-  },
-  {
-    title: "Kami rawat terus agar tetap aktif dan aman",
-    text: "Anda tidak perlu pusing soal hosting, gembok aman (HTTPS), cadangan data, atau website mendadak error. Semuanya kami jaga, lengkap dengan bantu update ringan berkala.",
-    href: "#pricing",
-    action: "Bandingkan Bulanan & Tahunan",
-    Icon: ShieldCheck,
-  },
-  {
-    title: "Mudah ditambah fitur saat usaha berkembang",
-    text: "Jika nanti butuh halaman baru atau alur catatan tambahan, Anda tidak perlu buat ulang dari nol. Tinggal ajukan penambahan fitur dengan biaya jelas sejak awal.",
-    href: "#scope",
-    action: "Lihat batas Kelola & Tambah Fitur",
-    Icon: Wrench,
-  },
-];
+  [
+    "Apa bedanya biaya buat awal dengan biaya kelola?",
+    "Biaya buat (Mulai Rp750rb, Tumbuh Rp1,75jt, Sistem Rp3,5jt) dibayar sekali di depan dan sudah gratis kelola bulan ke-1. Mulai bulan ke-2 tersedia paket Kelola Web (Rp175rb/bln) atau Kelola Sistem (Rp300rb/bln) agar website terus aman dan terawat.",
+  ],
+  [
+    "Lebih untung bayar bulanan atau langsung tahunan?",
+    "Bulanan lebih ringan di kas dan boleh berhenti kapan saja (kabari H-7), tetap dapat jatah 1× update/bln dan bonus spanduk promo di bulan ke-6. Tahunan langsung hemat 2 bulan, dapat perpanjangan 1 domain di tahun ke-2 (maks. Rp250rb/thn), jatah 2× update/bln, dan tarif terkunci 12 bulan.",
+  ],
+  [
+    "Apa saja yang masuk jatah 1× update ringan per bulan?",
+    "Dalam 1 pesan WhatsApp atau Email (beres 1–3 hari kerja), Anda bisa menggabungkan ubah maks. 3 bagian teks, perbarui 5 harga/info (atau +2 item sejenis), serta tukar 3 foto siap pakai. Jatah tidak ditabung ke bulan depan.",
+  ],
+  [
+    "Kalau ada error atau butuh tambah fitur bagaimana?",
+    "Error teknis pada website buatan WUUS, server, dan HTTPS dibereskan gratis selama langganan aktif (respon maks. 1 hari kerja). Penambahan halaman baru (mulai Rp250rb) atau fitur baru dihitung tertulis terlebih dulu.",
+  ],
+  [
+    "Bagaimana hak domain, telat bayar, dan cara berhentinya?",
+    "Domain .com/.id didaftarkan atas nama usaha Anda. Jika telat bayar ada masa tenggang 14 hari (backup disimpan s.d. hari ke-45); jika berhenti setelah periode aktif, domain beserta file & CSV data tetap Anda bawa.",
+  ],
+  [
+    "Bagaimana kalau usaha saya ternyata belum butuh sistem Rp3,5 juta?",
+    "Kami beri tahu apa adanya. Jika cukup memakai Website Mulai/Tumbuh atau aplikasi gratis seperti SI APIK Bank Indonesia, kami arahkan ke opsi paling hemat tersebut dulu.",
+  ],
+] as const;
 
 export default function Home() {
-  return <MarketingShell language="id" experience>
-    <main id="main" className={a.page}>
-      <SalesHero language="id" />
+  return (
+    <MarketingShell language="id" experience>
+      <main id="main" className={a.page}>
+        <SalesHero language="id" />
 
-      <section id="services" className={a.services} aria-labelledby="services-title">
-        <div className={a.serviceHead}>
-          <div><h2 id="services-title">Tidak sekadar jadi,<br />lalu Anda dilepas sendirian.</h2><p>Anda punya banyak urusan usaha setiap hari. Biar tim WUUS yang membuatkan website sekaligus merawat operasional teknisnya agar selalu siap dikunjungi pelanggan.</p></div>
-          <div className={a.serviceDiagram} aria-hidden="true"><span>Buat di awal</span><div><i>Keamanan</i><i>Jaga Error</i><i>Update Rutin</i></div><span>Terus dirawat</span></div>
-        </div>
-        <div className={a.serviceRows}>{services.map(({ title: serviceTitle, text, href, action, Icon }) => <article key={serviceTitle}><Icon className={a.serviceIcon} aria-hidden="true" /><h3>{serviceTitle}</h3><p>{text}</p><a href={href}>{action}<ArrowUpRight size={17} aria-hidden="true" /></a></article>)}</div>
-      </section>
-
-      <UmkmPricing />
-
-      <section id="scope" className={a.scopeSection} aria-labelledby="scope-title">
-        <div className={a.scopeHead}>
-          <h2 id="scope-title">Aturan yang jelas.<br />Mana perawatan, mana tambah fitur.</h2>
-          <p>Supaya kerja sama jangka panjang nyaman dan tidak ada salah paham soal biaya, berikut perbedaan pekerjaan yang sudah termasuk paket Kelola dan pekerjaan tambah fitur.</p>
-        </div>
-        <div className={a.scopeTableWrap}>
-          <table className={a.scopeTable}>
-            <caption className="sr-only">Perbandingan cakupan paket Kelola WUUS dengan pekerjaan tambah fitur terpisah</caption>
-            <thead>
-              <tr>
-                <th scope="col">Bagian Layanan</th>
-                <th scope="col">Sudah Termasuk Paket Kelola (Rp0 Tambahan)</th>
-                <th scope="col">Biaya Terpisah (Disepakati Dulu Sebelum Dikerjakan)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {scopeComparisonRows.map((row) => (
-                <tr key={row.category}>
-                  <th scope="row">{row.category}</th>
-                  <td>{row.care}</td>
-                  <td>{row.extra}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <p className={a.scopeNote}>Contoh patokan jujur: menambah 1 halaman baru sederhana biayanya mulai Rp250.000 (menyesuaikan isi). Tidak ada penambahan fitur apa pun yang dijalankan sebelum Anda menyetujui rincian biaya dan waktunya.</p>
-      </section>
-
-      <KineticGallery />
-
-      <section className={a.handover} aria-labelledby="handover-title">
-        <div>
-          <h2 id="handover-title">{fairExitRules.title}</h2>
-          <p>Website memang kami yang kelola sehari-hari, tapi Anda tidak pernah terkunci. Aturan nama domain, telat bayar, dan cara berhenti semuanya dijelaskan di awal.</p>
-          <div className={a.handoverSeal}><KeyRound size={26} aria-hidden="true" /><span>Nama domain milik usaha Anda.<br /><strong>Berhenti kapan saja, file &amp; data bisa dibawa.</strong></span></div>
-        </div>
-        <dl>
-          <div><dt><KeyRound size={20} aria-hidden="true" />{fairExitRules.items[0].label}</dt><dd>{fairExitRules.items[0].detail}</dd></div>
-          <div><dt><ShieldCheck size={20} aria-hidden="true" />{fairExitRules.items[1].label}</dt><dd>{fairExitRules.items[1].detail}</dd></div>
-          <div><dt><MonitorCheck size={20} aria-hidden="true" />{fairExitRules.items[2].label}</dt><dd>{fairExitRules.items[2].detail}</dd></div>
-          <div><dt><FileCheck2 size={20} aria-hidden="true" />{fairExitRules.items[3].label}</dt><dd>{fairExitRules.items[3].detail}</dd></div>
-        </dl>
-      </section>
-
-      <section id="process" className={a.process} aria-labelledby="process-title">
-        <div className={a.processIntro}><h2 id="process-title">Dari ngobrol kebutuhan,<br />sampai terus dirawat tiap bulan.</h2><p>Anda berkomunikasi langsung dengan tim yang membuat desainnya sekaligus tim yang nanti merawat website Anda setelah tayang.</p>
-          <div className={a.processBoard} role="img" aria-label="Diagram alur kerja WUUS: sepakati kebutuhan, cek hasil uji coba, lalu tayang dan dirawat berkala">
-            <div className={a.boardHeader}><LayoutTemplate size={20} /><strong>Alur Buat &amp; Kelola WUUS</strong><span>1 kontak langsung</span></div>
-            <div className={a.boardSteps}><span>Sepakati brief</span><ArrowRight size={18} /><span>Cek hasil</span><ArrowRight size={18} /><span>Terus dirawat</span></div>
-            <div className={a.projectSheet}><div><span>Status website</span><strong>Website aktif.<br />Anda fokus jualan.</strong><i /><i /></div><ul><li><Check size={16} />Keamanan &amp; cadangan aman</li><li><Check size={16} />Error cepat ditangani</li><li><Check size={16} />Update ringan terjadwal</li></ul></div>
-            <div className={a.boardFooter}><FileCheck2 size={17} />Semua biaya dan jatah update ditulis jelas sejak awal.</div>
+        <section id="services" className={a.storiesSection} aria-labelledby="services-title">
+          <div className={a.storiesHead}>
+            <p className={a.eyebrow}>Kenapa Buat &amp; Kelola</p>
+            <h2 id="services-title">Tidak sekadar jadi,<br />lalu Anda dilepas sendirian.</h2>
           </div>
-        </div>
-        <ol className={a.steps}>{steps.map(([stepTitle, body], index) => <li key={stepTitle}><span>{index + 1}</span><div><h3>{stepTitle}</h3><p>{body}</p></div></li>)}</ol>
-      </section>
 
-      <section className={a.about} aria-labelledby="about-title"><div className={a.aboutInner}><StudioAvatar /><div><h2 id="about-title">Partner teknis untuk UMKM,<br />bukan sekadar kirim file lalu selesai.</h2><p>WUUS beroperasi langsung dari Jakarta untuk membantu pemilik usaha di seluruh Indonesia punya website yang rapi dan terawat—tanpa harus menggaji tim IT sendiri atau menghafal istilah teknis server.</p><p>Baik Anda memilih bayar bulanan maupun tahunan, semuanya dibuat jelas sejak awal: apa yang kami jaga, berapa biayanya, seberapa banyak update ringan yang bisa diminta, dan ke mana menghubungi saat perlu bantuan.</p></div></div></section>
+          <div className={a.storiesStack}>
+            <article className={`${a.storyCard} ${a.storyLight}`}>
+              <div className={a.storyCopy}>
+                <span className={a.storyNumber}>01 · Pembuatan Awal</span>
+                <h3>Website rapi sesuai ukuran usaha.</h3>
+                <p>Pilih landing page ringkas, katalog 5 halaman, atau sistem pencatatan pesanan. Cukup DP 50% di awal, pelunasan setelah hasil uji coba cocok.</p>
+                <a href="#pricing">Lihat 3 paket pembuatan<ArrowUpRight size={17} aria-hidden="true" /></a>
+              </div>
+              <div className={a.storyMockup} aria-hidden="true">
+                <div className={a.mockupHeader}><LayoutTemplate size={16} /><span>Pilihan Buat Sekali</span></div>
+                <div className={a.mockupRows}>
+                  <div className={a.mockupRow}><strong>Website Mulai</strong><span>Rp750rb</span></div>
+                  <div className={a.mockupRow}><strong>Website Tumbuh</strong><span>Rp1,75jt</span></div>
+                  <div className={a.mockupRow}><strong>Sistem Satu Alur</strong><span>Rp3,5jt</span></div>
+                </div>
+                <p className={a.mockupFoot}>Sudah termasuk gratis kelola bulan ke-1</p>
+              </div>
+            </article>
 
-      <section id="faq" className={a.faq} aria-labelledby="faq-title"><div><h2 id="faq-title">Pertanyaan yang paling sering<br />ditanyakan sebelum mulai.</h2><p>Semua hal penting seputar biaya, jatah update, nama domain, dan cara berhenti kami jawab terbuka di sini.</p><a href="#contact">Masih ada pertanyaan lain?<ArrowUpRight size={18} aria-hidden="true" /></a></div><div className={a.answers}>{questions.map(([question, answer]) => <details key={question}><summary>{question}</summary><p>{answer}</p></details>)}</div></section>
-    </main>
-  </MarketingShell>;
+            <article className={`${a.storyCard} ${a.storyNavy}`}>
+              <div className={a.storyMockup} aria-hidden="true">
+                <div className={a.mockupHeader}><ShieldCheck size={16} /><span>Panel Kelola WUUS</span></div>
+                <div className={a.mockupRows}>
+                  <div className={a.mockupRow}><strong>Hosting &amp; HTTPS</strong><span className={a.statusOk}><Check size={13} />Aktif</span></div>
+                  <div className={a.mockupRow}><strong>Backup Data</strong><span className={a.statusOk}><Check size={13} />Terjadwal</span></div>
+                  <div className={a.mockupRow}><strong>Perbaikan Error</strong><span>Rp0 tambahan</span></div>
+                  <div className={a.mockupRow}><strong>Update Ringan</strong><span>1× / 2× sebulan</span></div>
+                </div>
+              </div>
+              <div className={a.storyCopy}>
+                <span className={a.storyNumber}>02 · Perawatan Berkala</span>
+                <h3>Server, keamanan &amp; update kami jaga.</h3>
+                <p>Anda tidak perlu repot memantau hosting atau bingung mencari developer saat promo berganti. Kendala teknis ditanggapi maks. 1 hari kerja.</p>
+                <a href="#pricing">Bandingkan Bulanan &amp; Tahunan<ArrowUpRight size={17} aria-hidden="true" /></a>
+              </div>
+            </article>
+
+            <article className={`${a.storyCard} ${a.storySand}`}>
+              <div className={a.storyCopy}>
+                <span className={a.storyNumber}>03 · Aturan &amp; Hak Milik</span>
+                <h3>Semua jelas di depan, tanpa jebakan.</h3>
+                <p>Domain resmi didaftarkan atas nama usaha Anda sendiri. Tidak ada kontrak memaksa, dan Anda bebas membawa file serta data saat berhenti.</p>
+                <a href="#scope">Cek batas Kelola &amp; hak domain<ArrowUpRight size={17} aria-hidden="true" /></a>
+              </div>
+              <div className={a.storyMockup} aria-hidden="true">
+                <div className={a.mockupHeader}><KeyRound size={16} /><span>Kepemilikan Klien</span></div>
+                <div className={a.mockupRows}>
+                  <div className={a.mockupRow}><strong>Domain .com / .id</strong><span>Atas nama usaha</span></div>
+                  <div className={a.mockupRow}><strong>Masa Tenggang</strong><span>14 hari + backup 45 hari</span></div>
+                  <div className={a.mockupRow}><strong>Tambah Fitur</strong><span>Disepakati tertulis dulu</span></div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <UmkmPricing />
+        <ConceptShowcase />
+
+        <section id="process" className={a.processSection} aria-labelledby="process-title">
+          <div className={a.processHead}>
+            <div>
+              <p className={a.eyebrow}>Alur Kerja</p>
+              <h2 id="process-title">Dari ngobrol sampai terus dirawat.</h2>
+            </div>
+            <p>Dikerjakan langsung oleh tim WUUS di Jakarta untuk UMKM di seluruh Indonesia.</p>
+          </div>
+          <ol className={a.processGrid}>
+            {steps.map(([num, tag, stepTitle, body]) => (
+              <li key={num} className={a.processCard}>
+                <div className={a.processTop}>
+                  <span className={a.processNum}>{num}</span>
+                  <span className={a.processTag}>{tag}</span>
+                </div>
+                <h3>{stepTitle}</h3>
+                <p>{body}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <RulesTabs />
+
+        <section id="faq" className={a.faqSection} aria-labelledby="faq-title">
+          <div className={a.faqIntro}>
+            <p className={a.eyebrow}>Tanya Jawab</p>
+            <h2 id="faq-title">Pertanyaan yang paling sering ditanyakan.</h2>
+            <p>Ringkasan jujur soal biaya, jatah update, hak domain, dan cara berhenti.</p>
+            <a href="#contact">Masih ada pertanyaan lain?<ArrowUpRight size={17} aria-hidden="true" /></a>
+          </div>
+          <div className={a.answers}>
+            {questions.map(([question, answer], idx) => (
+              <details key={question} open={idx === 0}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </main>
+    </MarketingShell>
+  );
 }

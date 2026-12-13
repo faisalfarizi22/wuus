@@ -21,7 +21,7 @@ function normalizeBusinessLink(raw: string): string {
 
 export function UmkmInquiryForm({
   heading = "Kirim kebutuhan usaha Anda",
-  subheading = "Pesan Anda langsung masuk ke tim WUUS dan kami balas lewat email atau WhatsApp maksimal dalam 1 hari kerja.",
+  subheading = "Pesan Anda masuk langsung ke tim WUUS dan kami balas maks. 1 hari kerja.",
 }: {
   heading?: string;
   subheading?: string;
