@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, ArrowUpRight, LayoutGrid, MoveHorizontal } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, LayoutGrid } from "lucide-react";
 import { conceptCatalog } from "@/lib/concept-catalog";
 import { clampGalleryScroll, galleryCategoryAt, galleryLean, galleryWheelPixels } from "@/lib/kinetic-gallery";
 import s from "./kinetic-gallery.module.css";
@@ -30,7 +30,7 @@ export function KineticGallery() {
     const cards = Array.from(track.querySelectorAll<HTMLElement>("[data-gallery-lean]"));
     let anchors: { category: string; left: number }[] = [];
     let positions: { left: number; right: number }[] = [];
-    let maximum = 0, viewport = 0, frame = 0, measureFrame = 0;
+    let maximum = 0, viewport = 0, gutter = 0, frame = 0, measureFrame = 0;
     let visible = true, previousTime = 0, previousScroll = track.scrollLeft, lean = 0, settleUntil = 0;
     let movement: { from: number; to: number; start: number; duration: number } | null = null;
     let lastView: GalleryView = { category: "Kuliner", previous: false, next: true };
@@ -88,6 +88,7 @@ export function KineticGallery() {
     const measure = () => {
       measureFrame = 0;
       const box = track.getBoundingClientRect(), offset = track.scrollLeft;
+      gutter = Number.parseFloat(getComputedStyle(track).paddingInlineStart) || 0;
       viewport = track.clientWidth; maximum = Math.max(0, track.scrollWidth - viewport);
       anchors = groupNodes.map(group => ({ category: group.dataset.galleryGroup ?? "", left: group.getBoundingClientRect().left - box.left + offset }));
       positions = cards.map(card => ({ left: card.offsetLeft, right: card.offsetLeft + card.offsetWidth }));
@@ -100,11 +101,11 @@ export function KineticGallery() {
       let target: number;
       if (typeof destination === "string") {
         if (destination === "previous" || destination === "next") {
-          const candidates = positions.map(position => position.left - Math.max(20, viewport * .055));
+          const candidates = positions.map(position => position.left - gutter);
           target = destination === "next"
             ? candidates.find(position => position > from + 8) ?? maximum
             : [...candidates].reverse().find(position => position < from - 8) ?? 0;
-        } else target = (anchors.find(anchor => anchor.category === destination)?.left ?? 0) - Math.max(20, viewport * .055);
+        } else target = (anchors.find(anchor => anchor.category === destination)?.left ?? 0) - gutter;
       } else target = destination;
       target = clampGalleryScroll(target, maximum);
       if (Math.abs(target - from) < .5) return;
@@ -116,7 +117,7 @@ export function KineticGallery() {
     navigate.current = go;
     const onScroll = () => { settleUntil = performance.now() + 130; schedule(); };
     const onWheel = (event: WheelEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) || !event.deltaY) {
+      if (!event.shiftKey || event.ctrlKey || event.metaKey || event.altKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) || !event.deltaY) {
         movement = null;
         return;
       }
@@ -164,8 +165,8 @@ export function KineticGallery() {
   return <section ref={section} id="examples" data-layout={layout} className={s.gallery} aria-labelledby="design-catalog-title">
     <span id="design-catalog" className={s.legacyAnchor} aria-hidden="true" />
     <div className={s.heading}>
-      <h2 id="design-catalog-title">Lihat tampilannya.<br /><em>Coba cara kerjanya.</em></h2>
-      <div className={s.intro}><p>Delapan contoh website, dengan fitur yang bisa Anda coba langsung. Pilih yang mendekati usaha Anda, lalu jelajahi halaman lengkapnya.</p><span><MoveHorizontal size={16} aria-hidden="true" /> {layout === "rail" ? "Geser, gunakan panah, atau lihat semuanya." : "Semua contoh tampil, dikelompokkan menurut jenis usaha."}</span></div>
+      <h2 id="design-catalog-title">Contoh desain</h2>
+      <div className={s.intro}><p>Buka contoh sesuai jenis usaha Anda dan coba fiturnya.</p></div>
     </div>
     <div className={s.navigation}>
       <div className={s.categories} role="group" aria-label="Geser ke kategori contoh desain">
@@ -179,17 +180,26 @@ export function KineticGallery() {
     </div>
     <div ref={rail} id="design-gallery-rail" className={s.rail} role="region" aria-label="Delapan contoh website, dikelompokkan menurut jenis usaha" tabIndex={layout === "rail" ? 0 : undefined}>
       {groups.map(group => <div key={group.category} className={s.group} data-gallery-group={group.category} role="group" aria-labelledby={`gallery-${group.category.toLowerCase()}`}>
-        <h3 id={`gallery-${group.category.toLowerCase()}`} className={s.groupTitle}>{group.category}<span>{group.items.length} contoh desain</span></h3>
-        <div className={s.cards}>{group.items.map(item => <article className={s.card} key={item.slug}>
+        <h3 id={`gallery-${group.category.toLowerCase()}`} className={layout === "grid" ? s.groupTitle : "sr-only"}>{group.category}</h3>
+        <div className={s.cards}>{group.items.map(item => <article className={s.card} key={item.slug} data-category={group.category}>
           <Link className={s.preview} data-gallery-lean href={`/contoh/${item.slug}`} aria-label={`Buka website contoh desain ${item.name}`}>
-            <div className={s.browserBar} aria-hidden="true"><span className={s.browserDots}><i /><i /><i /></span><span>{item.name.toLowerCase().replaceAll(" ", "")}.website</span><ArrowUpRight size={14} /></div>
-            <div className={s.screenshot}><Image src={`/images/concepts/${item.slug}/preview-v2.webp`} alt={`Tampilan website ${item.name}`} fill sizes="(max-width:600px) 84vw, (max-width:1100px) 65vw, 700px" /></div>
-            <span className={s.open}>Jelajahi website <ArrowUpRight size={16} /></span>
+            <div className={s.browser}>
+              <div className={s.browserBar} aria-hidden="true">
+                <span className={s.browserDots}><i /><i /><i /></span>
+                <span>{item.name}</span>
+              </div>
+              <div className={s.screenshot}>
+                <Image src={`/images/concepts/${item.slug}/preview-v2.webp`} alt={`Tampilan website ${item.name}`} fill sizes={layout === "grid" ? "(max-width:650px) 85vw, (max-width:1550px) 42vw, 680px" : "(max-width:650px) 76vw, (max-width:1000px) 57vw, (max-width:1550px) 39vw, 565px"} />
+              </div>
+            </div>
           </Link>
-          <div className={s.cardCopy}><div><span className={s.packageBadge}>{item.packageTag}</span><h4><Link href={`/contoh/${item.slug}`}>{item.name}</Link></h4><p>{item.description}</p></div><ArrowUpRight size={21} aria-hidden="true" /></div>
+          <div className={s.cardCopy}>
+            <div><h4>{item.name}</h4><p>{item.description}</p></div>
+            <Link className={s.open} href={`/contoh/${item.slug}`} aria-label={`Jelajahi ${item.name}`}><ArrowUpRight size={20} aria-hidden="true" /></Link>
+          </div>
         </article>)}</div>
       </div>)}
     </div>
-    <div className={s.bottom}><div className={s.progress} aria-hidden="true"><span ref={progress} /></div><p>Contoh desain untuk gambaran usaha. Nama, daftar produk, dan gambar di dalamnya hanya simulasi, bukan proyek klien nyata.</p></div>
+    <div className={s.bottom}><div className={s.progress} aria-hidden="true"><span ref={progress} /></div><p>Nama usaha dan produk pada contoh ini fiktif. Gambar dibuat dengan AI.</p></div>
   </section>;
 }

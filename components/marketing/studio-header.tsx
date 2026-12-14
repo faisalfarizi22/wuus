@@ -9,11 +9,10 @@ import s from "./studio-header.module.css";
 
 const links = [
   { label: "Layanan", id: "services" },
-  { label: "Harga", id: "pricing" },
-  { label: "Aturan Kelola", id: "scope" },
   { label: "Contoh desain", id: "examples" },
+  { label: "Cara kerja", id: "process" },
+  { label: "Harga", id: "pricing" },
 ] as const;
-const mobileLinks = [...links, { label: "Alur kerja", id: "process" }, { label: "Tanya jawab", id: "faq" }];
 const englishLinks = [{label:"Examples",id:"examples"},{label:"Services",id:"build"},{label:"Pricing",id:"pricing"},{label:"Process",id:"process"}];
 
 const consultation = "https://wa.me/6281383521750?text=" + encodeURIComponent(
@@ -116,7 +115,7 @@ export function StudioHeader({ night, onToggleNight, language = "id" }: { night:
       </div>
     </div>
     {menu ? <div id="studio-mobile-menu" className={s.mobileMenu}>
-      <nav aria-label="Navigasi utama di ponsel"><ul>{(en ? [...pageLinks,{label:"FAQ",id:"faq"}] : mobileLinks).map(link => <li key={link.id}><a href={`#${link.id}`} aria-current={active === link.id ? "location" : undefined} onClick={() => followSection(link.id)}>{link.label}<ArrowUpRight size={16} aria-hidden="true" /></a></li>)}</ul></nav>
+      <nav aria-label="Navigasi utama di ponsel"><ul>{(en ? [...pageLinks,{label:"FAQ",id:"faq"}] : [...links,{label:"Tanya jawab",id:"faq"}]).map(link => <li key={link.id}><a href={`#${link.id}`} aria-current={active === link.id ? "location" : undefined} onClick={() => followSection(link.id)}>{link.label}<ArrowUpRight size={16} aria-hidden="true" /></a></li>)}</ul></nav>
       <a href={consultation} className={s.mobileConsult} onClick={() => setMenu(false)}>Konsultasi lewat WhatsApp <ArrowUpRight size={17} aria-hidden="true" /></a>
       <div className={s.mobileAudience}>
         <span>{en ? "WUUS · International hospitality (paused)" : "WUUS · Buat & Kelola Website UMKM"}</span>

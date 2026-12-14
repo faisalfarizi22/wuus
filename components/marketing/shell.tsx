@@ -3,7 +3,6 @@ import { BrandArtwork } from "./brand-artwork";
 import { StudioSound } from "./studio-sound";
 import { StudioClosing, StudioExperience } from "./studio-experience";
 import { HospitalityClosing } from "./hospitality-closing";
-import WebsiteChat from "@/components/sales-chat/WebsiteChat";
 import s from "./marketing.module.css";
 type Language = "en" | "id";
 export function Brand({ href = "/hospitality" }: { href?: string }) {
@@ -38,12 +37,11 @@ export function MarketingHeader({
         ["Blog", "/blog"],
       ]
     : [
-        ["Layanan", "/#services"],
-        ["Harga UMKM", "/#pricing"],
         ["Contoh desain", "/#examples"],
+        ["Paket & harga", "/paket"],
         ["Cara kerja", "/#process"],
         ["FAQ", "/#faq"],
-        ["Blog (English)", "/blog"],
+        ["Artikel", "/blog"],
       ];
   return (
     <header className={s.header}>
@@ -153,14 +151,12 @@ export function MarketingShell({
   if (experience) return <StudioExperience language={language}>
     {children}
     {language === "id" ? <StudioClosing /> : <HospitalityClosing />}
-    <WebsiteChat language={language} />
   </StudioExperience>;
   return (
     <div lang={language} className={s.site}>
       <MarketingHeader language={language} review={review} />
       {children}
       <MarketingFooter language={language} />
-      {language === "id" ? <WebsiteChat /> : null}
     </div>
   );
 }

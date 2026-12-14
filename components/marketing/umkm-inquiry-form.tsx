@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { requestIdentity, submitInquiry } from "@/lib/inquiry-client";
+import { rupiah, umkmOffers } from "@/lib/umkm-offers";
 import s from "./umkm-inquiry-form.module.css";
 
 const FALLBACK_URL = "https://webuntukusaha.com/#belum-ada-website";
@@ -20,20 +21,26 @@ function normalizeBusinessLink(raw: string): string {
 }
 
 export function UmkmInquiryForm({
-  heading = "Kirim kebutuhan usaha Anda",
-  subheading = "Pesan Anda masuk langsung ke tim WUUS dan kami balas maks. 1 hari kerja.",
+  initialPackage,
+  initialCycle,
+  heading = "Formulir konsultasi",
+  subheading = "Kami akan membalas dalam satu hari kerja.",
 }: {
+  initialPackage?: string;
+  initialCycle?: string;
   heading?: string;
   subheading?: string;
 }) {
+  const offer = umkmOffers.find(item => item.id === initialPackage);
   const [values, setValues] = useState({
     businessName: "",
     contactName: "",
     email: "",
     whatsapp: "",
     websiteLink: "",
-    buildPackage: "Website Tumbuh (Rp1.750.000)",
-    careCycle: "Kelola Bulanan (fleksibel H-7)",
+    buildPackage: offer ? `${offer.name} (${rupiah(offer.price)})` : "Belum yakin — bantu pilihkan",
+    careCycle: initialCycle === "yearly" ? "Kelola Tahunan (hemat 2 bulan)"
+      : initialCycle === "monthly" ? "Kelola Bulanan (fleksibel H-7)" : "Ingin diskusi dahulu",
     notes: "",
     consent: false,
     companyWebsite: "",
@@ -217,30 +224,32 @@ export function UmkmInquiryForm({
                 value={values.buildPackage}
                 onChange={(event) => update("buildPackage", event.target.value)}
               >
-                <option value="Website Mulai (Rp750.000)">Website Mulai · Rp750rb</option>
-                <option value="Website Tumbuh (Rp1.750.000)">Website Tumbuh · Rp1,75jt</option>
-                <option value="Sistem Satu Alur (Rp3.500.000)">Sistem Satu Alur · Rp3,5jt</option>
+                {umkmOffers.map(item => (
+                  <option key={item.id} value={`${item.name} (${rupiah(item.price)})`}>
+                    {item.name}
+                  </option>
+                ))}
                 <option value="Belum yakin — bantu pilihkan">Bantu pilihkan paket</option>
               </select>
             </div>
 
             <div className={s.field}>
-              <label htmlFor="umkm-care-cycle">Rencana layanan kelola</label>
+              <label htmlFor="umkm-care-cycle">Periode perawatan</label>
               <select
                 id="umkm-care-cycle"
                 name="careCycle"
                 value={values.careCycle}
                 onChange={(event) => update("careCycle", event.target.value)}
               >
-                <option value="Kelola Bulanan (fleksibel H-7)">Bulanan · mulai Rp175rb</option>
-                <option value="Kelola Tahunan (hemat 2 bulan)">Tahunan · hemat 2 bulan</option>
-                <option value="Ingin diskusi dahulu">Tanya &amp; diskusi dulu</option>
+                <option value="Kelola Bulanan (fleksibel H-7)">Bulanan</option>
+                <option value="Kelola Tahunan (hemat 2 bulan)">Tahunan</option>
+                <option value="Ingin diskusi dahulu">Bahas dulu</option>
               </select>
             </div>
 
             <div className={`${s.field} ${s.full}`}>
               <label htmlFor="umkm-link">
-                Website atau Instagram usaha saat ini{" "}
+                Tautan website atau profil usaha{" "}
                 <span className={s.optional}>(opsional)</span>
               </label>
               <input
@@ -249,13 +258,13 @@ export function UmkmInquiryForm({
                 maxLength={500}
                 value={values.websiteLink}
                 onChange={(event) => update("websiteLink", event.target.value)}
-                placeholder="Boleh kosong jika belum ada (atau isi @akunig / link Maps)"
+                placeholder="Contoh: @namausaha atau tautan Google Maps"
               />
             </div>
 
             <div className={`${s.field} ${s.full}`}>
               <label htmlFor="umkm-notes">
-                Ceritakan singkat kebutuhan usaha Anda{" "}
+                Kebutuhan usaha{" "}
                 <span className={s.optional}>(opsional)</span>
               </label>
               <textarea
@@ -265,7 +274,7 @@ export function UmkmInquiryForm({
                 rows={3}
                 value={values.notes}
                 onChange={(event) => update("notes", event.target.value)}
-                placeholder="Contoh: usaha katering di Bandung, butuh web katalog menu dan update harga promo tiap bulan."
+                placeholder="Contoh: Saya ingin membuat katalog agar pelanggan bisa melihat menu dan harga."
               />
             </div>
           </div>
@@ -287,7 +296,7 @@ export function UmkmInquiryForm({
 
           <div className={s.actions}>
             <button type="submit" className={s.submitBtn} disabled={pending}>
-              {pending ? "Menyimpan permintaan…" : "Kirim kebutuhan konsultasi"}
+              {pending ? "Menyimpan permintaan…" : "Kirim permintaan konsultasi"}
             </button>
             <a
               href={buildWhatsappHref()}
@@ -309,7 +318,7 @@ export function UmkmInquiryForm({
           ) : null}
 
           <p className={s.hint}>
-            Belum ada biaya apa pun saat Anda mengirim formulir ini. Pekerjaan baru dimulai setelah Anda setuju dengan penawaran tertulis dari kami.
+            Konsultasi gratis. Pekerjaan dimulai setelah Anda menyetujui penawaran tertulis.
           </p>
         </form>
       )}

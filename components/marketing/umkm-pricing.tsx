@@ -1,210 +1,117 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { ArrowUpRight, Check } from "lucide-react";
+import { useState } from "react";
+import { ArrowUpRight, Check, FileText, LayoutGrid, ListChecks } from "lucide-react";
 import {
-  cycleBenefits,
-  fairExitRules,
-  managedPlans,
-  minorUpdateScope,
-  rupiah,
-  umkmInitialBudgetCeiling,
-  umkmInquiry,
-  umkmOffers,
-  type ManagedCycle,
+  cycleBenefits, managedPlans, minorUpdateScope, rupiah, umkmInitialBudgetCeiling,
+  umkmInquiry, umkmOffers, type ManagedCycle,
 } from "@/lib/umkm-offers";
-import s from "./marketing.module.css";
 import p from "./umkm-pricing.module.css";
 
-export function UmkmPricing() {
+const presentation = {
+  mulai: {
+    Icon: FileText,
+    brief: "Untuk usaha yang ingin punya website pertama.",
+    highlights: ["1 halaman, hingga 10 produk atau layanan", "Tombol WhatsApp dan peta lokasi", "Pengaturan dasar agar mudah dibaca Google", "1 kali revisi sebelum tayang"],
+  },
+  tumbuh: {
+    Icon: LayoutGrid,
+    brief: "Untuk usaha yang butuh katalog dan beberapa halaman.",
+    highlights: ["Hingga 5 halaman", "Hingga 20 produk terhubung ke WhatsApp", "Katalog, galeri dan halaman kontak", "2 kali revisi sebelum tayang"],
+  },
+  alur: {
+    Icon: ListChecks,
+    brief: "Untuk tim yang ingin merapikan pencatatan pesanan.",
+    highlights: ["1 alur pesanan dari masuk hingga selesai", "Hingga 3 akun staf", "Unduh data pesanan dalam format CSV", "Uji coba bersama dan panduan tim", "2 kali revisi", "Perawatan data pesanan pada bulan pertama"],
+  },
+};
+
+export function UmkmPricing({ detailed = false }: { detailed?: boolean }) {
   const [cycle, setCycle] = useState<ManagedCycle>("monthly");
-  const benefitCopy = cycleBenefits[cycle];
+  const annual = cycle === "yearly";
+  const Title = detailed ? "h1" : "h2";
 
-  return (
-    <section id="pricing" className={`${s.section} ${p.pricing}`} aria-labelledby="umkm-pricing-title">
-      <div className={s.container}>
-        <div className={`${s.sectionHead} ${p.heading}`}>
-          <p className={p.eyebrow}>Langkah 1 · Biaya buat awal (bayar sekali · gratis kelola bulan ke-1)</p>
-          <h2 id="umkm-pricing-title">Pilih paket pembuatan,<br />lalu tentukan cara perawatannya.</h2>
-          <p>Semua paket sudah rapi di HP, siap dicari di Google, memakai domain usaha Anda, dan gratis kelola bulan pertama.</p>
-        </div>
-
-        <div className={p.offers}>
-          {umkmOffers.map((offer) => (
-            <article className={`${p.offer} ${offer.id === "tumbuh" ? p.featured : ""}`} key={offer.id} aria-labelledby={`offer-${offer.id}`}>
-              <header className={p.offerHeader}>
-                <div className={p.offerLabel}>
-                  <span className={p.offerNumber}>
-                    {offer.managedClass === "sistem" ? "Pakai Kelola Sistem" : "Pakai Kelola Web"}
-                  </span>
-                  {offer.id === "tumbuh" && <span className={p.recommendation}>Paling sering dipilih</span>}
-                </div>
-                <h3 id={`offer-${offer.id}`}>{offer.name}</h3>
-              </header>
-              <p className={p.description}>{offer.description}</p>
-              <div className={p.amount}>
-                <p className={p.price}>{rupiah(offer.price)}</p>
-                <p className={p.priceNote}>Bayar sekali di awal · Gratis Kelola Bulan ke-1</p>
-              </div>
-              <ul className={p.features}>{offer.features.map((feature) => <li key={feature}>{feature}</li>)}</ul>
-              <a href="#contact" className={`${p.consultation} ${offer.id === "tumbuh" ? p.primary : ""}`}>
-                Pilih {offer.name}<ArrowUpRight size={17} aria-hidden="true" />
-              </a>
-            </article>
-          ))}
-        </div>
-
-        <div className={p.careBlock} aria-labelledby="managed-care-title">
-          <div className={p.careTop}>
-            <div>
-              <p className={p.eyebrow}>Langkah 2 · Paket Perawatan Rutin (mulai bulan ke-2, atau langsung tahunan)</p>
-              <h3 id="managed-care-title">Website tetap aktif, aman, dan diperbarui rutin oleh tim WUUS.</h3>
-              <p className={p.careLead}>Pilih bayar ringan per bulan atau langsung tahunan agar lebih hemat—dua-duanya menjaga web siap dibuka pelanggan.</p>
-            </div>
-            <div className={p.cycleToggle} role="group" aria-label="Pilih cara bayar paket kelola">
-              <button
-                type="button"
-                aria-pressed={cycle === "monthly"}
-                onClick={() => setCycle("monthly")}
-              >
-                Bayar Bulanan
-              </button>
-              <button
-                type="button"
-                aria-pressed={cycle === "yearly"}
-                onClick={() => setCycle("yearly")}
-              >
-                Bayar Tahunan <span className={p.saveTag}>Hemat 2 bln</span>
-              </button>
-            </div>
-          </div>
-
-          <div className={p.careGrid}>
-            {managedPlans.map((plan) => {
-              const displayPrice = cycle === "monthly" ? plan.monthlyPrice : plan.yearlyPrice;
-              const perMonthEquivalent = Math.round(plan.yearlyPrice / 12);
-              const matchingOffer = plan.id === "web" ? umkmOffers[1] : umkmOffers[2];
-              return (
-                <article key={plan.id} className={`${p.careCard} ${plan.id === "web" ? p.carePrimary : ""}`}>
-                  <div className={p.careMeta}>
-                    <h4>{plan.name}</h4>
-                    <span>{plan.forPackages}</span>
-                  </div>
-                  <div className={p.carePriceRow}>
-                    <strong className={p.carePrice}>
-                      {rupiah(displayPrice)}
-                      <span>{cycle === "monthly" ? "/bulan" : "/tahun"}</span>
-                    </strong>
-                    <p className={p.careCycleNote}>
-                      {cycle === "yearly"
-                        ? `Setara ${rupiah(perMonthEquivalent)}/bln · hemat ${rupiah(plan.yearlySavings)} + perpanjang domain tahun ke-2`
-                        : "Fleksibel · boleh berhenti asal kabari min. 7 hari sebelumnya"}
-                    </p>
-                  </div>
-                  <p className={p.careSummary}>{plan.summary}</p>
-                  <ul className={p.careList}>
-                    {plan.coreCare.map((item) => (
-                      <li key={item}>
-                        <Check size={16} aria-hidden="true" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                    <li>
-                      <Check size={16} aria-hidden="true" />
-                      <span>
-                        {cycle === "monthly"
-                          ? "Jatah 1× update ringan/bln + bonus spanduk promo setelah 6 bln beruntun"
-                          : "Jatah 2× update ringan/bln + perpanjang 1 domain (.com/.id maks. Rp250rb/thn) + cek tahunan"}
-                      </span>
-                    </li>
-                  </ul>
-                  <a
-                    href={umkmInquiry(matchingOffer, cycle)}
-                    className={p.careLink}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Tanya {plan.name} ({cycle === "monthly" ? "Bulanan" : "Tahunan"})
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                  </a>
-                </article>
-              );
-            })}
-          </div>
-
-          <div className={p.benefitBox} aria-live="polite">
-            <div className={p.benefitHeader}>
-              <p className={p.eyebrow}>{benefitCopy.quotaLabel}</p>
-              <h4>Keuntungan {benefitCopy.label}</h4>
-              <p>{benefitCopy.tagline}</p>
-            </div>
-            <ul className={p.benefitPoints}>
-              {benefitCopy.bullets.map((bullet) => (
-                <li key={bullet}>
-                  <Check size={16} aria-hidden="true" />
-                  <span>{bullet}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className={p.quotaDetail}>
-            <div>
-              <h4>{minorUpdateScope.headline}</h4>
-              <p>{minorUpdateScope.turnaround}</p>
-            </div>
-            <ul>
-              {minorUpdateScope.included.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-            <p className={p.quotaFootnote}>{minorUpdateScope.excludedNote}</p>
-          </div>
-        </div>
-
-        <aside className={p.budget} aria-label="Batas maksimal biaya awal">
-          <div>
-            <h3>Semua biaya dihitung jelas,<br />sebelum Anda membayar.</h3>
-            <p>Bila belum punya domain (.com/.id), biayanya dicatat terpisah atas nama usaha Anda. Pekerjaan dimulai setelah biaya dan jadwal disepakati tertulis.</p>
-          </div>
-          <div className={p.budgetAmount}>
-            <p>Batas maksimal biaya awal tahun ke-1</p>
-            <strong>{rupiah(umkmInitialBudgetCeiling)}</strong>
-            <p>Total buat awal plus domain tahun pertama tetap kami jaga wajar untuk UMKM.</p>
-          </div>
-        </aside>
-
-        <div className={p.assurances} aria-label="Ketentuan utama layanan Buat dan Kelola">
-          <p><strong>Uang muka 50% · Lunas setelah cocok</strong><span>Cek dulu web uji cobanya di HP sebelum tayang resmi.</span></p>
-          <p><strong>{fairExitRules.items[0].label}</strong><span>Alamat website resmi atas nama usaha, tidak pernah kami tahan.</span></p>
-          <p><strong>Masa tenggang 14 hari</strong><span>Pengingat dikirim H-7; web tetap aktif 14 hari bila telat bayar.</span></p>
-        </div>
-
-        <div className={p.terms}>
-          <details>
-            <summary>Aturan nama domain, perpanjangan, dan cara berhenti berlangganan<span aria-hidden="true" className={p.disclosureMark}>+</span></summary>
-            <div className={p.termContent}>
-              <p>Domain (.com/.id) didaftarkan atas nama usaha Anda. Di paket Kelola Tahunan, perpanjangan 1 domain standar (maks. Rp250rb/thn) tahun ke-2 sudah kami tanggung; di paket Bulanan dibayar setahun sekali sesuai tarif penyedia.</p>
-              <p>Anda bebas berhenti setelah periode aktif selesai (kabari H-7 untuk bulanan, atau di akhir masa 12 bulan untuk tahunan) dengan membawa domain, salinan file, gambar, dan data CSV.</p>
-            </div>
-          </details>
-          <details>
-            <summary>Mana perbaikan yang gratis dan mana yang dihitung tambah fitur?<span aria-hidden="true" className={p.disclosureMark}>+</span></summary>
-            <div className={p.termContent}>
-              <p>Selama langganan aktif, perbaikan error website buatan WUUS, server, dan gembok HTTPS ditanggung gratis (ditanggapi maks. 1 hari kerja).</p>
-              <p>Tambah halaman baru (mulai Rp250.000/halaman), rombak desain, atau integrasi bayar otomatis diajukan terpisah dulu sebelum dikerjakan.</p>
-            </div>
-          </details>
-          <details>
-            <summary>Batas paket, cara pembayaran &amp; saran alat gratis siap pakai<span aria-hidden="true" className={p.disclosureMark}>+</span></summary>
-            <div className={p.termContent}>
-              <p>Pembayaran awal: DP 50% lalu pelunasan 50% setelah uji coba disetujui (sudah gratis kelola bulan ke-1). Katalog terhubung ke WhatsApp, belum termasuk keranjang bayar otomatis.</p>
-              <p>Bila kebutuhan Anda cukup dengan alat gratis seperti SI APIK Bank Indonesia, kami sarankan opsi paling hemat lebih dulu. <Link href="/syarat-ketentuan">Baca Syarat &amp; Ketentuan lengkap</Link>.</p>
-            </div>
-          </details>
-        </div>
+  return <section id="pricing" className={p.pricing} aria-labelledby="pricing-title">
+    <div className={p.heading}>
+      <div>
+        <Title id="pricing-title">{detailed ? "Rincian paket dan harga" : "Paket dan harga"}</Title>
+        <p>Semua paket mencakup pembuatan dan perawatan bulan pertama.</p>
       </div>
-    </section>
-  );
+      <div className={p.cycle} role="group" aria-label="Pilih periode pembayaran perawatan">
+        <button type="button" aria-pressed={!annual} onClick={() => setCycle("monthly")}>Bulanan</button>
+        <button type="button" aria-pressed={annual} onClick={() => setCycle("yearly")}>Tahunan</button>
+      </div>
+    </div>
+
+    <div className={p.offers}>
+      {umkmOffers.map(offer => {
+        const plan = managedPlans.find(item => item.id === offer.managedClass)!;
+        const { Icon, brief, highlights } = presentation[offer.id as keyof typeof presentation];
+        return <article key={offer.id} className={p.offer} data-package={offer.id}>
+          <header className={p.offerHeader}>
+            <Icon size={24} aria-hidden="true" />
+            <h3>{offer.name}</h3>
+            <p>{brief}</p>
+          </header>
+          <div className={p.amount}>
+            <span>Biaya pembuatan</span>
+            <strong>{rupiah(offer.price)}</strong>
+            <p>{annual ? "Perawatan tahunan" : "Perawatan mulai bulan kedua"} <b>{rupiah(annual ? plan.yearlyPrice : plan.monthlyPrice)}/{annual ? "tahun" : "bulan"}</b></p>
+          </div>
+          <div className={p.actions}>
+            <Link href={{ pathname: "/inquiries", query: { paket: offer.id, periode: cycle } }} className={p.choose}>
+              Pilih {offer.name} <ArrowUpRight size={17} aria-hidden="true" />
+            </Link>
+            {detailed && <a className={p.chat} href={umkmInquiry(offer, cycle)} target="_blank" rel="noreferrer">Tanya via WhatsApp</a>}
+          </div>
+          <div className={p.included}>
+            <h4>Yang Anda dapatkan</h4>
+            <ul>{(detailed ? offer.features : highlights).map(line => <li key={line}>
+              <Check size={17} aria-hidden="true" /><span>{line}</span>
+            </li>)}</ul>
+          </div>
+        </article>;
+      })}
+    </div>
+    <div id="scope" className={p.notes}>
+      <p aria-live="polite">{annual
+        ? "Perawatan tahunan dibayar di muka. Harganya setara 10 bulan tarif bulanan dan mencakup dua pembaruan ringan per bulan."
+        : "Biaya perawatan bulanan mulai berlaku pada bulan kedua dan mencakup satu pembaruan ringan per bulan."}
+        {" "}Biaya domain tahun pertama terpisah.</p>
+      {detailed ? <Link href="/#pricing">Kembali ke beranda</Link> :
+        <Link href="/paket">Bandingkan isi paket <ArrowUpRight size={18} aria-hidden="true" /></Link>}
+    </div>
+    <p className={p.custom}>Butuh website atau sistem dengan fitur lain? <Link href="/inquiries">Diskusikan proyek Anda <ArrowUpRight size={16} aria-hidden="true" /></Link></p>
+    {detailed && <div className={p.details}>
+      <h2>Cakupan perawatan</h2>
+      <div className={p.columns}>{managedPlans.map(plan => <div key={plan.id}>
+        <h3>{plan.name}</h3>
+        <p>{plan.forPackages}</p>
+        <strong>{rupiah(plan.monthlyPrice)}/bulan atau {rupiah(plan.yearlyPrice)}/tahun</strong>
+        <ul>{plan.coreCare.map(line => <li key={line}>{line}</li>)}</ul>
+      </div>)}</div>
+      <h2>Bulanan atau tahunan?</h2>
+      <div className={p.columns}>{Object.values(cycleBenefits).map(benefit => <div key={benefit.label}>
+        <h3>{benefit.label}</h3>
+        <ul>{benefit.bullets.map(line => <li key={line}>{line}</li>)}</ul>
+      </div>)}</div>
+      <h2>Biaya dan ketentuan</h2>
+      <details><summary>Berapa biaya awal dan kapan saya membayar?</summary>
+        <p>Biaya pembuatan dan domain tahun pertama maksimal {rupiah(umkmInitialBudgetCeiling)}. Perawatan setelah bulan pertama dihitung terpisah. Kami kirim penawaran tertulis sebelum Anda membayar uang muka 50%. Sisanya dibayar setelah Anda menyetujui pratinjau.</p>
+      </details>
+      <details><summary>Apa saja yang bisa diperbarui?</summary>
+        <ul>{minorUpdateScope.included.map(line => <li key={line}>{line}</li>)}</ul>
+        <p>Kirim dalam satu pesan WhatsApp atau email. Kami kerjakan dalam 1–3 hari kerja. Jatah yang tidak dipakai akan habis pada akhir bulan.</p>
+      </details>
+      <details><summary>Kapan ada biaya tambahan?</summary>
+        <p>Kami menangani gangguan teknis pada website buatan WUUS selama langganan aktif. Kami menanggapi laporan dalam satu hari kerja. Halaman baru mulai Rp250.000. Fitur baru, pembayaran otomatis, atau perubahan desain menyeluruh perlu penawaran terpisah.</p>
+      </details>
+      <details><summary>Bagaimana jika saya berhenti atau terlambat membayar?</summary>
+        <p>Untuk paket bulanan, beri tahu kami minimal tujuh hari sebelum tagihan berikutnya. Paket tahunan berakhir setelah 12 bulan. Domain tetap atas nama usaha Anda. Kami serahkan salinan file, gambar, dan data pesanan jika ada.</p>
+        <p>Jika tagihan terlambat, website tetap aktif selama 14 hari. Kami simpan cadangan data hingga hari ke-45.</p>
+      </details>
+      <Link href="/syarat-ketentuan">Baca syarat layanan lengkap <ArrowUpRight size={17} aria-hidden="true"/></Link>
+    </div>}
+  </section>;
 }
