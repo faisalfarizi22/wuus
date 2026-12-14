@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, Check, ShieldCheck } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ChartNoAxesColumnIncreasing, LayoutPanelTop, PanelsTopLeft } from "lucide-react";
 import { BrandArtwork } from "./brand-artwork";
 import { StudioHeader } from "./studio-header";
 import { UmkmInquiryForm } from "./umkm-inquiry-form";
@@ -29,8 +29,8 @@ export function StudioExperience({ children, language = "id" }: { children: Reac
 
 const greetings = [
   "Website dibuatkan, lalu kami rawat setiap bulan.",
-  "Server, gembok HTTPS & error teknis kami yang jaga.",
-  "Mulai Rp750rb, sudah gratis kelola bulan ke-1.",
+  "Server, keamanan HTTPS & perbaikan error kami yang jaga.",
+  "Mulai buat Rp750 ribu, sudah gratis kelola bulan ke-1.",
 ];
 
 export function StudioHero() {
@@ -44,51 +44,52 @@ export function StudioHero() {
     return () => observer.disconnect();
   }, []);
   return <section ref={section} className={h.hero} data-visible="true" aria-labelledby="studio-hero-title">
+    <svg className={h.landscape} viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="wuus-paper-back" x1="950" y1="280" x2="1430" y2="860" gradientUnits="userSpaceOnUse"><stop stopColor="var(--hero-fold-light)" /><stop offset="1" stopColor="var(--hero-fold-deep)" /></linearGradient>
+        <linearGradient id="wuus-paper-front" x1="870" y1="520" x2="1150" y2="870" gradientUnits="userSpaceOnUse"><stop stopColor="var(--hero-fold-light)" /><stop offset=".58" stopColor="var(--hero-fold-mid)" /><stop offset="1" stopColor="var(--hero-fold-light)" /></linearGradient>
+      </defs>
+      <path d="M760 900C1090 720 994 253 1257 154C1346 121 1400 104 1500 28V900Z" fill="url(#wuus-paper-back)" />
+      <path d="M760 900C1090 720 994 253 1257 154C1346 121 1400 104 1500 28" stroke="var(--hero-seam)" strokeWidth="2" />
+      <path d="M445 925C794 804 982 750 1152 624C1292 521 1360 440 1500 455V925Z" fill="url(#wuus-paper-front)" />
+      <path d="M445 925C794 804 982 750 1152 624C1292 521 1360 440 1500 455" stroke="var(--hero-seam)" strokeWidth="2" />
+      <path d="M784 920C1120 861 1319 782 1500 668" stroke="var(--hero-seam)" strokeWidth="2" />
+      <path d="M0 786C113 820 128 880 221 925H0Z" fill="var(--hero-fold-mid)" opacity=".45" />
+    </svg>
     <div className={h.inner}>
-      <div className={h.copyCard}>
-        <span className={h.eyebrow}>Buat &amp; Kelola Website UMKM</span>
-        <h1 id="studio-hero-title">Website usaha dibuatkan,<br /><span>lalu kami rawat.</span></h1>
-        <p className={h.lead}>Anda fokus melayani pembeli. Tim kami yang membuatkan website, menjaga keamanan HTTPS, menyimpan cadangan data, membereskan error, dan membantu update rutin.</p>
+      <div className={h.copy}>
+        <h1 id="studio-hero-title">Website usaha dibuatkan<br /><span>lalu kami rawat.</span></h1>
+        <p>Anda fokus jualan. Kami buatkan website, jaga keamanan HTTPS, simpan backup data, bereskan error, dan bantu update info rutin tiap bulan.</p>
         <div className={h.actions}>
-          <a href="#pricing" className={h.primary}>Pilih paket Buat &amp; Kelola<span><ArrowUpRight size={20} aria-hidden="true" /></span></a>
-          <a href="#examples" className={h.ghost}>Lihat contoh desain<ArrowUpRight size={18} aria-hidden="true" /></a>
+          <a href="#pricing" className={h.primary}>Lihat paket Buat &amp; Kelola <span><ArrowUpRight size={22} aria-hidden="true" /></span></a>
+          <a href="#examples" className={h.price}><span><strong>Lihat contoh desain</strong></span><ArrowUpRight size={19} aria-hidden="true" /></a>
         </div>
-        <ul className={h.metaList}>
-          <li>Mulai Rp750rb</li>
-          <li>Gratis Kelola Bln ke-1</li>
-          <li>Domain milik usaha</li>
-        </ul>
+        <p className={h.note}>Buat mulai Rp750rb (gratis kelola bulan ke-1). Bulan ke-2 mulai Rp175rb/bln atau Rp1,75jt/thn.</p>
       </div>
-
-      <div className={h.stageCard}>
-        <div className={h.stageTop}>
-          <p className={h.greeting} aria-live="polite">{greetings[greeting]}</p>
-          <div className={h.statusPill}><ShieldCheck size={16} aria-hidden="true" /><span>HTTPS &amp; Backup Aktif</span></div>
-        </div>
-
-        <div className={h.world}>
-          <svg className={h.orbits} viewBox="0 0 720 720" fill="none" aria-hidden="true">
-            <ellipse cx="360" cy="360" rx="318" ry="196" transform="rotate(-28 360 360)" stroke="var(--hero-orbit)" strokeWidth="1" />
-            <ellipse cx="360" cy="360" rx="310" ry="214" transform="rotate(28 360 360)" stroke="var(--hero-orbit)" strokeWidth="1" strokeDasharray="3 8" />
-          </svg>
+      <div className={h.world}>
+        <div className={h.halo} aria-hidden="true" />
+        <svg className={h.orbits} viewBox="0 0 720 720" fill="none" aria-hidden="true">
+          <ellipse cx="360" cy="355" rx="335" ry="208" transform="rotate(-33 360 355)" stroke="var(--hero-orbit)" strokeWidth="1" />
+          <ellipse cx="360" cy="355" rx="328" ry="225" transform="rotate(33 360 355)" stroke="var(--hero-orbit)" strokeWidth="1" strokeDasharray="2 7" />
+          <ellipse cx="360" cy="359" rx="347" ry="192" transform="rotate(-12 360 359)" stroke="var(--hero-seam)" strokeWidth="1.5" />
+        </svg>
+        <div className={h.pedestal} aria-hidden="true"><i /><span /></div>
+        <div className={h.planetFloat}>
           <button type="button" className={h.planet} data-wuus-sound="mascot" aria-label="Sapa teman studio WUUS" onClick={() => setGreeting(value => (value + 1) % greetings.length)}>
-            <Image src="/images/studio/wuus-orbit-v2.webp" alt="Ilustrasi globe studio WUUS dengan orbit amber" width={960} height={960} priority sizes="(max-width:600px) 84vw, (max-width:999px) 440px, 520px" />
+            <Image src="/images/studio/wuus-orbit-v2.webp" alt="Teman studio WUUS, globe keramik dengan orbit amber" width={960} height={960} priority sizes="(max-width:600px) 96vw, (max-width:999px) 560px, (max-width:1600px) 53vw, 780px" />
           </button>
         </div>
-
-        <div className={h.stageBar}>
-          <div>
-            <span>Kelola mulai bulan ke-2</span>
-            <strong>Rp175rb/bln · Tahunan Hemat 2 bln</strong>
-          </div>
-          <a href="#scope">Aturan jelas<ArrowUpRight size={16} aria-hidden="true" /></a>
-        </div>
+        <div className={h.browserTile} aria-hidden="true"><PanelsTopLeft size={36} strokeWidth={1.8} /></div>
+        <div className={h.chartTile} aria-hidden="true"><ChartNoAxesColumnIncreasing size={36} strokeWidth={2.6} /></div>
+        <div className={h.layoutTile} aria-hidden="true"><LayoutPanelTop size={37} strokeWidth={1.8} /></div>
+        <i className={h.goldOne} aria-hidden="true" /><i className={h.goldTwo} aria-hidden="true" /><i className={h.pearlOne} aria-hidden="true" /><i className={h.pearlTwo} aria-hidden="true" />
+        <p className={h.greeting} aria-live="polite"><svg className={h.spark} viewBox="0 0 32 36" fill="none" aria-hidden="true"><path d="M24 12L20 2M16 20L4 13M15 29L2 31" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>{greetings[greeting]}</p>
       </div>
     </div>
-
     <div className={h.bottom}>
-      <span>Melayani UMKM seluruh Indonesia · DP 50% baru dikerjakan</span>
-      <a href="#services">Jelajahi fitur <ArrowDown size={16} aria-hidden="true" /></a>
+      <span><i aria-hidden="true" />Keamanan &amp; cadangan data terjaga · Error teknis ditanggung · Update rutin</span>
+      <a href="#examples">Lihat ke bawah <ArrowDown size={17} aria-hidden="true" /></a>
+      <span>Domain resmi atas nama usaha Anda</span>
     </div>
   </section>;
 }
@@ -98,16 +99,11 @@ export function StudioClosing() {
     <div className={s.horizon} aria-hidden="true" />
     <div className={s.closingIntake}>
       <div className={s.closingIntro}>
-        <h2 id="studio-contact-title">Ceritakan usaha Anda.<br /><em>Biar kami buatkan dan rawat.</em></h2>
-        <p>Kirim jenis usaha atau paket yang dilirik lewat formulir di samping. Penawaran rinci beserta jadwal pengerjaan kami balas maksimal dalam 1 hari kerja.</p>
-        <ul className={s.closingChecks}>
-          <li><Check size={16} aria-hidden="true" /><span>DP 50% baru dikerjakan · lunas setelah hasil uji coba cocok</span></li>
-          <li><Check size={16} aria-hidden="true" /><span>Paket Bulanan bebas berhenti kapan saja (kabari min. H-7)</span></li>
-          <li><Check size={16} aria-hidden="true" /><span>Disarankan opsi paling hemat bila belum perlu sistem berbayar</span></li>
-        </ul>
+        <h2 id="studio-contact-title">Ceritakan usaha Anda.<br /><em>Biar kami bantu buatkan dan rawat.</em></h2>
+        <p>Kirim kebutuhan usaha lewat formulir di samping. Rincian isi website, biaya, dan jadwalnya kami kirim tertulis lebih dulu sebelum Anda membayar uang muka.</p>
         <div className={s.closingDirect}>
-          <a href={umkmGeneralInquiry()} className={s.primary} target="_blank" rel="noreferrer">Konsultasi lewat WhatsApp<ArrowUpRight size={18} aria-hidden="true" /></a>
-          <a href="mailto:hallo@webuntukusaha.com?subject=Konsultasi%20Buat%20dan%20Kelola%20Website">hallo@webuntukusaha.com<ArrowUpRight size={16} aria-hidden="true" /></a>
+          <a href={umkmGeneralInquiry()} className={s.primary} target="_blank" rel="noreferrer">Konsultasi lewat WhatsApp <ArrowUpRight size={19} aria-hidden="true" /></a>
+          <a href="mailto:hallo@webuntukusaha.com?subject=Konsultasi%20Buat%20dan%20Kelola%20Website">Atau kirim email ke hallo@webuntukusaha.com <ArrowUpRight size={17} aria-hidden="true" /></a>
         </div>
       </div>
       <div className={s.closingFormWrap}>
@@ -115,8 +111,8 @@ export function StudioClosing() {
       </div>
     </div>
     <div className={s.footerDirectory}>
-      <div><p>Jasa buat &amp; kelola website UMKM.<br />Berbasis di Jakarta, melayani seluruh Indonesia.</p><a href="mailto:hallo@webuntukusaha.com">hallo@webuntukusaha.com</a></div>
-      <nav aria-label="Jelajahi WUUS"><a href="#services">Layanan</a><a href="#pricing">Paket &amp; Harga</a><a href="#examples">Contoh desain</a><a href="#scope">Aturan Kelola</a><a href="#faq">Tanya jawab</a></nav>
+      <div><p>Jasa buat &amp; kelola website UMKM.<br />Berbasis di Jakarta,<br />melayani usaha di seluruh Indonesia.</p><a href="mailto:hallo@webuntukusaha.com">hallo@webuntukusaha.com</a></div>
+      <nav aria-label="Jelajahi WUUS"><a href="#services">Layanan</a><a href="#pricing">Paket &amp; Harga</a><a href="#scope">Aturan Kelola</a><a href="#examples">Contoh desain</a><a href="#faq">Tanya jawab</a></nav>
       <nav aria-label="Informasi dan ketentuan"><Link href="/inquiries">Formulir konsultasi</Link><Link href="/syarat-ketentuan">Syarat &amp; Ketentuan</Link><Link href="/kebijakan-privasi">Kebijakan privasi</Link><Link href="/blog">Catatan &amp; artikel</Link><a href="#main">Kembali ke atas <ArrowUpRight size={14} aria-hidden="true" /></a></nav>
     </div>
     <Link href="/" className={s.wordmark} aria-label="WUUS beranda"><BrandArtwork /></Link>
