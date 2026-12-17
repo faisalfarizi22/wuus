@@ -1,10 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import Link from 'next/link';
-import { ArrowUpRight, ClipboardList, Plus, Users } from 'lucide-react';
+import { ClipboardList, Plus, Users } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
 import { blankRecord, clientStage, documentFields, noteFields, stages, type Client, type RecordField, type Stage } from '@/lib/client-workspace';
 import { hasLegacyMilestones, type DocumentAction } from '@/lib/client-documents';
 import { ProjectDocumentEditor } from './project-documents';
@@ -120,8 +118,7 @@ function ManualClient({ busy, onSave }: { busy: boolean; onSave: (body: object) 
   </details>;
 }
 
-export function ClientDashboard() {
-  const [session, setSession] = useState<Session | null>();
+export function ClientDashboard({ session }: { session: Session }) {
   const [list, setList] = useState<ClientList>(emptyList);
   const [selected, setSelected] = useState<string>();
   const [page, setPage] = useState(0);
@@ -133,20 +130,10 @@ export function ClientDashboard() {
   const [busy, setBusy] = useState(false);
   const requestVersion = useRef(0);
   const writing = useRef(false);
-  const currentUser = useRef<string | undefined>(undefined);
-
+  const mounted = useRef(false);
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange((_event, current) => {
-      if (currentUser.current !== current?.user.id) {
-        currentUser.current = current?.user.id;
-        requestVersion.current++;
-        setList(emptyList);
-        setSelected(undefined);
-        setPage(0);
-      }
-      setSession(current);
-    });
-    return () => data.subscription.unsubscribe();
+    mounted.current = true;
+    return () => { mounted.current = false; };
   }, []);
 
   const load = useCallback(async (current: Session, target: number, keepNotice = false) => {
@@ -156,52 +143,28 @@ export function ClientDashboard() {
     if (!keepNotice) setNotice('');
     try {
       const result: ClientList = await request(current, 'GET', target);
-      if (version === requestVersion.current) setList(result);
+      if (mounted.current && version === requestVersion.current) setList(result);
     } catch (failure) {
-      if (version === requestVersion.current) setError(errorMessage(failure));
+      if (mounted.current && version === requestVersion.current) setError(errorMessage(failure));
     } finally {
-      if (version === requestVersion.current) setLoading(false);
+      if (mounted.current && version === requestVersion.current) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    if (!session) return;
     const scheduled = window.setTimeout(() => { void load(session, page); }, 0);
     return () => window.clearTimeout(scheduled);
   }, [session, page, load]);
 
-  async function login(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    setBusy(true);
-    setError('');
-    try {
-      const result = await supabase.auth.signInWithPassword({ email: String(data.get('email')).trim(), password: String(data.get('password')) });
-      if (result.error) throw new Error('Gagal masuk. Periksa email dan kata sandi.');
-    } catch (failure) { setError(errorMessage(failure)); }
-    finally { setBusy(false); }
-  }
-
-  async function logout() {
-    setBusy(true);
-    try {
-      const result = await supabase.auth.signOut({ scope: 'local' });
-      if (result.error) throw new Error('Gagal keluar. Silakan coba lagi.');
-      setError('');
-      setNotice('');
-    } catch (failure) { setError(errorMessage(failure)); }
-    finally { setBusy(false); }
-  }
-
   async function write(method: 'POST' | 'PATCH', body: object) {
-    if (!session || writing.current) return;
+    if (writing.current) return;
     writing.current = true;
     setBusy(true);
     setError('');
     setNotice('');
     try {
       const result = await request(session, method, page, body) as {client: Client};
-      if (currentUser.current !== session.user.id) return;
+      if (!mounted.current) return;
       if (method === 'PATCH') {
         setList(previous => ({ ...previous, clients: previous.clients.map(client =>
           client.id === result.client.id ? result.client : client,
@@ -211,21 +174,9 @@ export function ClientDashboard() {
       if (method === 'POST' && page !== 0) setPage(0);
       else await load(session, page, true);
       return result.client;
-    } catch (failure) { setError(errorMessage(failure)); }
-    finally { setBusy(false); writing.current = false; }
+    } catch (failure) { if (mounted.current) setError(errorMessage(failure)); }
+    finally { if (mounted.current) setBusy(false); writing.current = false; }
   }
-
-  if (session === undefined) return <main className={s.admin} role="status">Memeriksa sesi…</main>;
-  if (!session) return <main className={s.login}>
-    <form className={s.signin} onSubmit={login}>
-      <Link href="/">WUUS</Link>
-      <h1>Masuk ke dashboard klien</h1>
-      <label>Email<input name="email" type="email" autoComplete="username" required /></label>
-      <label>Kata sandi<input name="password" type="password" autoComplete="current-password" required /></label>
-      {error && <p className={s.error} role="alert">{error}</p>}
-      <button type="submit" className={s.primary} disabled={busy}>{busy ? 'Memeriksa…' : 'Masuk'}</button>
-    </form>
-  </main>;
 
   const term = query.trim().toLocaleLowerCase('id-ID');
   const displayed = list.clients.filter(client => (!filter || clientStage(client) === filter) &&
@@ -238,12 +189,7 @@ export function ClientDashboard() {
     ['Selesai', list.totals.completed ?? 0],
   ] as const;
 
-  return <main className={s.admin}>
-    <div className={s.shell}>
-      <header className={s.header}>
-        <div><Link href="/">WUUS <ArrowUpRight size={14} aria-hidden="true" /></Link><h1>Klien dan proyek</h1></div>
-        <button type="button" disabled={busy} onClick={logout}>Keluar</button>
-      </header>
+  return <section className={s.clientPanel} aria-label="Klien dan proyek">
       <dl className={s.stats}>{cards.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{loading || error && list.count === 0 ? '—' : value}</dd></div>)}</dl>
       <section className={s.workspace} aria-labelledby="client-list-title">
         <div className={s.toolbar}><h2 id="client-list-title"><Users size={22} aria-hidden="true" /> Kontak</h2><button type="button" disabled={busy || loading} onClick={() => load(session, page)}>Perbarui daftar</button></div>
@@ -285,6 +231,5 @@ export function ClientDashboard() {
           <button type="button" disabled={!list.hasMore || loading || busy} onClick={() => { setSelected(undefined); setPage(page + 1); }}>Berikutnya</button>
         </div>
       </section>
-    </div>
-  </main>;
+  </section>;
 }

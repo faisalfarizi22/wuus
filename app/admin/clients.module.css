@@ -1,5 +1,6 @@
 .admin,.login {min-height:100dvh;background:#f5f0e6;color:#1c2e43;padding:clamp(18px,4vw,48px)}
 .shell {max-width:1160px;margin:auto;display:grid;gap:24px}
+.clientPanel {display:grid;gap:24px;min-width:0}
 .header,.toolbar,.row,.pagination {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .header h1,.signin h1 {font:600 clamp(28px,4vw,42px)/1.12 var(--font-outfit),sans-serif;margin-top:8px;letter-spacing:-.03em}
 .header a,.toolbar h2,.row button,.add summary {display:inline-flex;align-items:center;gap:8px}
@@ -19,6 +20,11 @@
 .admin button:disabled,.signin button:disabled {opacity:.55;cursor:default}
 .admin :is(button,input,select,summary,textarea,a):focus-visible,.login :is(button,input,a):focus-visible {outline:3px solid #90611d;outline-offset:3px}
 .primary {background:#1c2e43;color:white;justify-self:start}
+.sections {display:flex;flex-wrap:wrap;gap:8px}
+.sections button {display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid #a49786;border-radius:8px;background:#fffdf7;cursor:pointer;font-weight:600}
+.sections button[aria-current="page"] {background:#1c2e43;border-color:#1c2e43;color:#fff}
+.archiveLink {justify-self:start;text-decoration:underline;text-underline-offset:3px}
+.signin .textButton {justify-self:start;border:0;padding-inline:0;text-decoration:underline;text-underline-offset:3px}
 .add form,.documents > div {padding-top:12px}
 .add summary {cursor:pointer;font-weight:650}
 .documents summary {cursor:pointer;font-weight:650;padding-block:10px}

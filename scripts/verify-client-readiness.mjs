@@ -138,11 +138,18 @@ try {
   assert.equal(list.inquiries[0].consent_version, '2026-10-07');
   assert.equal(list.inquiries[0].website_url, 'https://example.com/');
   const readsBeforeDenied = tableRequests;
+  await call('/api/admin/session', 'GET', undefined, null, 401);
+  await call('/api/admin/session', 'GET', undefined, 'qa-other-token', 403);
+  assert.deepEqual(await call('/api/admin/session', 'GET', undefined, 'qa-owner-token', 200), { verified: true });
   await call('/api/admin/inquiries', 'GET', undefined, null, 401);
   await call('/api/admin/inquiries', 'GET', undefined, 'forged-token', 401);
   await call('/api/admin/inquiries', 'GET', undefined, 'qa-other-token', 403);
   await call('/api/admin/inquiries', 'PATCH', { id: String(list.inquiries[0].id), status: 'won' }, 'qa-other-token', 403);
   assert.equal(tableRequests, readsBeforeDenied, 'Denied identity reached the inquiry table.');
+  const chatRedirect = await fetch(base + '/admin/chat', { redirect: 'manual', signal: AbortSignal.timeout(30_000) });
+  assert.equal(chatRedirect.status, 307);
+  assert.equal(chatRedirect.headers.get('location'), '/admin?tab=inbox');
+  results.push('GET /admin/chat → unified dashboard inbox');
   await call('/api/admin/notifications','GET',undefined,null,401);
   await call('/api/admin/notifications','POST',undefined,'qa-other-token',403);
   await call('/api/cron/notifications','GET',undefined,'forged-token',401);
