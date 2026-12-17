@@ -3,7 +3,7 @@ import { UmkmPricing } from "@/components/marketing/umkm-pricing";
 
 export const metadata = {
   title: "Paket pembuatan dan perawatan website | WUUS",
-  description: "Bandingkan biaya, jumlah halaman, revisi, dan pilihan perawatan bulanan atau tahunan untuk website usaha Anda.",
+  description: "Bandingkan biaya pembuatan, cakupan fitur, revisi, dan pemeliharaan bulanan untuk website atau sistem usaha Anda.",
   alternates: { canonical: "/paket" },
 };
 
