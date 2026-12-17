@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, ChartNoAxesColumnIncreasing, LayoutPanelTop, PanelsTopLeft } from "lucide-react";
+import { ArrowUpRight, ChartNoAxesColumnIncreasing, LayoutPanelTop, PanelsTopLeft } from "lucide-react";
 import { BrandArtwork } from "./brand-artwork";
 import { StudioHeader } from "./studio-header";
-import { umkmGeneralInquiry } from "@/lib/umkm-offers";
+import { offerBuildPrice, umkmGeneralInquiry, umkmOffers } from "@/lib/umkm-offers";
 import base from "./marketing.module.css";
 import s from "./studio-experience.module.css";
 import h from "./studio-hero.module.css";
@@ -28,15 +28,8 @@ export function StudioExperience({ children, language = "id" }: { children: Reac
   </div>;
 }
 
-const greetings = [
-  "Kami bantu buat dan kelola website usaha Anda.",
-  "Kami bantu menjaga website tetap aktif dan menangani gangguan teknis.",
-  "Mulai Rp750.000, termasuk perawatan bulan pertama.",
-];
-
 export function StudioHero() {
   const section = useRef<HTMLElement>(null);
-  const [greeting, setGreeting] = useState(0);
   useEffect(() => {
     const node = section.current;
     if (!node) return;
@@ -59,13 +52,13 @@ export function StudioHero() {
     </svg>
     <div className={h.inner}>
       <div className={h.copy}>
-        <h1 id="studio-hero-title">Website usaha dibuatkan<br /><span>lalu kami rawat.</span></h1>
-        <p>Kami membuat website untuk usaha Anda. Setelah tayang, kami bantu mencadangkan data, menangani gangguan teknis, dan memperbarui isinya.</p>
+        <h1 id="studio-hero-title">Website untuk usaha Anda,<br /><span>kami buat dan kelola.</span></h1>
+        <p>Website profesional untuk usaha Anda, lengkap dengan dukungan teknis dan pembaruan konten.</p>
         <div className={h.actions}>
           <a href="#pricing" className={h.primary}>Lihat paket dan harga <span><ArrowUpRight size={22} aria-hidden="true" /></span></a>
           <a href="#examples" className={h.price}><span><strong>Lihat contoh desain</strong></span><ArrowUpRight size={19} aria-hidden="true" /></a>
         </div>
-        <p className={h.note}>Pembuatan mulai Rp750.000, termasuk perawatan bulan pertama. Selanjutnya mulai Rp175.000 per bulan atau Rp1.750.000 per tahun.</p>
+        <p className={h.note}><strong>Mulai {offerBuildPrice(umkmOffers[0])}</strong> · Termasuk pemeliharaan bulan pertama.</p>
       </div>
       <div className={h.world}>
         <div className={h.halo} aria-hidden="true" />
@@ -76,21 +69,15 @@ export function StudioHero() {
         </svg>
         <div className={h.pedestal} aria-hidden="true"><i /><span /></div>
         <div className={h.planetFloat}>
-          <button type="button" className={h.planet} data-wuus-sound="mascot" aria-label="Sapa teman studio WUUS" onClick={() => setGreeting(value => (value + 1) % greetings.length)}>
+          <div className={h.planet}>
             <Image src="/images/studio/wuus-orbit-v2.webp" alt="Teman studio WUUS, globe keramik dengan orbit amber" width={960} height={960} priority sizes="(max-width:600px) 96vw, (max-width:999px) 560px, (max-width:1600px) 53vw, 780px" />
-          </button>
+          </div>
         </div>
         <div className={h.browserTile} aria-hidden="true"><PanelsTopLeft size={36} strokeWidth={1.8} /></div>
         <div className={h.chartTile} aria-hidden="true"><ChartNoAxesColumnIncreasing size={36} strokeWidth={2.6} /></div>
         <div className={h.layoutTile} aria-hidden="true"><LayoutPanelTop size={37} strokeWidth={1.8} /></div>
         <i className={h.goldOne} aria-hidden="true" /><i className={h.goldTwo} aria-hidden="true" /><i className={h.pearlOne} aria-hidden="true" /><i className={h.pearlTwo} aria-hidden="true" />
-        <p className={h.greeting} aria-live="polite"><svg className={h.spark} viewBox="0 0 32 36" fill="none" aria-hidden="true"><path d="M24 12L20 2M16 20L4 13M15 29L2 31" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>{greetings[greeting]}</p>
       </div>
-    </div>
-    <div className={h.bottom}>
-      <span><i aria-hidden="true" />Pencadangan data dan bantuan teknis selama masa perawatan</span>
-      <a href="#examples">Jelajahi contoh desain <ArrowDown size={17} aria-hidden="true" /></a>
-      <span>Domain atas nama usaha Anda</span>
     </div>
   </section>;
 }
@@ -99,25 +86,23 @@ export function StudioClosing() {
   return <footer id="contact" className={`${panel.panel} ${f.footer}`} aria-labelledby="studio-contact-title">
     <div className={f.invite}>
       <div>
-        <h2 id="studio-contact-title">Ceritakan usaha Anda.</h2>
-        <p>Sedang butuh website baru atau ingin membenahi sistem yang sudah dipakai?</p>
+        <h2 id="studio-contact-title">Mari diskusikan kebutuhan usaha Anda.</h2>
       </div>
       <div className={f.actions}>
-        <a href={umkmGeneralInquiry()} target="_blank" rel="noreferrer" className={f.primary}>Hubungi lewat WhatsApp <ArrowUpRight size={18} aria-hidden="true" /></a>
-        <Link href="/inquiries" className={f.secondary}>Isi formulir konsultasi <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        <a href={umkmGeneralInquiry()} target="_blank" rel="noreferrer" className={f.primary}>Konsultasi via WhatsApp <ArrowUpRight size={18} aria-hidden="true" /></a>
       </div>
     </div>
     <div className={f.directory}>
       <div>
         <a href="#main" aria-label="WUUS, kembali ke atas"><BrandArtwork className={f.logo}/></a>
-        <p>Studio website dan sistem bisnis. Berbasis di Jakarta.</p>
+        <p>Jasa pembuatan website dan sistem bisnis untuk berbagai jenis usaha. Berbasis di Jakarta.</p>
         <a href="mailto:hallo@webuntukusaha.com">hallo@webuntukusaha.com</a>
       </div>
       <nav aria-label="Jelajahi WUUS">
         <a href="#examples">Contoh desain</a><a href="#pricing">Harga</a><Link href="/paket">Rincian layanan</Link><a href="#process">Cara kerja</a>
       </nav>
       <nav aria-label="Informasi">
-        <a href="#faq">Tanya jawab</a><Link href="/blog">Artikel</Link><Link href="/syarat-ketentuan">Syarat layanan</Link><Link href="/kebijakan-privasi">Kebijakan privasi</Link>
+        <a href="#faq">Tanya jawab</a><Link href="/inquiries">Formulir konsultasi</Link><Link href="/blog">Artikel</Link><Link href="/syarat-ketentuan">Syarat layanan</Link><Link href="/kebijakan-privasi">Kebijakan privasi</Link>
       </nav>
     </div>
     <p className={f.copyright}>© {new Date().getFullYear()} WUUS · Web Untuk Usaha</p>

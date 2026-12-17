@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://webuntukusaha.com"),
   title: "WUUS — Jasa Buat & Kelola Website UMKM dan Sistem Usaha",
   description:
-    "Website usaha dibuatkan mulai Rp750 ribu dan dirawat terus-menerus: server, SSL, backup, perbaikan bug, serta update ringan bulanan atau tahunan.",
+    "Jasa pembuatan dan pengelolaan website untuk usaha Anda. Biaya pembuatan mulai Rp1.199.000, termasuk pemeliharaan selama bulan pertama.",
   alternates: {
     canonical: "https://webuntukusaha.com",
   },
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "WUUS — Buat & Kelola Website Usaha & UMKM",
     description:
-      "Jasa buat dan kelola website mulai Rp750 ribu dengan perawatan bulanan atau tahunan, cakupan tertulis, dan domain milik usaha Anda.",
+      "Pembuatan website mulai Rp1.199.000. Lihat cakupan dan biaya pemeliharaan setiap paket.",
     images: ["/opengraph-image"],
   },
 };

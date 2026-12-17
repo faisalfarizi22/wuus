@@ -1,117 +1,103 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
-import { ArrowUpRight, Check, FileText, LayoutGrid, ListChecks } from "lucide-react";
-import {
-  cycleBenefits, managedPlans, minorUpdateScope, rupiah, umkmInitialBudgetCeiling,
-  umkmInquiry, umkmOffers, type ManagedCycle,
-} from "@/lib/umkm-offers";
+import { ArrowUpRight, Check, FileText, LayoutGrid, ListChecks, Settings, Building2 } from "lucide-react";
+import { offerBuildPrice, offerExclusions, rupiah, umkmOffers, type UmkmOffer } from "@/lib/umkm-offers";
 import p from "./umkm-pricing.module.css";
 
 const presentation = {
-  mulai: {
-    Icon: FileText,
-    brief: "Untuk usaha yang ingin punya website pertama.",
-    highlights: ["1 halaman, hingga 10 produk atau layanan", "Tombol WhatsApp dan peta lokasi", "Pengaturan dasar agar mudah dibaca Google", "1 kali revisi sebelum tayang"],
-  },
-  tumbuh: {
-    Icon: LayoutGrid,
-    brief: "Untuk usaha yang butuh katalog dan beberapa halaman.",
-    highlights: ["Hingga 5 halaman", "Hingga 20 produk terhubung ke WhatsApp", "Katalog, galeri dan halaman kontak", "2 kali revisi sebelum tayang"],
-  },
-  alur: {
-    Icon: ListChecks,
-    brief: "Untuk tim yang ingin merapikan pencatatan pesanan.",
-    highlights: ["1 alur pesanan dari masuk hingga selesai", "Hingga 3 akun staf", "Unduh data pesanan dalam format CSV", "Uji coba bersama dan panduan tim", "2 kali revisi", "Perawatan data pesanan pada bulan pertama"],
-  },
+  mulai: { Icon: FileText, highlights: ["Website satu halaman", "Hingga 10 produk atau layanan", "Tombol WhatsApp"] },
+  tumbuh: { Icon: LayoutGrid, highlights: ["Hingga 5 halaman", "Katalog hingga 30 produk", "WhatsApp dan formulir kontak"] },
+  alur: { Icon: ListChecks, highlights: ["Satu alur pengelolaan pesanan", "Dashboard dan pembaruan status", "Hingga 3 akun staf"] },
+  custom: { Icon: Settings, highlights: [] },
+  enterprise: { Icon: Building2, highlights: [] },
 };
 
+function PackageCard({ offer, detailed }: { offer: UmkmOffer; detailed: boolean }) {
+  const { Icon, highlights } = presentation[offer.id as keyof typeof presentation];
+  const features = [...(detailed ? offer.features : highlights)];
+  if (offer.revisionRounds) {
+    features.push(`Maksimal ${offer.revisionRounds} putaran revisi ${offer.id === "alur" ? "dalam cakupan yang disepakati" : "desain"}`);
+  }
+  if (offer.timeline) features.push(detailed ? `Estimasi ${offer.timeline}.` : `Estimasi ${offer.timeline.split(" setelah ")[0]}.`);
+
+  return (
+    <article className={p.offer} data-package={offer.id} aria-labelledby={`offer-${offer.id}`}>
+      <header className={p.offerHeader}>
+        <div className={p.cardIcons}>
+          <Icon size={24} aria-hidden="true" />
+          {offer.id === "tumbuh" && <span className={p.recommendation}>Rekomendasi</span>}
+        </div>
+        <h3 id={`offer-${offer.id}`}>{offer.name}</h3>
+        <p className={p.subtitle}>{offer.subtitle}</p>
+        {detailed && <p>{offer.description}</p>}
+      </header>
+      <div className={p.amount}>
+        {offer.price !== null && <span>Biaya pembuatan satu kali</span>}
+        <strong className={offer.price === null ? p.quote : undefined}>{offerBuildPrice(offer)}</strong>
+        {offer.monthlyPrice === null ? (
+          <p>Pemeliharaan sesuai cakupan dan kebutuhan infrastruktur.</p>
+        ) : (
+          <p>{offer.monthOneIncluded ? "Pemeliharaan mulai bulan kedua" : "Pemeliharaan"}{" "}
+            <b>{offer.monthlyFrom && "mulai "}{rupiah(offer.monthlyPrice)}/bulan</b>
+            {offer.monthlyFrom && ", sesuai kebutuhan."}
+          </p>
+        )}
+      </div>
+      <div className={p.actions}>
+        <Link href={{ pathname: "/inquiries", query: { paket: offer.id } }} className={p.choose}>
+          {offer.action}<ArrowUpRight size={17} aria-hidden="true" />
+        </Link>
+      </div>
+      {features.length > 0 && <div className={p.included}>
+        <ul>{features.map(line => <li key={line}><Check size={17} aria-hidden="true" /><span>{line}</span></li>)}</ul>
+      </div>}
+      {!features.length && !detailed && <p className={p.bespokeSummary}>{offer.description}</p>}
+    </article>
+  );
+}
+
 export function UmkmPricing({ detailed = false }: { detailed?: boolean }) {
-  const [cycle, setCycle] = useState<ManagedCycle>("monthly");
-  const annual = cycle === "yearly";
-  const Title = detailed ? "h1" : "h2";
+  const Heading = detailed ? "h1" : "h2";
 
-  return <section id="pricing" className={p.pricing} aria-labelledby="pricing-title">
-    <div className={p.heading}>
-      <div>
-        <Title id="pricing-title">{detailed ? "Rincian paket dan harga" : "Paket dan harga"}</Title>
-        <p>Semua paket mencakup pembuatan dan perawatan bulan pertama.</p>
+  return (
+    <section id="pricing" className={p.pricing} aria-labelledby="pricing-title">
+      <div className={p.heading}>
+        <Heading id="pricing-title">{detailed ? "Rincian paket dan harga" : "Paket dan harga"}</Heading>
+        <p>Bandingkan biaya pembuatan dan pemeliharaan sesuai kebutuhan usaha Anda.</p>
       </div>
-      <div className={p.cycle} role="group" aria-label="Pilih periode pembayaran perawatan">
-        <button type="button" aria-pressed={!annual} onClick={() => setCycle("monthly")}>Bulanan</button>
-        <button type="button" aria-pressed={annual} onClick={() => setCycle("yearly")}>Tahunan</button>
+      <div className={p.offers}>
+        {umkmOffers.map(offer => <PackageCard key={offer.id} offer={offer} detailed={detailed} />)}
       </div>
-    </div>
-
-    <div className={p.offers}>
-      {umkmOffers.map(offer => {
-        const plan = managedPlans.find(item => item.id === offer.managedClass)!;
-        const { Icon, brief, highlights } = presentation[offer.id as keyof typeof presentation];
-        return <article key={offer.id} className={p.offer} data-package={offer.id}>
-          <header className={p.offerHeader}>
-            <Icon size={24} aria-hidden="true" />
-            <h3>{offer.name}</h3>
-            <p>{brief}</p>
-          </header>
-          <div className={p.amount}>
-            <span>Biaya pembuatan</span>
-            <strong>{rupiah(offer.price)}</strong>
-            <p>{annual ? "Perawatan tahunan" : "Perawatan mulai bulan kedua"} <b>{rupiah(annual ? plan.yearlyPrice : plan.monthlyPrice)}/{annual ? "tahun" : "bulan"}</b></p>
-          </div>
-          <div className={p.actions}>
-            <Link href={{ pathname: "/inquiries", query: { paket: offer.id, periode: cycle } }} className={p.choose}>
-              Pilih {offer.name} <ArrowUpRight size={17} aria-hidden="true" />
-            </Link>
-            {detailed && <a className={p.chat} href={umkmInquiry(offer, cycle)} target="_blank" rel="noreferrer">Tanya via WhatsApp</a>}
-          </div>
-          <div className={p.included}>
-            <h4>Yang Anda dapatkan</h4>
-            <ul>{(detailed ? offer.features : highlights).map(line => <li key={line}>
-              <Check size={17} aria-hidden="true" /><span>{line}</span>
-            </li>)}</ul>
-          </div>
-        </article>;
-      })}
-    </div>
-    <div id="scope" className={p.notes}>
-      <p aria-live="polite">{annual
-        ? "Perawatan tahunan dibayar di muka. Harganya setara 10 bulan tarif bulanan dan mencakup dua pembaruan ringan per bulan."
-        : "Biaya perawatan bulanan mulai berlaku pada bulan kedua dan mencakup satu pembaruan ringan per bulan."}
-        {" "}Biaya domain tahun pertama terpisah.</p>
-      {detailed ? <Link href="/#pricing">Kembali ke beranda</Link> :
-        <Link href="/paket">Bandingkan isi paket <ArrowUpRight size={18} aria-hidden="true" /></Link>}
-    </div>
-    <p className={p.custom}>Butuh website atau sistem dengan fitur lain? <Link href="/inquiries">Diskusikan proyek Anda <ArrowUpRight size={16} aria-hidden="true" /></Link></p>
-    {detailed && <div className={p.details}>
-      <h2>Cakupan perawatan</h2>
-      <div className={p.columns}>{managedPlans.map(plan => <div key={plan.id}>
-        <h3>{plan.name}</h3>
-        <p>{plan.forPackages}</p>
-        <strong>{rupiah(plan.monthlyPrice)}/bulan atau {rupiah(plan.yearlyPrice)}/tahun</strong>
-        <ul>{plan.coreCare.map(line => <li key={line}>{line}</li>)}</ul>
-      </div>)}</div>
-      <h2>Bulanan atau tahunan?</h2>
-      <div className={p.columns}>{Object.values(cycleBenefits).map(benefit => <div key={benefit.label}>
-        <h3>{benefit.label}</h3>
-        <ul>{benefit.bullets.map(line => <li key={line}>{line}</li>)}</ul>
-      </div>)}</div>
-      <h2>Biaya dan ketentuan</h2>
-      <details><summary>Berapa biaya awal dan kapan saya membayar?</summary>
-        <p>Biaya pembuatan dan domain tahun pertama maksimal {rupiah(umkmInitialBudgetCeiling)}. Perawatan setelah bulan pertama dihitung terpisah. Kami kirim penawaran tertulis sebelum Anda membayar uang muka 50%. Sisanya dibayar setelah Anda menyetujui pratinjau.</p>
-      </details>
-      <details><summary>Apa saja yang bisa diperbarui?</summary>
-        <ul>{minorUpdateScope.included.map(line => <li key={line}>{line}</li>)}</ul>
-        <p>Kirim dalam satu pesan WhatsApp atau email. Kami kerjakan dalam 1–3 hari kerja. Jatah yang tidak dipakai akan habis pada akhir bulan.</p>
-      </details>
-      <details><summary>Kapan ada biaya tambahan?</summary>
-        <p>Kami menangani gangguan teknis pada website buatan WUUS selama langganan aktif. Kami menanggapi laporan dalam satu hari kerja. Halaman baru mulai Rp250.000. Fitur baru, pembayaran otomatis, atau perubahan desain menyeluruh perlu penawaran terpisah.</p>
-      </details>
-      <details><summary>Bagaimana jika saya berhenti atau terlambat membayar?</summary>
-        <p>Untuk paket bulanan, beri tahu kami minimal tujuh hari sebelum tagihan berikutnya. Paket tahunan berakhir setelah 12 bulan. Domain tetap atas nama usaha Anda. Kami serahkan salinan file, gambar, dan data pesanan jika ada.</p>
-        <p>Jika tagihan terlambat, website tetap aktif selama 14 hari. Kami simpan cadangan data hingga hari ke-45.</p>
-      </details>
-      <Link href="/syarat-ketentuan">Baca syarat layanan lengkap <ArrowUpRight size={17} aria-hidden="true"/></Link>
-    </div>}
-  </section>;
+      <aside id="scope" className={p.notes} aria-labelledby="pricing-notes-title">
+        <h3 id="pricing-notes-title">Informasi harga</h3>
+        <ul>
+          <li>Biaya pembuatan dibayar satu kali. Plus, Pro, dan Ultra mencakup pemeliharaan bulan pertama.</li>
+          <li>Biaya domain dan layanan pihak ketiga terpisah, kecuali tercantum dalam penawaran.</li>
+          <li>Fitur tambahan serta biaya pembuatan dan pemeliharaan Custom dan Enterprise mengikuti penawaran tertulis.</li>
+        </ul>
+        <Link href={detailed ? "/syarat-ketentuan" : "/paket"}>
+          {detailed ? "Baca syarat dan ketentuan layanan" : "Lihat rincian paket dan ketentuan layanan"} <ArrowUpRight size={18} aria-hidden="true" />
+        </Link>
+      </aside>
+      {detailed && <div className={p.details}>
+        <h2>Batas pengerjaan dan pemeliharaan</h2>
+        <details>
+          <summary>Apa yang termasuk dalam satu putaran revisi?</summary>
+          <p>Satu putaran adalah satu kumpulan masukan yang Anda kirim sekaligus untuk desain, teks, atau fungsi yang sudah disepakati. Fitur dan modul baru memerlukan penawaran tersendiri.</p>
+        </details>
+        <details>
+          <summary>Apa saja yang berada di luar paket standar?</summary>
+          <ul>{offerExclusions.map(item => <li key={item}>{item}</li>)}</ul>
+          <p>Plus dan Pro tidak mencakup dashboard admin khusus, akun staf, atau alur operasional khusus. Pada Ultra, jumlah antarmuka dan data mengikuti satu alur yang disepakati.</p>
+        </details>
+        <details>
+          <summary>Kapan estimasi pengerjaan mulai dihitung?</summary>
+          <p>Untuk Plus dan Pro, estimasi dihitung setelah materi lengkap dan desain disepakati. Untuk Ultra, estimasi dihitung setelah kebutuhan disepakati. Jadwal proyek dicantumkan dalam penawaran.</p>
+        </details>
+        <details>
+          <summary>Apa saja yang dicakup pemeliharaan?</summary>
+          <p>Cakupan hosting, pencadangan data, pembaruan keamanan, dan dukungan teknis dituliskan dalam penawaran. Untuk Enterprise, kapasitas infrastruktur, jam dukungan, dan kesepakatan tingkat layanan ditentukan sesuai kebutuhan proyek.</p>
+        </details>
+      </div>}
+    </section>
+  );
 }

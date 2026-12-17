@@ -10,15 +10,17 @@ import s from "./kinetic-gallery.module.css";
 
 const categories = ["Kuliner", "Jasa", "Produk", "Pendidikan"] as const;
 const groups = categories.map(category => ({ category, items: conceptCatalog.filter(item => item.category === category) }));
+const featuredGroups = groups.map(group => ({ ...group, items: group.items.slice(0, 1) }));
 type GalleryView = { category: string; previous: boolean; next: boolean };
 type Navigate = (target: number | string, kind?: "wheel" | "navigation") => void;
 
-export function KineticGallery() {
+export function KineticGallery({ fullCatalog = false }: { fullCatalog?: boolean }) {
+  const visibleGroups = fullCatalog ? groups : featuredGroups;
   const section = useRef<HTMLElement>(null);
   const rail = useRef<HTMLDivElement>(null);
   const progress = useRef<HTMLSpanElement>(null);
   const navigate = useRef<Navigate>(() => {});
-  const [layout, setLayout] = useState<"rail" | "grid">("rail");
+  const [layout, setLayout] = useState<"rail" | "grid">(fullCatalog ? "grid" : "rail");
   const [view, setView] = useState<GalleryView>({ category: "Kuliner", previous: false, next: true });
 
   useEffect(() => {
@@ -162,24 +164,26 @@ export function KineticGallery() {
     target?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }
 
+  const Heading = fullCatalog ? "h1" : "h2";
+
   return <section ref={section} id="examples" data-layout={layout} className={s.gallery} aria-labelledby="design-catalog-title">
     <span id="design-catalog" className={s.legacyAnchor} aria-hidden="true" />
     <div className={s.heading}>
-      <h2 id="design-catalog-title">Contoh desain</h2>
-      <div className={s.intro}><p>Buka contoh sesuai jenis usaha Anda dan coba fiturnya.</p></div>
+      <Heading id="design-catalog-title">{fullCatalog ? "Semua contoh desain" : "Contoh desain"}</Heading>
+      {!fullCatalog && <Link href="/contoh" className={s.catalogLink}>Lihat semua contoh <ArrowUpRight size={17} aria-hidden="true" /></Link>}
     </div>
     <div className={s.navigation}>
       <div className={s.categories} role="group" aria-label="Geser ke kategori contoh desain">
-        {groups.map(group => <button key={group.category} type="button" data-wuus-sound="gallery" aria-pressed={view.category === group.category} aria-controls="design-gallery-rail" onClick={() => visitCategory(group.category)}>{group.category}<span>{group.items.length}</span></button>)}
+        {visibleGroups.map(group => <button key={group.category} type="button" data-wuus-sound="gallery" aria-pressed={view.category === group.category} aria-controls="design-gallery-rail" onClick={() => visitCategory(group.category)}>{group.category}{fullCatalog && <span>{group.items.length}</span>}</button>)}
       </div>
-      <button type="button" className={s.layoutToggle} aria-pressed={layout === "grid"} aria-controls="design-gallery-rail" onClick={() => setLayout(current => current === "rail" ? "grid" : "rail")}><LayoutGrid size={17} aria-hidden="true" />{layout === "rail" ? "Lihat semua" : "Mode geser"}</button>
+      {fullCatalog && <button type="button" className={s.layoutToggle} aria-pressed={layout === "grid"} aria-controls="design-gallery-rail" onClick={() => setLayout(current => current === "rail" ? "grid" : "rail")}><LayoutGrid size={17} aria-hidden="true" />{layout === "rail" ? "Tampilan daftar" : "Mode geser"}</button>}
       {layout === "rail" ? <div className={s.arrows} role="group" aria-label="Navigasi contoh desain">
         <button type="button" data-wuus-sound="gallery" aria-label="Contoh desain sebelumnya" disabled={!view.previous} onClick={() => navigate.current("previous")}><ArrowLeft size={20} /></button>
         <button type="button" data-wuus-sound="gallery" aria-label="Contoh desain berikutnya" disabled={!view.next} onClick={() => navigate.current("next")}><ArrowRight size={20} /></button>
       </div> : null}
     </div>
-    <div ref={rail} id="design-gallery-rail" className={s.rail} role="region" aria-label="Delapan contoh website, dikelompokkan menurut jenis usaha" tabIndex={layout === "rail" ? 0 : undefined}>
-      {groups.map(group => <div key={group.category} className={s.group} data-gallery-group={group.category} role="group" aria-labelledby={`gallery-${group.category.toLowerCase()}`}>
+    <div ref={rail} id="design-gallery-rail" className={s.rail} role="region" aria-label={fullCatalog ? "Semua contoh website berdasarkan jenis usaha" : "Empat contoh website unggulan"} tabIndex={layout === "rail" ? 0 : undefined}>
+      {visibleGroups.map(group => <div key={group.category} className={s.group} data-gallery-group={group.category} role="group" aria-labelledby={`gallery-${group.category.toLowerCase()}`}>
         <h3 id={`gallery-${group.category.toLowerCase()}`} className={layout === "grid" ? s.groupTitle : "sr-only"}>{group.category}</h3>
         <div className={s.cards}>{group.items.map(item => <article className={s.card} key={item.slug} data-category={group.category}>
           <Link className={s.preview} data-gallery-lean href={`/contoh/${item.slug}`} aria-label={`Buka website contoh desain ${item.name}`}>

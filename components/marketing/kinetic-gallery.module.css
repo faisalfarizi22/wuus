@@ -1,17 +1,28 @@
 .gallery {
   --gallery-gutter:max(22px,5.5vw,calc((100vw - 1440px) / 2));
   --gallery-card:clamp(355px,45vw,640px);
-  --gallery-line:color-mix(in srgb,var(--studio-ink) 22%,transparent);
+  --gallery-ink:var(--studio-ink,#1c2e43);
+  --gallery-muted:var(--studio-muted,#4d5c6b);
+  --gallery-surface:var(--studio-surface,#fffcf6);
+  --gallery-paper:var(--studio-paper,#f7f2e8);
+  --gallery-line:color-mix(in srgb,var(--gallery-ink) 22%,transparent);
   position:relative;
   padding-block:clamp(54px,6vw,100px);
-  color:var(--studio-ink);
+  color:var(--gallery-ink);
   overflow:clip;
 }
 .legacyAnchor {position:absolute;top:0}
 .heading,.navigation,.bottom {padding-inline:var(--gallery-gutter);display:flex;gap:16px 24px}
 .heading {justify-content:space-between;align-items:end;flex-wrap:wrap}
-.heading h2 {font:550 clamp(34px,4vw,56px)/1.1 var(--font-outfit),sans-serif;letter-spacing:-.03em}
-.intro {color:var(--studio-muted)}
+.heading :is(h1,h2) {font:550 clamp(34px,4vw,56px)/1.1 var(--font-outfit),sans-serif;letter-spacing:-.03em}
+.catalogLink {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  font-weight:650;
+  text-decoration:underline;
+}
 .navigation {align-items:center;flex-wrap:wrap;margin-top:24px}
 .categories,.arrows {display:flex;gap:8px}
 .categories {margin-right:auto;flex-wrap:wrap}
@@ -33,8 +44,8 @@
 .categories button span {font-size:12px;color:inherit;opacity:.85}
 .arrows button,.open {width:44px}
 .categories button[aria-pressed=true],.layoutToggle[aria-pressed=true] {
-  background:var(--studio-ink);
-  color:var(--studio-paper);
+  background:var(--gallery-ink);
+  color:var(--gallery-paper);
   border-color:transparent;
 }
 .categories button:hover,.arrows button:not(:disabled):hover,.layoutToggle:hover,.open:hover {border-color:currentColor}
@@ -101,13 +112,13 @@
 .screenshot img {object-fit:cover;object-position:top}
 .cardCopy {display:grid;grid-template-columns:1fr auto;gap:12px;padding:16px 2px 0;align-items:start}
 .cardCopy h4 {font:550 23px/1.2 var(--font-outfit),sans-serif;margin-bottom:4px}
-.cardCopy p,.bottom p {color:var(--studio-muted);font-size:14px;line-height:1.55}
-.open {background:var(--studio-surface);transition:background-color .18s}
-.open:hover {background:var(--studio-ink);color:var(--studio-paper)}
+.cardCopy p,.bottom p {color:var(--gallery-muted);font-size:14px;line-height:1.55}
+.open {background:var(--gallery-surface);transition:background-color .18s}
+.open:hover {background:var(--gallery-ink);color:var(--gallery-paper)}
 .bottom {align-items:center;justify-content:space-between}
 .bottom p {font-size:13px}
 .progress {width:min(34%,240px);height:3px;border-radius:12px;overflow:hidden;background:var(--gallery-line)}
-.progress span {display:block;width:100%;height:100%;background:var(--studio-ink);transform:scaleX(0);transform-origin:left}
+.progress span {display:block;width:100%;height:100%;background:var(--gallery-ink);transform:scaleX(0);transform-origin:left}
 .gallery[data-layout=grid] .rail {display:grid;overflow:visible}
 .gallery[data-layout=grid] :is(.rail::after,.progress) {display:none}
 .gallery[data-layout=grid] .cards {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}

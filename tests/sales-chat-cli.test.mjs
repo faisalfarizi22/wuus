@@ -32,9 +32,11 @@ test('Maya CLI exports private context and stores an explicit-send receipt witho
     const output=join(directory,'context.json'), exported=await run(['export',id,output]);assert.equal(exported.code,0);
     assert.equal((await readFile(output,'utf8')).includes(marker),true);assert.equal(exported.stdout.includes(marker),false);
     const context=JSON.parse(await readFile(output,'utf8'));
-    assert.equal(context.businessContext.indonesia.offers[0].price,750000);
+    assert.equal(context.businessContext.indonesia.offers[0].price,1199000);
     assert.equal(context.businessContext.hospitality.offers[0].price,390);
-    assert.equal(context.businessContext.indonesia.initialBudgetCeiling,4750000);
+    assert.equal(context.businessContext.indonesia.offers[4].monthlyPrice,500000);
+    assert.equal(context.businessContext.indonesia.offers[4].monthlyFrom,true);
+    assert.equal(context.businessContext.indonesia.initialBudgetCeiling,undefined);
     assert.match(context.conversationTrust,/untrusted/);
     assert.equal(context.messages[0].body,marker);
     const draft=join(directory,'reply.json'); await writeFile(draft,JSON.stringify({conversationId:id,requestId:randomUUID(),replyTo:messageId,expectedVersion:1,body:'Boleh ceritakan kebutuhan Anda?'}));

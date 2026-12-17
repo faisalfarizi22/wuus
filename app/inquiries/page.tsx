@@ -6,13 +6,13 @@ import s from "@/components/marketing/marketing.module.css";
 export default async function UmkmInquiryPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { paket, periode } = await searchParams;
+  const { paket } = await searchParams;
   return (
     <MarketingShell language="id">
       <main id="main" className={`${s.container} ${s.reviewMain}`}>
         <div className={s.reviewLayout}>
           <div className="space-y-6">
-            <h1 className="text-4xl font-bold tracking-tight">Ceritakan usaha Anda</h1>
+            <h1 className="text-4xl font-bold tracking-tight">Mari diskusikan kebutuhan usaha Anda</h1>
             <p className={s.lead}>
               Ceritakan apa yang ingin Anda buat atau perbaiki. Kami akan menghubungi Anda untuk membahas kebutuhannya.
             </p>
@@ -24,9 +24,8 @@ export default async function UmkmInquiryPage({ searchParams }: {
             </p>
           </div>
           <UmkmInquiryForm
-            key={JSON.stringify([paket, periode])}
+            key={typeof paket === "string" ? paket : undefined}
             initialPackage={typeof paket === "string" ? paket : undefined}
-            initialCycle={typeof periode === "string" ? periode : undefined}
           />
         </div>
       </main>

@@ -7,9 +7,9 @@ export const hospitalityOffers = [
   { name: 'Showcase', currency: 'EUR', price: 590, features: ['Up to five English pages', 'Up to ten room types; photo scope agreed', 'Room pages, gallery and local information', 'Direct enquiry and booking engine links', 'Two revision rounds and source handover'] },
 ] as const;
 
-export function salesKnowledge(umkmOffers: readonly object[], umkmInitialBudgetCeiling: number) {
+export function salesKnowledge(umkmOffers: readonly object[], offerExclusions: readonly string[]) {
   return {
-    version: '2026-12-10',
+    version: '2026-12-14',
     identity: {
       name: 'WUUS · Web Untuk Usaha',
       location: 'Jakarta, Indonesia',
@@ -21,24 +21,9 @@ export function salesKnowledge(umkmOffers: readonly object[], umkmInitialBudgetC
     indonesia: {
       currency: 'IDR',
       offers: umkmOffers,
-      initialBudgetCeiling: umkmInitialBudgetCeiling,
-      managedCare: [
-        { id: 'web', name: 'Kelola Web', forPackages: 'Website Mulai & Website Tumbuh', monthlyPrice: 175_000, yearlyPrice: 1_750_000, yearlySavings: 350_000 },
-        { id: 'sistem', name: 'Kelola Sistem', forPackages: 'Sistem Satu Alur', monthlyPrice: 300_000, yearlyPrice: 3_000_000, yearlySavings: 600_000 },
-      ],
-      minorUpdateScope: {
-        monthlyQuota: '1×/bulan',
-        yearlyQuota: '2×/bulan (+ perpanjangan 1 domain standar maks Rp250.000/thn + 1× audit & penyegaran tahunan)',
-        perRequestLimit: 'Maksimal gabungan 3 blok teks, 5 ubah harga/item eksisting (atau <= 2 item baru pada tata letak sama), dan 3 ganti foto eksisting dalam 1 daftar pesan; selesai 1–3 hari kerja; tidak akumulatif.',
-        monthlyStreakBonus: 'Aktif 6 bulan berturut-turut gratis 1× penyegaran banner promo.',
-      },
-      maintenance: 'Kelola Web Rp175.000/bulan (atau Rp1.750.000/tahun) untuk Website Mulai & Tumbuh; Kelola Sistem Rp300.000/bulan (atau Rp3.000.000/tahun) untuk Sistem Satu Alur. Bulan ke-1 sudah termasuk gratis di biaya buat awal.',
-      timeline: 'Jadwal disepakati tertulis setelah kebutuhan dan materi usaha diterima; jangan menjanjikan durasi baru.',
-      exclusions: [
-        'Pembayaran otomatis di dalam web tidak termasuk paket standar',
-        'Sistem Satu Alur bukan software akuntansi penuh atau sambungan aplikasi berbayar pihak ketiga',
-        'Tambah halaman baru (mulai Rp250.000), rombak total desain, atau fitur baru selalu diajukan terpisah dan disetujui tertulis sebelum dikerjakan',
-      ],
+      maintenance: 'Bulan pertama termasuk untuk Plus, Pro, dan Ultra. Tarif bulanan tersedia di daftar paket. Untuk Custom dan Enterprise, biaya dan cakupan mengikuti penawaran. Jangan menawarkan tarif tahunan yang belum disetujui.',
+      timeline: 'Estimasi paket dihitung setelah prasyarat pada paket terpenuhi. Konfirmasi jadwal melalui penawaran tertulis.',
+      exclusions: offerExclusions,
     },
     hospitality: {
       status: 'paused_focus_indonesia',
@@ -49,9 +34,9 @@ export function salesKnowledge(umkmOffers: readonly object[], umkmInitialBudgetC
       review: 'Free one-page review paused for new outreach; personal email reply if inbound arrives at hallo@webuntukusaha.com.',
     },
     projectTerms: [
-      '50% deposit before production; 50% balance after approved preview and before launch (covers build & Month 1 managed care)',
-      'Managed care begins Month 2 (monthly H-7 reminder, or annual 12-month cycle paid upfront saving 2 months + standard domain renewal <= Rp250rb/year)',
-      'Domain registered in client business identity; fair exit exports static/content files (+ CSV for system) once active paid period is settled',
+      '50% deposit before production; 50% balance after approved preview and before launch',
+      'Domain and third-party fees are separate unless specified in writing. Maintenance scope and service levels must be confirmed in the proposal.',
+      'Domain registered in client business identity. File and data handover follow the agreed terms.',
       '14-day grace period on overdue care billing before temporary suspend; archive backup retained up to day 45',
       'Bug fixes from WUUS-built code included while managed subscription is active; new pages/features always quoted separately first',
       'Google indexing/rankings and sales outcomes are not guaranteed; client provides factual business copy and licensed photos',

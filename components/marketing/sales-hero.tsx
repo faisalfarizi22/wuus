@@ -23,7 +23,7 @@ export function SalesHero({ language = "en" }: { language?: "en" | "id" }) {
         <p className={s.heroCopy}>
           {en
             ? "Bring your property's character online. Show your rooms, answer guests' questions and make the next step simple."
-            : "Kami bantu buatkan, mulai Rp750 ribu. Bisa untuk menampilkan produk, menjelaskan layanan, atau menerima pertanyaan pelanggan. Kalau pencatatan pesanan juga perlu dibenahi, kita bahas sistem yang sesuai."}
+            : "Kami bantu buatkan, mulai Rp1.199.000. Bisa untuk menampilkan produk, menjelaskan layanan, atau menerima pertanyaan pelanggan. Kalau pencatatan pesanan juga perlu dibenahi, kita bahas sistem yang sesuai."}
         </p>
         <div className={s.actions}>
           {en ? (

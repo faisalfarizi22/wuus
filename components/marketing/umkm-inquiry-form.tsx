@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { requestIdentity, submitInquiry } from "@/lib/inquiry-client";
-import { rupiah, umkmOffers } from "@/lib/umkm-offers";
+import { offerBuildPrice, umkmOffers } from "@/lib/umkm-offers";
 import s from "./umkm-inquiry-form.module.css";
 
 const FALLBACK_URL = "https://webuntukusaha.com/#belum-ada-website";
@@ -22,12 +22,10 @@ function normalizeBusinessLink(raw: string): string {
 
 export function UmkmInquiryForm({
   initialPackage,
-  initialCycle,
   heading = "Formulir konsultasi",
   subheading = "Kami akan membalas dalam satu hari kerja.",
 }: {
   initialPackage?: string;
-  initialCycle?: string;
   heading?: string;
   subheading?: string;
 }) {
@@ -38,9 +36,7 @@ export function UmkmInquiryForm({
     email: "",
     whatsapp: "",
     websiteLink: "",
-    buildPackage: offer ? `${offer.name} (${rupiah(offer.price)})` : "Belum yakin — bantu pilihkan",
-    careCycle: initialCycle === "yearly" ? "Kelola Tahunan (hemat 2 bulan)"
-      : initialCycle === "monthly" ? "Kelola Bulanan (fleksibel H-7)" : "Ingin diskusi dahulu",
+    buildPackage: offer ? `${offer.name} (${offerBuildPrice(offer)})` : "Belum yakin — bantu pilihkan",
     notes: "",
     consent: false,
     companyWebsite: "",
@@ -58,7 +54,6 @@ export function UmkmInquiryForm({
     const lines = [
       `Halo WUUS, saya ${values.contactName || "-"} dari ${values.businessName || "usaha saya"}.`,
       `Paket: ${values.buildPackage}`,
-      `Siklus kelola: ${values.careCycle}`,
       values.whatsapp ? `WhatsApp: ${values.whatsapp}` : "",
       values.notes ? `Kebutuhan: ${values.notes}` : "",
     ].filter(Boolean);
@@ -75,7 +70,6 @@ export function UmkmInquiryForm({
     const composedNotes = [
       `WhatsApp: ${values.whatsapp.trim()}`,
       `Paket Buat: ${values.buildPackage}`,
-      `Rencana Kelola: ${values.careCycle}`,
       values.websiteLink.trim() ? `Tautan masukan: ${values.websiteLink.trim()}` : "Belum punya website",
       values.notes.trim() ? `Catatan: ${values.notes.trim()}` : "",
     ]
@@ -120,7 +114,7 @@ export function UmkmInquiryForm({
           <p>
             Terima kasih, <strong>{values.contactName}</strong>. Kebutuhan{" "}
             <strong>{values.businessName}</strong> sudah masuk ke inbox WUUS
-            ({values.buildPackage} · {values.careCycle}). Tim WUUS akan
+            ({values.buildPackage}). Tim WUUS akan
             menghubungi melalui <strong>{values.email}</strong> atau WhatsApp
             maksimal dalam 1 hari kerja.
           </p>
@@ -225,25 +219,11 @@ export function UmkmInquiryForm({
                 onChange={(event) => update("buildPackage", event.target.value)}
               >
                 {umkmOffers.map(item => (
-                  <option key={item.id} value={`${item.name} (${rupiah(item.price)})`}>
+                  <option key={item.id} value={`${item.name} (${offerBuildPrice(item)})`}>
                     {item.name}
                   </option>
                 ))}
                 <option value="Belum yakin — bantu pilihkan">Bantu pilihkan paket</option>
-              </select>
-            </div>
-
-            <div className={s.field}>
-              <label htmlFor="umkm-care-cycle">Periode perawatan</label>
-              <select
-                id="umkm-care-cycle"
-                name="careCycle"
-                value={values.careCycle}
-                onChange={(event) => update("careCycle", event.target.value)}
-              >
-                <option value="Kelola Bulanan (fleksibel H-7)">Bulanan</option>
-                <option value="Kelola Tahunan (hemat 2 bulan)">Tahunan</option>
-                <option value="Ingin diskusi dahulu">Bahas dulu</option>
               </select>
             </div>
 

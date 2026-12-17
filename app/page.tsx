@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Globe, LayoutGrid, ListChecks, Plus } from "lucide-react";
 import { MarketingShell } from "@/components/marketing/shell";
@@ -20,23 +19,23 @@ export const metadata: Metadata = {
 };
 
 const services = [
-  { title: "Website", body: "Tampilkan profil, layanan, dan kontak di website usaha Anda.", Icon: Globe },
-  { title: "Katalog", body: "Bantu pelanggan melihat produk, mengecek harga, dan bertanya lewat WhatsApp.", Icon: LayoutGrid },
-  { title: "Sistem kerja", body: "Catat pesanan dan pantau statusnya dalam satu tempat.", Icon: ListChecks },
+  { title: "Website", body: "Profil usaha, layanan, dan kontak.", Icon: Globe },
+  { title: "Katalog", body: "Daftar produk, harga, dan pemesanan melalui WhatsApp.", Icon: LayoutGrid },
+  { title: "Sistem", body: "Pengelolaan pesanan dan operasional usaha.", Icon: ListChecks },
 ];
 
 const steps = [
-  ["Bahas kebutuhan", "Ceritakan cara kerja Anda sekarang dan apa yang ingin diperbaiki."],
-  ["Bahas penawaran", "Kami jelaskan apa yang akan dibuat, berapa biayanya, dan kapan bisa selesai."],
-  ["Coba hasilnya", "Lihat hasilnya dan sampaikan masukan sebelum website atau sistem mulai dipakai."],
+  ["Konsultasi", "Diskusikan kebutuhan usaha Anda."],
+  ["Penawaran", "Dapatkan penawaran biaya dan perkiraan waktu pengerjaan."],
+  ["Pengerjaan dan revisi", "Tinjau hasil dan ajukan revisi sebelum digunakan."],
 ];
 
 const questions = [
   ["Apa yang perlu saya siapkan?", "Nama usaha, layanan atau produk, foto, dan nomor kontak. Jika belum lengkap, kirim yang sudah ada untuk dibahas."],
-  ["Bisa pakai domain sendiri?", "Bisa. Kalau belum punya, kami bantu mendaftarkan domain .com atau .id atas nama usaha Anda. Biayanya kami cantumkan dalam penawaran."],
-  ["Apa saja yang bisa saya minta untuk diperbarui?", "Anda bisa meminta perubahan teks, foto, atau harga. Jatah pembaruan setiap bulan adalah satu kali untuk paket bulanan dan dua kali untuk paket tahunan. Halaman dan fitur baru perlu penawaran terpisah."],
-  ["Bagaimana jika desainnya belum cocok?", "Anda bisa meminta revisi saat melihat pratinjau. Website Mulai mencakup satu putaran revisi, dua paket lain masing-masing dua putaran."],
-  ["Kalau berhenti, apakah website bisa dipindahkan?", "Ya. Setelah masa layanan selesai, Anda bisa membawa domain, file, gambar dan data pesanan jika ada. Untuk paket bulanan, beri tahu kami minimal tujuh hari sebelum jatuh tempo."],
+  ["Apakah saya bisa menggunakan domain sendiri?", "Bisa. Kalau belum punya, kami bantu mendaftarkan domain .com atau .id atas nama usaha Anda. Biayanya kami cantumkan dalam penawaran."],
+  ["Apa saja yang bisa saya minta untuk diperbarui?", "Anda bisa meminta perubahan teks, foto, atau harga. Cakupan pembaruan konten dituliskan dalam penawaran. Penambahan halaman atau fitur baru akan dikenakan biaya terpisah."],
+  ["Bagaimana jika desainnya belum cocok?", "Anda dapat mengajukan revisi setelah melihat hasil awal website. Plus mencakup maksimal dua putaran. Pro dan Ultra mencakup maksimal tiga putaran dalam cakupan yang disepakati."],
+  ["Apakah website bisa dipindahkan jika saya berhenti berlangganan?", "Ya. Setelah masa layanan selesai, Anda bisa membawa domain, file, gambar dan data pesanan jika ada. Untuk paket bulanan, beri tahu kami minimal tujuh hari sebelum jatuh tempo."],
 ];
 
 export default function Home() {
@@ -45,7 +44,7 @@ export default function Home() {
       <SalesHero language="id" />
       <section id="services" className={`${panel.panel} ${a.services}`} aria-labelledby="services-title">
         <div className={a.serviceCopy}>
-          <h2 id="services-title">Yang bisa kami bantu</h2>
+          <h2 id="services-title">Layanan untuk usaha Anda</h2>
           <div className={a.serviceList}>{services.map(({ title, body, Icon }) => <article key={title}>
             <span className={a.serviceIcon}><Icon size={23} aria-hidden="true" /></span>
             <div><h3>{title}</h3><p>{body}</p></div>
@@ -60,7 +59,7 @@ export default function Home() {
       <KineticGallery />
       <section className={`${panel.panel} ${a.process}`} id="process" aria-labelledby="process-title">
         <div className={a.processIntro}>
-          <h2 id="process-title">Dari kebutuhan ke solusi</h2>
+          <h2 id="process-title">Dari konsultasi hingga website siap digunakan</h2>
           <a href="#contact">Bicarakan proyek Anda <ArrowUpRight size={17} aria-hidden="true" /></a>
         </div>
         <ol className={a.steps}>{steps.map(([title, body], index) => (
@@ -72,7 +71,7 @@ export default function Home() {
       </section>
       <UmkmPricing />
       <section id="faq" className={a.faq} aria-labelledby="faq-title">
-        <div><h2 id="faq-title">Sebelum mulai</h2><Link href="/paket">Lihat rincian paket <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
+        <h2 id="faq-title">Pertanyaan yang sering diajukan</h2>
         <div>{questions.map(([question, answer]) => (
           <details key={question}><summary>{question}<Plus aria-hidden="true" size={20}/></summary><p>{answer}</p></details>
         ))}</div>

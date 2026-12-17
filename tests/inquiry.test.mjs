@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateInquiry, createInquiryHandler, createOwnerGuard, calculateCommissionEstimate, isOwner, validateStatusChange, MAX_BODY_BYTES } from '../lib/inquiry.ts';
 import { requestIdentity, submitInquiry } from '../lib/inquiry-client.ts';
-import { umkmOffers, managedPlans, cycleBenefits, minorUpdateScope, umkmInitialBudgetCeiling } from '../lib/umkm-offers.ts';
+import { umkmOffers, offerBuildPrice } from '../lib/umkm-offers.ts';
 
 const payload = () => ({
   requestId: '5d3fe66a-4176-4b4f-bd83-3c6c2d3842c2', hotelName: 'Example Hotel',
@@ -139,15 +139,15 @@ test('commission estimate cannot claim savings beyond commission or use negative
 test('umkm inquiry source is accepted and managed website pricing contract is aligned', () => {
   const validated = validateInquiry({ ...payload(), source: 'umkm', requestType: 'proposal' });
   assert.equal(validated.source, 'umkm');
-  assert.equal(umkmOffers.map(o => o.price).join(','), '750000,1750000,3500000');
-  assert.equal(umkmInitialBudgetCeiling, 4750000);
-  const web = managedPlans.find(p => p.id === 'web');
-  const sys = managedPlans.find(p => p.id === 'sistem');
-  assert.equal(web?.monthlyPrice, 175000);
-  assert.equal(web?.yearlyPrice, 1750000);
-  assert.equal(sys?.monthlyPrice, 300000);
-  assert.equal(sys?.yearlyPrice, 3000000);
-  assert.equal(cycleBenefits.monthly.bullets.length, 4);
-  assert.equal(cycleBenefits.yearly.bullets.length, 4);
-  assert.ok(minorUpdateScope.included.length >= 3);
+  assert.deepEqual(umkmOffers.map(({ id, name, price, monthlyPrice, revisionRounds }) => [id, name, price, monthlyPrice, revisionRounds]), [
+    ['mulai', 'Plus', 1_199_000, 150_000, 2],
+    ['tumbuh', 'Pro', 2_749_000, 200_000, 3],
+    ['alur', 'Ultra', 4_999_000, 350_000, 3],
+    ['custom', 'Custom', 6_000_000, null, undefined],
+    ['enterprise', 'Enterprise', null, 500_000, undefined],
+  ]);
+  assert.deepEqual(umkmOffers.filter(offer => offer.monthOneIncluded).map(offer => offer.name), ['Plus', 'Pro', 'Ultra']);
+  assert.equal(offerBuildPrice(umkmOffers[3]), 'Mulai Rp6.000.000');
+  assert.equal(offerBuildPrice(umkmOffers[4]), 'Hubungi kami untuk estimasi');
+  assert.equal(umkmOffers[4].monthlyFrom, true);
 });

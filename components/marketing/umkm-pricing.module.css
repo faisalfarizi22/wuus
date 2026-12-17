@@ -5,7 +5,7 @@
   --edge:color-mix(in srgb,currentColor 23%,transparent);
   font-variant-numeric:tabular-nums;
 }
-.heading {text-align:center;display:grid;justify-items:center;gap:20px}
+.heading {text-align:center;display:grid;justify-items:center;gap:8px}
 .heading :is(h1,h2),.details h2 {
   font:550 clamp(34px,4vw,56px)/1.12 var(--font-outfit),sans-serif;
   letter-spacing:-.03em;
@@ -13,9 +13,6 @@
   text-wrap:balance;
 }
 .pricing p,.pricing ul {color:var(--studio-muted,#4d5c6b);line-height:1.6;text-wrap:pretty}
-.cycle {display:inline-flex;gap:4px;padding:4px;border:1px solid var(--edge);border-radius:50px;background:var(--studio-surface,#fffcf6)}
-.cycle button {min-height:44px;border-radius:50px;font-weight:650;font-size:15px;cursor:pointer;padding:8px 20px}
-.cycle button[aria-pressed=true] {background:var(--studio-ink,#1c2e43);color:var(--studio-surface,#fffcf6)}
 .offers {
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -64,7 +61,14 @@
 }
 .offer :is(p,ul,.amount > span) {color:var(--offer-muted)}
 .offerHeader {padding-bottom:16px}
-.offerHeader > svg {margin-bottom:10px}
+.cardIcons {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.recommendation {border:1px solid currentColor;border-radius:50px;padding:4px 10px;font-size:12px;font-weight:700}
+.offer .subtitle {color:var(--offer-ink);font-weight:650}
+.offer .quote {font-size:clamp(24px,2.8vw,38px);letter-spacing:-.02em}
+.offer[data-package=custom],.offer[data-package=enterprise] {margin-top:clamp(12px,1.6vw,24px);grid-row:span 4}
+.offer[data-package=custom] {--offer-bg:#e8efe3}
+.offer[data-package=enterprise] {--offer-bg:#e7e6f1}
+.bespokeSummary {border-top:1px solid var(--offer-line);padding-top:12px;font-size:15px}
 .offer h3 {font:600 clamp(24px,2.65vw,39px)/1.08 var(--font-outfit),sans-serif;letter-spacing:-.03em;margin:0 0 8px}
 .offerHeader p {font-size:16px}
 .amount {border-top:1px solid var(--offer-line);display:grid;gap:4px;padding-top:14px}
@@ -76,10 +80,8 @@
 .offer .choose {justify-content:space-between;padding:10px 14px;border-radius:9px;background:var(--offer-button);color:var(--offer-button-ink)}
 .choose:hover,.chat:hover {text-decoration:underline}
 .offer .choose svg {flex-shrink:0}
-.offer .chat {justify-content:center}
 .offer :is(a,button):focus-visible {outline:3px solid var(--offer-focus);outline-offset:4px}
 .included {border-top:1px solid var(--offer-line);padding-top:14px}
-.included h4 {font-size:15px;font-weight:750;margin-bottom:10px}
 .offer .included ul {display:grid;gap:8px;margin:0;padding:0;list-style:none;font-size:15px}
 .included li {display:flex;gap:9px;align-items:start;margin:0}
 .included li svg {flex:0 0 17px;margin-top:3px;color:var(--offer-ink)}
@@ -88,30 +90,23 @@
 .offer[data-package=alur] .actions {grid-area:actions;padding-bottom:0}
 .offer[data-package=alur] .included {grid-area:included;align-self:stretch;align-content:center;border-top:0;border-inline-start:1px solid var(--offer-line);padding:0 0 0 clamp(24px,3.2vw,48px)}
 .offer[data-package=alur] .included ul {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
-.notes {display:flex;justify-content:space-between;align-items:center;gap:16px 24px;flex-wrap:wrap}
-.notes p {max-width:68ch;font-size:15px}
+.notes {display:grid;gap:8px;border-top:1px solid var(--edge);padding-top:16px}
+.notes h3 {font-weight:750}
+.notes ul {font-size:15px;list-style:disc;padding-left:20px}
 .notes a,.details a {text-decoration:underline}
 .details h2 {font-size:clamp(26px,3vw,36px);margin:56px 0 24px}
-.columns {display:grid;grid-template-columns:1fr 1fr;gap:32px}
-.columns > div,.details details {border-top:1px solid var(--edge)}
-.columns > div {padding-top:24px}
-.columns h3 {font:550 clamp(20px,2vw,26px)/1.25 var(--font-outfit),sans-serif;margin:0 0 12px}
 .details ul {list-style:disc;margin:0 0 20px;padding-left:18px;font-size:15px}
 .details li {margin-bottom:8px}
-.columns strong {display:block;margin:12px 0}
 .details summary {cursor:pointer;font-weight:600;padding:18px 0}
 .details details p {max-width:70ch;margin-bottom:16px}
 .details a {margin-top:16px}
-.custom {border-top:1px solid var(--edge);margin-top:16px;padding-top:12px;font-size:15px}
-.custom a {display:inline-flex;gap:8px;align-items:center;min-height:44px;font-weight:650;text-decoration:underline}
 @media(max-width:1000px) {
   .offer[data-package=alur] .included ul {grid-template-columns:1fr}
 }
 @media(max-width:720px) {
   .pricing {width:calc(100% - 40px)}
-  .offers,.columns {grid-template-columns:1fr;gap:12px}
-  .offer,.offer[data-package=alur] {display:block;grid-row:auto;margin-top:0}
+  .offers {grid-template-columns:1fr;gap:12px}
+  .offer[data-package] {display:block;grid-row:auto;margin-top:0}
   .offer[data-package=alur] .included {border-top:1px solid var(--offer-line);border-inline-start:0;padding:14px 0 0}
   .offer[data-package=alur] .actions {padding-bottom:18px}
-  .cycle button {padding-inline:14px}
 }
