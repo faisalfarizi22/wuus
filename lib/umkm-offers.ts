@@ -15,7 +15,7 @@ export type UmkmOffer = {
 };
 
 // Keep existing IDs for shared consultation links and historical records.
-export const umkmOffers: readonly UmkmOffer[] = [
+export const umkmOffers = [
   {
     id: 'mulai',
     name: 'Plus',
@@ -77,7 +77,7 @@ export const umkmOffers: readonly UmkmOffer[] = [
     features: [],
     action: 'Hubungi tim kami',
   },
-];
+] as const satisfies readonly UmkmOffer[];
 
 export const offerExclusions = [
   'Pembayaran otomatis dan integrasi API berbayar',

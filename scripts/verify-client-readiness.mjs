@@ -37,6 +37,10 @@ const mock = createServer(async (request, response) => {
       const result = await database.query('SELECT public.submit_wuus_inquiry($1::uuid,$2::text,$3::jsonb) AS outcome', [input.p_request_id, input.p_network_key, JSON.stringify(input.p_payload)]);
       return reply(response, result.rows[0].outcome);
     }
+    if (url.pathname === '/rest/v1/rpc/wuus_sales_summary') {
+      const result = await database.query('SELECT * FROM public.wuus_sales_summary()');
+      return reply(response, result.rows);
+    }
     if (url.pathname === '/rest/v1/wuus_inquiry_notifications' && request.method === 'HEAD') {
       tableRequests++;
       const status = url.searchParams.get('status')?.replace(/^eq\./,'');
@@ -47,7 +51,9 @@ const mock = createServer(async (request, response) => {
       tableRequests++;
       if (request.method === 'GET') {
         const offset=Number(url.searchParams.get('offset')??0),limit=Number(url.searchParams.get('limit')??101);
-        const result = await database.query('SELECT id,request_id,hotel_name,website_url,contact_name,email,notes,status,created_at,source,request_type,consent_at,consent_version FROM public.hospitality_inquiries ORDER BY created_at DESC,id DESC LIMIT $1 OFFSET $2',[limit,offset]);
+        const result = await database.query(`SELECT id,request_id,hotel_name,website_url,contact_name,email,notes,status,created_at,source,request_type,consent_at,consent_version,
+          sales_record,sales_version,sales_stage,request_payload->'intake' AS intake
+          FROM public.hospitality_inquiries ORDER BY created_at DESC,id DESC LIMIT $1 OFFSET $2`,[limit,offset]);
         return reply(response, result.rows);
       }
       if (request.method === 'PATCH') {
@@ -78,6 +84,7 @@ try {
   await database.exec(await readFile(new URL('../supabase/migrations/202610070001_secure_inquiries.sql', import.meta.url), 'utf8'));
   await database.exec(await readFile(new URL('../supabase/migrations/202610070002_inquiry_notifications.sql', import.meta.url), 'utf8'));
   await database.exec(await readFile(new URL('../supabase/migrations/202610070003_retire_score_tracking.sql', import.meta.url), 'utf8'));
+  await database.exec(await readFile(new URL('../supabase/manual/04-sales-workspace.sql', import.meta.url), 'utf8'));
   await new Promise(resolve => mock.listen(0, '127.0.0.1', resolve));
   const mockUrl = `http://127.0.0.1:${mock.address().port}`;
   app = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'dev', '--port', '3110', '--hostname', '127.0.0.1'], {
@@ -130,9 +137,9 @@ try {
   await call('/api/cron/notifications','GET',undefined,'forged-token',401);
   assert.equal(tableRequests,readsBeforeDenied,'Denied notification identity reached storage.');
   const health=await call('/api/admin/notifications','GET',undefined,'qa-owner-token',200);
-  assert.equal(health.configured,false);assert.equal(health.counts.pending,1);
+  assert.equal(health.configured,false);assert.equal(health.counts.pending,0);
   assert.equal((await call('/api/admin/notifications','POST',undefined,'qa-owner-token',200)).configured,false);
-  assert.equal((await call('/api/cron/notifications','GET',undefined,'local-qa-cron-secret-never-use-in-production',200)).configured,false);
+  assert.equal((await call('/api/cron/notifications','GET',undefined,'local-qa-cron-secret-never-use-in-production',200)).paused,true);
   await call('/api/admin/inquiries', 'PATCH', { id: String(list.inquiries[0].id), status: 'won' }, 'qa-owner-token', 200);
   assert.equal((await database.query('SELECT status FROM public.hospitality_inquiries')).rows[0].status, 'won');
   await call('/api/admin/inquiries', 'PATCH', { id: String(list.inquiries[0].id), status: 'paid' }, 'qa-owner-token', 400);
@@ -142,10 +149,41 @@ try {
   await call('/api/admin/inquiries', 'PATCH', { id: String(list.inquiries[0].id), status: 'new' }, 'qa-owner-token', 503);
   storageFailure = false;
   await call('/api/inquiries', 'POST', { ...payload, requestId: randomUUID(), source: 'hospitality', requestType: 'proposal' }, null, 201);
-  for (let index = 0; index < 3; index++) await call('/api/inquiries', 'POST', { ...payload, requestId: randomUUID() }, null, 201);
+  const contact = { source: 'umkm', contactName: 'Synthetic QA', consent: true, companyWebsite: '' };
+  for (const [intake, email, requestType] of [
+    [{ mode: 'solution', situation: 'Pesanan melalui chat', problem: 'Status sulit dipantau', goal: 'Daftar pesanan terpusat', whatsapp: '0812 0000 0000' }, '', 'solution'],
+    [{ mode: 'quote', packageId: 'tumbuh', message: 'Katalog usaha', whatsapp: '' }, 'QA@example.com', 'proposal'],
+    [{ mode: 'general', message: 'Apakah bisa pakai domain sendiri?', whatsapp: '' }, 'qa@example.com', 'general'],
+  ]) {
+    const requestId = randomUUID();
+    const submission = { ...contact, requestId, email, intake };
+    assert.equal((await call('/api/inquiries', 'POST', submission, null, 201)).requestId, requestId);
+    assert.equal((await call('/api/inquiries', 'POST', submission, null, 200)).requestId, requestId);
+    const { rows: [saved] } = await database.query("SELECT email, website_url, notes, request_type, request_payload->'intake' AS intake, sales_version FROM public.hospitality_inquiries WHERE request_id=$1", [requestId]);
+    assert.equal(saved.request_type, requestType);
+    assert.equal(saved.email, email.toLowerCase());
+    assert.equal(saved.website_url, '');
+    assert.equal(saved.sales_version, 0);
+    assert.equal(saved.intake.mode, intake.mode);
+    if (intake.mode === 'solution') {
+      assert.equal(saved.intake.whatsapp, '+6281200000000');
+      assert.ok(saved.notes.includes(intake.problem));
+    }
+    if (intake.mode === 'quote') assert.ok(saved.notes.includes('Paket: Pro'));
+    if (intake.mode === 'general') assert.ok(saved.notes.includes(intake.message));
+  }
+  await call('/api/inquiries', 'POST', { ...contact, requestId: randomUUID(), email: '', intake: { mode: 'general', whatsapp: '', message: 'No contact' } }, null, 400);
+  await call('/api/inquiries', 'POST', { ...contact, requestId: randomUUID(), email: 'qa@example.com', intake: { mode: 'general', whatsapp: '0812 0000 0000', message: 'Two channels' } }, null, 400);
+  const dashboard = await call('/api/admin/clients', 'GET', undefined, 'qa-owner-token', 200);
+  assert.deepEqual(dashboard.totals, { intake: 5 });
+  assert.deepEqual(dashboard.clients.flatMap(client => client.intake ? [client.intake.mode] : []).sort(), ['general', 'quote', 'solution']);
+  assert.equal(dashboard.clients.find(client => client.intake?.mode === 'solution')?.intake.whatsapp, '+6281200000000');
+  const clientReads = tableRequests;
+  await call('/api/admin/clients', 'GET', undefined, 'qa-other-token', 403);
+  assert.equal(tableRequests, clientReads);
   await call('/api/inquiries', 'POST', { ...payload, requestId: randomUUID() }, null, 429);
   assert.equal((await database.query('SELECT count(*)::int AS total FROM public.hospitality_inquiries')).rows[0].total, 5);
-  assert.equal((await database.query('SELECT count(*)::int AS total FROM public.wuus_inquiry_notifications')).rows[0].total,5);
+  assert.equal((await database.query('SELECT count(*)::int AS total FROM public.wuus_inquiry_notifications')).rows[0].total,0);
   await call('/api/admin/inquiries?page=-1','GET',undefined,'qa-owner-token',400);
   assert.equal((await call('/api/admin/inquiries?page=1','GET',undefined,'qa-owner-token',200)).inquiries.length,0);
   // More than the previous 500-row cutoff must remain reachable to the owner.
@@ -155,9 +193,21 @@ try {
   assert.equal(firstPage.inquiries.length,100);assert.equal(firstPage.hasMore,true);
   assert.equal(lastPage.inquiries.length,6);assert.equal(lastPage.hasMore,false);
   assert.equal(new Set([...firstPage.inquiries,...lastPage.inquiries].map(row=>row.id)).size,106);
-  const report={checkedAt:new Date().toISOString(),passed:results.length,checks:results,storedSyntheticLeads:5,pagingFixtures:501,queuedNotifications:5,limitation:'Local Postgres with simulated Auth/PostgREST and no live email sender. Real Supabase staging, production and owner inbox receipt still required.'};
-  await mkdir(new URL('../docs/client-readiness/qa/',import.meta.url),{recursive:true});
-  await writeFile(new URL('../docs/client-readiness/qa/integration-report.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
+  for (const [path, label] of [
+    ['/inquiries', 'Apa kendala utamanya?'],
+    ['/inquiries?paket=tumbuh', '2.749.000'],
+    ['/inquiries?jenis=general', 'Pertanyaan Anda'],
+  ]) {
+    const response = await fetch(base + path, { signal: AbortSignal.timeout(30_000) });
+    assert.equal(response.status, 200);
+    assert.ok((await response.text()).includes(label), path);
+    results.push(`GET ${path} → 200, expected form rendered`);
+  }
+  const report={checkedAt:new Date().toISOString(),passed:results.length,checks:results,storedSyntheticLeads:5,pagingFixtures:501,queuedNotifications:0,limitation:'Local Postgres with simulated Auth/PostgREST and no live email sender.'};
+  if (process.argv.includes('--write-report')) {
+    await mkdir(new URL('../docs/client-readiness/qa/',import.meta.url),{recursive:true});
+    await writeFile(new URL('../docs/client-readiness/qa/integration-report.json',import.meta.url),JSON.stringify(report,null,2)+'\n');
+  }
   console.log(JSON.stringify(report,null,2));
 } catch (error) {
   console.error(error.message);

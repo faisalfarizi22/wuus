@@ -17,7 +17,7 @@ const sections = [
   ],
   [
     "Informasi apa yang Anda kirimkan",
-    "Formulir konsultasi meminta nama Anda, nama usaha & kota, nomor WhatsApp, email, pilihan paket, tautan usaha jika ada, serta catatan kebutuhan agar kami bisa menyiapkan penawaran yang sesuai. Kami juga mencatat waktu pengiriman dan tanda persetujuan Anda. Sementara di kolom chat website, kami menyimpan isi percakapan dan status balasannya agar obrolan dapat dilanjutkan. Demi keamanan Anda sendiri, jangan pernah menuliskan kata sandi, PIN, nomor kartu pembayaran, atau foto dokumen pribadi (KTP/NPWP) di chat atau formulir.",
+    "Pada formulir kontak, kami mencatat nama, kontak pilihan Anda (email atau WhatsApp) dan informasi yang Anda kirim sesuai jenis permintaan. Informasi itu dapat berupa nama usaha, pilihan paket, kebutuhan, atau pertanyaan. Formulir peninjauan website hospitality juga meminta tautan usaha dan email. Kami mencatat waktu pengiriman dan persetujuan Anda. Di chat website, kami menyimpan isi percakapan dan status balasannya agar obrolan dapat dilanjutkan. Hindari mengirim kata sandi, PIN, nomor kartu pembayaran, atau dokumen pribadi seperti KTP dan NPWP.",
   ],
   [
     "Bagaimana pesan dijaga & layanan yang membantu",

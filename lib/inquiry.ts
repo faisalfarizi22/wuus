@@ -2,6 +2,27 @@ export const INQUIRY_STATUSES = ['new', 'audit_prepared', 'review_sent', 'won', 
 export const CONSENT_VERSION = '2026-10-07';
 export const MAX_BODY_BYTES = 16_384;
 export type InquiryStatus = (typeof INQUIRY_STATUSES)[number];
+export const INTAKE_LABELS = {
+  solution: 'Cari solusi',
+  quote: 'Minta penawaran',
+  general: 'Pertanyaan umum',
+} as const;
+export type IntakeMode = keyof typeof INTAKE_LABELS;
+
+type PackageId = (typeof import('./umkm-offers').umkmOffers)[number]['id'];
+const packageNames = {
+  mulai: 'Plus',
+  tumbuh: 'Pro',
+  alur: 'Ultra',
+  custom: 'Custom',
+  enterprise: 'Enterprise',
+} as const satisfies Record<PackageId, string>;
+export type IntakeDetails = { whatsapp: string } & (
+  | { mode: 'solution'; situation: string; problem: string; impact: string; goal: string }
+  | { mode: 'quote'; packageId: PackageId; message: string }
+  | { mode: 'general'; message: string }
+);
+
 export type InquiryInput = {
   requestId: string;
   hotelName: string;
@@ -9,9 +30,10 @@ export type InquiryInput = {
   contactName: string;
   email: string;
   notes: string;
-  requestType: 'review' | 'proposal';
+  requestType: 'review' | 'proposal' | 'solution' | 'general';
   source: 'hospitality' | 'review' | 'umkm';
   consent: true;
+  intake?: IntakeDetails;
 };
 
 export class RequestError extends Error {
@@ -33,6 +55,72 @@ function field(value: unknown, label: string, max: number, required = true): str
   return result;
 }
 
+function intakeField(value: unknown, label: string, max: number, required = true) {
+  try { return field(value ?? '', label, max, required); }
+  catch { throw new RequestError(`Periksa ${label}. Maksimal ${max} karakter.`); }
+}
+
+function validateIntake(input: Record<string, unknown>, requestId: string): InquiryInput {
+  if (input.source !== 'umkm') throw new RequestError('Sumber permintaan tidak valid.');
+  const details = object(input.intake);
+  const email = intakeField(input.email, 'email', 254, false).toLowerCase();
+  const phone = intakeField(details.whatsapp, 'nomor WhatsApp', 32, false);
+  if (Boolean(email) === Boolean(phone)) throw new RequestError('Pilih satu kontak, email atau WhatsApp.');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new RequestError('Masukkan alamat email yang valid.');
+  const digits = phone.replace(/[ ().-]/g, '');
+  const whatsapp = digits.replace(/^0(?=8)/, '62').replace(/^([1-9])/, '+$1');
+  if (phone && !/^\+[1-9]\d{7,14}$/.test(whatsapp)) throw new RequestError('Masukkan nomor WhatsApp yang valid.');
+
+  let intake: IntakeDetails;
+  let requestType: InquiryInput['requestType'];
+  let summary: string[];
+  switch (details.mode) {
+    case 'solution': {
+      const situation = intakeField(details.situation, 'cara kerja saat ini', 500);
+      const problem = intakeField(details.problem, 'kendala utama', 500);
+      const impact = intakeField(details.impact, 'dampak kendala', 500, false);
+      const goal = intakeField(details.goal, 'hasil yang diinginkan', 500);
+      intake = { mode: 'solution', whatsapp, situation, problem, impact, goal };
+      requestType = 'solution';
+      summary = [`Cara kerja saat ini: ${situation}`, `Kendala utama: ${problem}`, impact && `Dampak: ${impact}`, `Hasil yang diinginkan: ${goal}`];
+      break;
+    }
+    case 'quote': {
+      const packageId = details.packageId;
+      if (typeof packageId !== 'string' || !Object.hasOwn(packageNames, packageId)) throw new RequestError('Pilih paket yang tersedia.');
+      const id = packageId as PackageId;
+      const message = intakeField(details.message, 'ringkasan kebutuhan', 1200);
+      intake = { mode: 'quote', whatsapp, packageId: id, message };
+      requestType = 'proposal';
+      summary = [`Paket: ${packageNames[id]}`, `Kebutuhan: ${message}`];
+      break;
+    }
+    case 'general': {
+      const message = intakeField(details.message, 'pertanyaan', 1200);
+      intake = { mode: 'general', whatsapp, message };
+      requestType = 'general';
+      summary = [message];
+      break;
+    }
+    default:
+      throw new RequestError('Pilih jenis permintaan.');
+  }
+
+  const contactName = intakeField(input.contactName, 'nama Anda', 120);
+  const hotelName = intakeField(input.hotelName, 'nama usaha', 160, false) || contactName;
+  const notes = [INTAKE_LABELS[intake.mode], whatsapp && `WhatsApp: ${whatsapp}`, ...summary].filter(Boolean).join('\n');
+  return { requestId, contactName, hotelName, websiteUrl: '', email, notes, requestType, source: 'umkm', consent: true, intake };
+}
+
+export function inquiryStoragePayload(input: InquiryInput) {
+  return {
+    hotel_name: input.hotelName, website_url: input.websiteUrl, contact_name: input.contactName,
+    email: input.email, notes: input.notes, request_type: input.requestType,
+    source: input.source, consent_version: CONSENT_VERSION,
+    ...(input.intake ? { intake: input.intake } : {}),
+  };
+}
+
 export function calculateCommissionEstimate(revenue: number, commission: number, shift: number) {
   const safeRevenue = Number.isFinite(revenue) ? Math.max(0, revenue) : 0;
   const safeCommission = Number.isFinite(commission) ? Math.max(0, Math.min(100, commission)) : 0;
@@ -46,11 +134,14 @@ export function validateInquiry(value: unknown): InquiryInput {
   if (input.companyWebsite !== undefined && field(input.companyWebsite, 'form', 200, false)) {
     throw new RequestError('Unable to accept this request.');
   }
-  if (input.consent !== true) throw new RequestError('Please agree to the privacy statement.');
+  if (input.consent !== true) {
+    throw new RequestError(input.intake === undefined ? 'Please agree to the privacy statement.' : 'Setujui kebijakan privasi sebelum mengirim.');
+  }
   const requestId = field(input.requestId, 'request ID', 36);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) {
     throw new RequestError('Please refresh the page and try again.');
   }
+  if (input.intake !== undefined) return validateIntake(input, requestId);
   const email = field(input.email, 'email', 254).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new RequestError('Please enter a valid email address.');
   const rawUrl = field(input.websiteUrl, 'hotel link', 2048);
@@ -116,10 +207,16 @@ export function createInquiryHandler(dependencies: Dependencies) {
     try {
       if (!dependencies.originAllowed(request.headers.get('origin'))) return jsonResponse({ error: 'Request origin not allowed.' }, 403);
       const input = validateInquiry(await readJson(request));
-      if (!dependencies.ready()) return jsonResponse({ error: 'The form is temporarily unavailable. Please email WUUS directly.' }, 503);
+      if (!dependencies.ready()) return jsonResponse({ error: input.intake
+        ? 'Formulir sedang tidak tersedia. Silakan hubungi WUUS lewat WhatsApp atau email.'
+        : 'The form is temporarily unavailable. Please email WUUS directly.' }, 503);
       const result = await dependencies.save(input, request);
-      if (result === 'limited') return jsonResponse({ error: 'Too many requests. Please wait 15 minutes or email WUUS directly.' }, 429, { 'Retry-After': '900' });
-      if (result === 'conflict') return jsonResponse({ error: 'This request changed during a retry. Please refresh and submit again.' }, 409);
+      if (result === 'limited') return jsonResponse({ error: input.intake
+        ? 'Terlalu banyak pengiriman. Coba lagi dalam 15 menit atau hubungi WUUS langsung.'
+        : 'Too many requests. Please wait 15 minutes or email WUUS directly.' }, 429, { 'Retry-After': '900' });
+      if (result === 'conflict') return jsonResponse({ error: input.intake
+        ? 'Isi permintaan berbeda dari pengiriman sebelumnya. Muat ulang halaman sebelum mengirim lagi.'
+        : 'This request changed during a retry. Please refresh and submit again.' }, 409);
       return jsonResponse({ received: true, requestId: input.requestId }, result === 'saved' ? 201 : 200);
     } catch (error) {
       if (error instanceof RequestError) return jsonResponse({ error: error.message }, error.status);

@@ -1,102 +1,75 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { INTAKE_LABELS, type IntakeDetails, type IntakeMode } from "@/lib/inquiry";
 import { requestIdentity, submitInquiry } from "@/lib/inquiry-client";
-import { offerBuildPrice, umkmOffers } from "@/lib/umkm-offers";
+import { offerBuildPrice, umkmGeneralInquiry, umkmOffers } from "@/lib/umkm-offers";
 import s from "./umkm-inquiry-form.module.css";
 
-const FALLBACK_URL = "https://webuntukusaha.com/#belum-ada-website";
+const prompts = [
+  { name: "situation", label: "Bagaimana prosesnya saat ini?", placeholder: "Misalnya, pesanan dicatat dari chat WhatsApp.", required: true },
+  { name: "problem", label: "Apa kendala utamanya?", required: true },
+  { name: "impact", label: "Apa dampaknya bagi usaha Anda?", required: false },
+  { name: "goal", label: "Apa yang ingin Anda capai?", required: true },
+] as const;
 
-function normalizeBusinessLink(raw: string): string {
-  const trimmed = raw.trim();
-  if (!trimmed) return FALLBACK_URL;
-  if (trimmed.startsWith("@") && trimmed.length > 1) {
-    return `https://instagram.com/${encodeURIComponent(trimmed.slice(1))}`;
-  }
-  if (/^[a-z][a-z\d+.-]*:/i.test(trimmed)) return trimmed;
-  if (trimmed.includes(".")) return `https://${trimmed}`;
-  return FALLBACK_URL;
-}
+const description: Record<IntakeMode, string> = {
+  solution: "Ceritakan kondisi usaha Anda agar kami bisa membahas pilihan yang sesuai.",
+  quote: "Pilih paket dan ceritakan kebutuhan Anda untuk kami tinjau.",
+  general: "Kirim pertanyaan Anda ke tim WUUS.",
+};
 
-export function UmkmInquiryForm({
-  initialPackage,
-  heading = "Formulir konsultasi",
-  subheading = "Kami akan membalas dalam satu hari kerja.",
-}: {
+export function UmkmInquiryForm({ mode, initialPackage }: {
+  mode: IntakeMode;
   initialPackage?: string;
-  heading?: string;
-  subheading?: string;
 }) {
-  const offer = umkmOffers.find(item => item.id === initialPackage);
-  const [values, setValues] = useState({
-    businessName: "",
-    contactName: "",
-    email: "",
-    whatsapp: "",
-    websiteLink: "",
-    buildPackage: offer ? `${offer.name} (${offerBuildPrice(offer)})` : "Belum yakin — bantu pilihkan",
-    notes: "",
-    consent: false,
-    companyWebsite: "",
-  });
+  const [packageId, setPackageId] = useState(initialPackage ?? "");
+  const [channel, setChannel] = useState<"email" | "whatsapp">("email");
   const [pending, setPending] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [reference, setReference] = useState("");
   const [error, setError] = useState("");
   const submission = useRef<{ fingerprint: string; id: string } | null>(null);
   const inFlight = useRef(false);
+  const offer = umkmOffers.find(item => item.id === packageId);
 
-  const update = (field: keyof typeof values, value: string | boolean) =>
-    setValues((prev) => ({ ...prev, [field]: value }));
-
-  const buildWhatsappHref = () => {
-    const lines = [
-      `Halo WUUS, saya ${values.contactName || "-"} dari ${values.businessName || "usaha saya"}.`,
-      `Paket: ${values.buildPackage}`,
-      values.whatsapp ? `WhatsApp: ${values.whatsapp}` : "",
-      values.notes ? `Kebutuhan: ${values.notes}` : "",
-    ].filter(Boolean);
-    return `https://wa.me/6281383521750?text=${encodeURIComponent(lines.join("\n"))}`;
-  };
-
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (inFlight.current) return;
+    const fields = new FormData(event.currentTarget);
+    const get = (name: string) => String(fields.get(name) ?? "").trim();
+    const whatsapp = channel === "whatsapp" ? get("contact") : "";
+    let intake: IntakeDetails;
+    if (mode === "solution") {
+      intake = { mode, whatsapp, situation: get("situation"), problem: get("problem"), impact: get("impact"), goal: get("goal") };
+    } else if (mode === "quote") {
+      if (!offer) {
+        setError("Pilih paket yang ingin Anda ajukan.");
+        return;
+      }
+      intake = { mode, whatsapp, packageId: offer.id, message: get("message") };
+    } else {
+      intake = { mode, whatsapp, message: get("message") };
+    }
+
+    const payload = {
+      source: "umkm" as const,
+      hotelName: get("hotelName"),
+      contactName: get("contactName"),
+      email: channel === "email" ? get("contact") : "",
+      companyWebsite: get("companyWebsite"),
+      consent: fields.has("consent"),
+      intake,
+    };
     inFlight.current = true;
     setPending(true);
     setError("");
-
-    const composedNotes = [
-      `WhatsApp: ${values.whatsapp.trim()}`,
-      `Paket Buat: ${values.buildPackage}`,
-      values.websiteLink.trim() ? `Tautan masukan: ${values.websiteLink.trim()}` : "Belum punya website",
-      values.notes.trim() ? `Catatan: ${values.notes.trim()}` : "",
-    ]
-      .filter(Boolean)
-      .join("\n");
-
     try {
-      const payload = {
-        hotelName: values.businessName,
-        websiteUrl: normalizeBusinessLink(values.websiteLink),
-        contactName: values.contactName,
-        email: values.email,
-        notes: composedNotes.slice(0, 3000),
-        consent: values.consent,
-        companyWebsite: values.companyWebsite,
-        requestType: "proposal" as const,
-        source: "umkm" as const,
-      };
       submission.current = requestIdentity(payload, submission.current);
-      await submitInquiry({ ...payload, requestId: submission.current.id });
-      setSaved(true);
+      setReference(await submitInquiry({ ...payload, requestId: submission.current.id }));
     } catch (failure) {
-      setError(
-        failure instanceof Error
-          ? failure.message
-          : "Permintaan belum tersimpan. Silakan coba lagi atau lanjut lewat WhatsApp.",
-      );
+      setError(failure instanceof Error ? failure.message : "Permintaan belum tersimpan. Silakan coba lagi.");
     } finally {
       setPending(false);
       inFlight.current = false;
@@ -105,201 +78,91 @@ export function UmkmInquiryForm({
 
   return (
     <div className={s.formCard}>
-      {saved ? (
-        <div className={s.success} role="status" aria-live="polite">
-          <span className={s.successMark} aria-hidden="true">
-            ✓
-          </span>
-          <h3>Permintaan konsultasi tersimpan.</h3>
-          <p>
-            Terima kasih, <strong>{values.contactName}</strong>. Kebutuhan{" "}
-            <strong>{values.businessName}</strong> sudah masuk ke inbox WUUS
-            ({values.buildPackage}). Tim WUUS akan
-            menghubungi melalui <strong>{values.email}</strong> atau WhatsApp
-            maksimal dalam 1 hari kerja.
-          </p>
-          <div className={s.actions}>
-            <a
-              href={buildWhatsappHref()}
-              className={s.waAlt}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Lanjutkan langsung via WhatsApp <ArrowUpRight size={16} aria-hidden="true" />
-            </a>
-          </div>
-          <p className={s.hint}>
-            Belum ada biaya apa pun sampai penawaran tertulis Anda setujui.
-          </p>
+      {reference ? (
+        <div className={s.success} role="status">
+          <span className={s.successMark} aria-hidden="true">✓</span>
+          <h2>Permintaan Anda sudah kami terima</h2>
+          <p>Kami akan menghubungi Anda melalui {channel === "email" ? "email" : "WhatsApp"}.</p>
+          <p className={s.reference}>Nomor referensi <strong>{reference}</strong></p>
+          <a href={`https://wa.me/6281383521750?text=${encodeURIComponent(`Halo WUUS, saya ingin membahas permintaan dengan nomor referensi ${reference}.`)}`} target="_blank" rel="noreferrer">
+            Lanjutkan lewat WhatsApp <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+          <Link href="/">Kembali ke beranda <ArrowUpRight size={14} aria-hidden="true" /></Link>
         </div>
       ) : (
         <form onSubmit={handleSubmit} aria-busy={pending}>
           <div className={s.formHeader}>
-            <h3>{heading}</h3>
-            <p>{subheading}</p>
+            <h2>{INTAKE_LABELS[mode]}</h2>
+            <p>{description[mode]}</p>
           </div>
-
-          <div className={s.honeypot} aria-hidden="true">
-            <label htmlFor="umkm-company-hp">Kosongkan kolom ini</label>
-            <input
-              id="umkm-company-hp"
-              name="companyWebsite"
-              tabIndex={-1}
-              autoComplete="off"
-              value={values.companyWebsite}
-              onChange={(event) => update("companyWebsite", event.target.value)}
-            />
-          </div>
-
-          <div className={s.grid}>
-            <div className={s.field}>
-              <label htmlFor="umkm-contact-name">Nama Anda *</label>
-              <input
-                id="umkm-contact-name"
-                name="contactName"
-                required
-                maxLength={120}
-                autoComplete="name"
-                value={values.contactName}
-                onChange={(event) => update("contactName", event.target.value)}
-                placeholder="Nama pemilik atau pengelola"
-              />
+          <fieldset disabled={pending} className={s.fields}>
+            <div className={s.honeypot} aria-hidden="true">
+              <label>Kosongkan kolom ini<input name="companyWebsite" tabIndex={-1} autoComplete="off" /></label>
+            </div>
+            <div className={s.grid}>
+              {mode === "quote" && (
+                <div className={`${s.field} ${s.full}`}>
+                  <label htmlFor="intake-package">Paket</label>
+                  <select id="intake-package" required value={packageId} onChange={event => setPackageId(event.target.value)}>
+                    <option value="">Pilih paket</option>
+                    {umkmOffers.map(item => <option key={item.id} value={item.id}>{item.name} · {offerBuildPrice(item)}</option>)}
+                  </select>
+                  {offer && (
+                    <div className={s.offerSummary}>
+                      <strong>{offer.name} · {offerBuildPrice(offer)}</strong>
+                      <p>{offer.description}</p>
+                      {offer.features.length > 0 && <ul>{offer.features.map(feature => <li key={feature}>{feature}</li>)}</ul>}
+                      <Link href="/paket">Lihat rincian dan batasan paket <ArrowUpRight size={14} aria-hidden="true" /></Link>
+                    </div>
+                  )}
+                </div>
+              )}
+              {mode === "solution" ? prompts.map(prompt => (
+                <div key={prompt.name} className={s.field}>
+                  <label htmlFor={`intake-${prompt.name}`}>{prompt.label}{!prompt.required && <span className={s.optional}> (opsional)</span>}</label>
+                  <textarea id={`intake-${prompt.name}`} name={prompt.name} rows={2} maxLength={500} required={prompt.required} placeholder={"placeholder" in prompt ? prompt.placeholder : undefined} />
+                </div>
+              )) : (
+                <div className={`${s.field} ${s.full}`}>
+                  <label htmlFor="intake-message">{mode === "quote" ? "Ringkasan kebutuhan" : "Pertanyaan Anda"}</label>
+                  <textarea id="intake-message" name="message" rows={3} maxLength={1200} required />
+                </div>
+              )}
+              <div className={`${s.field} ${mode === "general" ? s.full : ""}`}>
+                <label htmlFor="intake-name">Nama Anda</label>
+                <input id="intake-name" name="contactName" autoComplete="name" maxLength={120} required />
+              </div>
+              {mode !== "general" && (
+                <div className={s.field}>
+                  <label htmlFor="intake-business">Nama usaha <span className={s.optional}>(opsional)</span></label>
+                  <input id="intake-business" name="hotelName" autoComplete="organization" maxLength={160} />
+                </div>
+              )}
+              <div className={s.field}>
+                <label htmlFor="intake-channel">Cara menghubungi Anda</label>
+                <select id="intake-channel" value={channel} onChange={event => setChannel(event.target.value === "whatsapp" ? "whatsapp" : "email")}>
+                  <option value="email">Email</option>
+                  <option value="whatsapp">WhatsApp</option>
+                </select>
+              </div>
+              <div className={s.field}>
+                <label htmlFor="intake-contact">{channel === "email" ? "Alamat email" : "Nomor WhatsApp"}</label>
+                <input key={channel} id="intake-contact" name="contact" type={channel === "email" ? "email" : "tel"} autoComplete={channel === "email" ? "email" : "tel"} maxLength={channel === "email" ? 254 : 32} required />
+              </div>
             </div>
 
-            <div className={s.field}>
-              <label htmlFor="umkm-business-name">Nama usaha & kota *</label>
-              <input
-                id="umkm-business-name"
-                name="hotelName"
-                required
-                maxLength={160}
-                autoComplete="organization"
-                value={values.businessName}
-                onChange={(event) => update("businessName", event.target.value)}
-                placeholder="Contoh: Dapur Nisa, Bandung"
-              />
+            <label className={s.consent}>
+              <input type="checkbox" name="consent" required />
+              <span>Saya setuju WUUS menyimpan data ini untuk menanggapi permintaan saya sesuai <Link href="/kebijakan-privasi">kebijakan privasi</Link>.</span>
+            </label>
+            <div className={s.actions}>
+              <button type="submit" className={s.submitBtn}>
+                {pending ? "Mengirim…" : mode === "quote" ? "Ajukan penawaran" : mode === "general" ? "Kirim pertanyaan" : "Kirim kebutuhan"}
+              </button>
+              <a href={umkmGeneralInquiry()} className={s.waAlt} target="_blank" rel="noreferrer">Tanya lewat WhatsApp <ArrowUpRight size={16} aria-hidden="true" /></a>
             </div>
-
-            <div className={s.field}>
-              <label htmlFor="umkm-whatsapp">Nomor WhatsApp aktif *</label>
-              <input
-                id="umkm-whatsapp"
-                name="whatsapp"
-                required
-                type="tel"
-                maxLength={32}
-                autoComplete="tel"
-                value={values.whatsapp}
-                onChange={(event) => update("whatsapp", event.target.value)}
-                placeholder="Contoh: 0812-xxxx-xxxx"
-              />
-            </div>
-
-            <div className={s.field}>
-              <label htmlFor="umkm-email">Email aktif *</label>
-              <input
-                id="umkm-email"
-                name="email"
-                required
-                type="email"
-                maxLength={254}
-                autoComplete="email"
-                value={values.email}
-                onChange={(event) => update("email", event.target.value)}
-                placeholder="nama@usahaanda.com"
-              />
-            </div>
-
-            <div className={s.field}>
-              <label htmlFor="umkm-build-package">Paket pembuatan awal</label>
-              <select
-                id="umkm-build-package"
-                name="buildPackage"
-                value={values.buildPackage}
-                onChange={(event) => update("buildPackage", event.target.value)}
-              >
-                {umkmOffers.map(item => (
-                  <option key={item.id} value={`${item.name} (${offerBuildPrice(item)})`}>
-                    {item.name}
-                  </option>
-                ))}
-                <option value="Belum yakin — bantu pilihkan">Bantu pilihkan paket</option>
-              </select>
-            </div>
-
-            <div className={`${s.field} ${s.full}`}>
-              <label htmlFor="umkm-link">
-                Tautan website atau profil usaha{" "}
-                <span className={s.optional}>(opsional)</span>
-              </label>
-              <input
-                id="umkm-link"
-                name="websiteUrl"
-                maxLength={500}
-                value={values.websiteLink}
-                onChange={(event) => update("websiteLink", event.target.value)}
-                placeholder="Contoh: @namausaha atau tautan Google Maps"
-              />
-            </div>
-
-            <div className={`${s.field} ${s.full}`}>
-              <label htmlFor="umkm-notes">
-                Kebutuhan usaha{" "}
-                <span className={s.optional}>(opsional)</span>
-              </label>
-              <textarea
-                id="umkm-notes"
-                name="notes"
-                maxLength={2400}
-                rows={3}
-                value={values.notes}
-                onChange={(event) => update("notes", event.target.value)}
-                placeholder="Contoh: Saya ingin membuat katalog agar pelanggan bisa melihat menu dan harga."
-              />
-            </div>
-          </div>
-
-          <label className={s.consent}>
-            <input
-              type="checkbox"
-              name="consent"
-              required
-              checked={values.consent}
-              onChange={(event) => update("consent", event.target.checked)}
-            />
-            <span>
-              Saya setuju data ini disimpan untuk membahas kebutuhan website usaha
-              bersama WUUS sesuai{" "}
-              <Link href="/kebijakan-privasi">kebijakan privasi</Link>.
-            </span>
-          </label>
-
-          <div className={s.actions}>
-            <button type="submit" className={s.submitBtn} disabled={pending}>
-              {pending ? "Menyimpan permintaan…" : "Kirim permintaan konsultasi"}
-            </button>
-            <a
-              href={buildWhatsappHref()}
-              className={s.waAlt}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Tanya lewat WhatsApp <ArrowUpRight size={16} aria-hidden="true" />
-            </a>
-          </div>
-
-          {error ? (
-            <div className={s.error} role="alert">
-              {error}{" "}
-              <a href={buildWhatsappHref()} target="_blank" rel="noreferrer">
-                Kirim lewat WhatsApp
-              </a>
-            </div>
-          ) : null}
-
-          <p className={s.hint}>
-            Konsultasi gratis. Pekerjaan dimulai setelah Anda menyetujui penawaran tertulis.
-          </p>
+          </fieldset>
+          {error && <p className={s.error} role="alert">{error}</p>}
         </form>
       )}
     </div>

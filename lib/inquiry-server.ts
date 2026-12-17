@@ -2,7 +2,7 @@ import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 import { createHmac } from 'node:crypto';
 import { isIP } from 'node:net';
-import { CONSENT_VERSION, createOwnerGuard, RequestError, type InquiryInput, type SaveOutcome } from './inquiry';
+import { createOwnerGuard, inquiryStoragePayload, RequestError, type InquiryInput, type SaveOutcome } from './inquiry';
 
 const timeoutFetch: typeof fetch = (input, init) => fetch(input, { ...init, signal: AbortSignal.timeout(10_000) });
 
@@ -34,11 +34,7 @@ export async function saveInquiry(input: InquiryInput, request: Request): Promis
   const networkKey = createHmac('sha256', process.env.WUUS_RATE_LIMIT_SECRET!).update(address).digest('hex');
   const { data, error } = await serviceClient().rpc('submit_wuus_inquiry', {
     p_request_id: input.requestId, p_network_key: networkKey,
-    p_payload: {
-      hotel_name: input.hotelName, website_url: input.websiteUrl, contact_name: input.contactName,
-      email: input.email, notes: input.notes, request_type: input.requestType,
-      source: input.source, consent_version: CONSENT_VERSION,
-    },
+    p_payload: inquiryStoragePayload(input),
   });
   if (error || !['saved', 'duplicate', 'conflict', 'limited'].includes(data)) throw new Error('Inquiry storage unavailable.');
   return data as SaveOutcome;

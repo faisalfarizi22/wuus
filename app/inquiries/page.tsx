@@ -1,22 +1,38 @@
 import Link from "next/link";
 import { MarketingShell } from "@/components/marketing/shell";
 import { UmkmInquiryForm } from "@/components/marketing/umkm-inquiry-form";
+import { INTAKE_LABELS, type IntakeMode } from "@/lib/inquiry";
+import { umkmOffers } from "@/lib/umkm-offers";
 import s from "@/components/marketing/marketing.module.css";
+import form from "@/components/marketing/umkm-inquiry-form.module.css";
+
+const paths: { mode: IntakeMode; description: string }[] = [
+  { mode: "solution", description: "Ceritakan bagaimana usaha Anda berjalan dan apa yang ingin diperbaiki." },
+  { mode: "quote", description: "Ajukan penawaran untuk paket yang Anda minati." },
+  { mode: "general", description: "Tanyakan layanan, biaya, atau hal lain kepada kami." },
+];
 
 export default async function UmkmInquiryPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { paket } = await searchParams;
+  const { paket, jenis } = await searchParams;
+  const initialPackage = umkmOffers.find(offer => offer.id === paket)?.id;
+  const mode = paths.find(path => path.mode === jenis)?.mode ?? (initialPackage ? "quote" : "solution");
   return (
     <MarketingShell language="id">
       <main id="main" className={`${s.container} ${s.reviewMain}`}>
         <div className={s.reviewLayout}>
           <div className="space-y-6">
-            <h1 className="text-4xl font-bold tracking-tight">Mari diskusikan kebutuhan usaha Anda</h1>
-            <p className={s.lead}>
-              Ceritakan apa yang ingin Anda buat atau perbaiki. Kami akan menghubungi Anda untuk membahas kebutuhannya.
-            </p>
-            <p><Link className="underline" href="/paket">Bandingkan paket</Link></p>
+            <h1 className="text-4xl font-bold tracking-tight">Hubungi WUUS</h1>
+            <nav className={form.modes} aria-label="Jenis permintaan">
+              {paths.map(path => (
+                <Link key={path.mode} href={{ pathname: "/inquiries", query: { jenis: path.mode, ...(path.mode === "quote" && initialPackage ? { paket: initialPackage } : {}) } }}
+                  aria-current={mode === path.mode ? "page" : undefined}>
+                  <strong>{INTAKE_LABELS[path.mode]}</strong>
+                  <span>{path.description}</span>
+                </Link>
+              ))}
+            </nav>
             <p className={s.hint}>
               Atau email ke{" "}
               <a href="mailto:hallo@webuntukusaha.com">hallo@webuntukusaha.com</a> ·{" "}
@@ -24,8 +40,9 @@ export default async function UmkmInquiryPage({ searchParams }: {
             </p>
           </div>
           <UmkmInquiryForm
-            key={typeof paket === "string" ? paket : undefined}
-            initialPackage={typeof paket === "string" ? paket : undefined}
+            key={`${mode}-${initialPackage ?? ""}`}
+            mode={mode}
+            initialPackage={initialPackage}
           />
         </div>
       </main>

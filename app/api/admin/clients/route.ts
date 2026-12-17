@@ -1,0 +1,61 @@
+import { jsonResponse, readJson, RequestError } from '@/lib/inquiry';
+import { requireOwner, serviceClient } from '@/lib/inquiry-server';
+import { validateClient, validateSalesUpdate } from '@/lib/client-workspace';
+
+const fields = 'id,request_id,hotel_name,contact_name,email,website_url,source,notes,status,created_at,sales_record,sales_version,sales_stage,intake:request_payload->intake';
+
+function failed(error: unknown) {
+  if (error instanceof RequestError) return jsonResponse({ error: error.message }, error.status);
+  return jsonResponse({ error: 'Dashboard belum dapat digunakan. Periksa koneksi dan SQL 04-sales-workspace.sql.' }, 503);
+}
+
+export async function GET(request: Request) {
+  try {
+    await requireOwner(request);
+    const raw = new URL(request.url).searchParams.get('page') ?? '0';
+    if (!/^\d{1,5}$/.test(raw)) throw new RequestError('Halaman tidak valid.');
+    const page = Number(raw);
+    const db = serviceClient();
+    const [list, summary] = await Promise.all([
+      db.from('hospitality_inquiries').select(fields)
+        .order('created_at', { ascending: false }).order('id', { ascending: false })
+        .range(page * 50, page * 50 + 49),
+      db.rpc('wuus_sales_summary'),
+    ]);
+    if (list.error || summary.error) throw new Error('Read failed');
+    const totals = Object.fromEntries((summary.data as {stage: string; total: number}[]).map(row => [row.stage, Number(row.total)]));
+    const count = Object.values(totals).reduce((sum, total) => sum + total, 0);
+    return jsonResponse({ clients: list.data, totals, count, hasMore: (page + 1) * 50 < count });
+  } catch (error) { return failed(error); }
+}
+
+export async function POST(request: Request) {
+  try {
+    await requireOwner(request);
+    const input = validateClient(await readJson(request));
+    const db = serviceClient();
+    const { data, error } = await db.from('hospitality_inquiries').insert(input).select(fields).single();
+    if (!error) return jsonResponse({ client: data }, 201);
+    if (error.code !== '23505') throw new Error('Insert failed');
+    const { data: saved, error: lookupError } = await db.from('hospitality_inquiries').select(fields)
+      .eq('request_id', input.request_id).eq('source', 'manual').maybeSingle();
+    if (lookupError) throw new Error('Lookup failed');
+    if (saved && saved.hotel_name === input.hotel_name && saved.contact_name === input.contact_name && saved.email === input.email && saved.notes === input.notes) {
+      return jsonResponse({ client: saved });
+    }
+    throw new RequestError('Permintaan ini sudah pernah disimpan dengan isi berbeda. Muat ulang daftar.', 409);
+  } catch (error) { return failed(error); }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    await requireOwner(request);
+    const { id, stage, sales, version } = validateSalesUpdate(await readJson(request));
+    const { data, error } = await serviceClient().from('hospitality_inquiries')
+      .update({ sales_record: sales, sales_version: version + 1, sales_stage: stage })
+      .eq('id', id).eq('sales_version', version).select(fields).maybeSingle();
+    if (error) throw new Error('Write failed');
+    if (!data) throw new RequestError('Catatan telah berubah. Salin perubahan Anda sebelum memuat ulang.', 409);
+    return jsonResponse({ client: data });
+  } catch (error) { return failed(error); }
+}

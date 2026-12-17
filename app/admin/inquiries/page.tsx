@@ -174,7 +174,7 @@ export default function AdminInquiriesPage() {
     <main className={ui.admin}>
       <div className="max-w-6xl mx-auto space-y-6">
         <header className={ui.adminHeader}>
-          <div><Link href="/" className="text-sm underline">WUUS</Link><h1 className="text-2xl font-medium mt-2">Permintaan masuk (UMKM &amp; Hospitality)</h1><nav aria-label="Inbox WUUS"><Link href="/admin/chat">Percakapan website</Link><Link href="/admin/inquiries" aria-current="page">Permintaan masuk</Link></nav><p className="text-sm text-slate-600">Halaman {page + 1} · maksimal 100 permintaan per halaman</p></div>
+          <div><Link href="/" className="text-sm underline">WUUS</Link><h1 className="text-2xl font-medium mt-2">Permintaan masuk (UMKM &amp; Hospitality)</h1><nav aria-label="Inbox WUUS"><Link href="/admin">Dashboard klien</Link><Link href="/admin/chat">Percakapan website</Link><Link href="/admin/inquiries" aria-current="page">Permintaan masuk</Link></nav><p className="text-sm text-slate-600">Halaman {page + 1} · maksimal 100 permintaan per halaman</p></div>
           <div className="flex gap-3"><button onClick={refresh} disabled={loading || busy} className="border rounded-lg px-4 py-2 disabled:opacity-50">{loading ? 'Memuat…' : 'Perbarui'}</button><button onClick={logout} disabled={busy} className="border rounded-lg px-4 py-2">Keluar</button></div>
         </header>
         <details className={ui.guidance}><summary>Pengiriman notifikasi</summary><NotificationPanel /></details>
@@ -190,13 +190,13 @@ export default function AdminInquiriesPage() {
         <div className="grid gap-4">
           {visible.map(inquiry => <article key={inquiry.id} className="bg-white border border-slate-200 rounded-xl p-6 space-y-3 break-words">
             <div><h2 className="font-medium text-lg">{inquiry.hotel_name}</h2><p className="text-xs text-slate-500">{new Date(inquiry.created_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', timeZoneName: 'short' })} · {inquiry.source || 'Legacy inquiry'} · {inquiry.request_type || 'review'}</p></div>
-            <p className="text-sm">{inquiry.contact_name} · <a className="underline" href={`mailto:${encodeURIComponent(inquiry.email)}`}>{inquiry.email}</a></p>
+            <p className="text-sm">{inquiry.contact_name}{inquiry.email && <> · <a className="underline" href={`mailto:${encodeURIComponent(inquiry.email)}`}>{inquiry.email}</a></>}</p>
             {safeLink(inquiry.website_url) ? <a className="text-sm underline" href={safeLink(inquiry.website_url)} target="_blank" rel="noopener noreferrer">{inquiry.website_url}</a> : <p className="text-sm">{inquiry.website_url}</p>}
             <p className="text-sm whitespace-pre-wrap">{inquiry.notes || 'No extra notes.'}</p>
             <p className="text-xs text-slate-500">Consent: {inquiry.consent_at ? new Date(inquiry.consent_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', timeZoneName: 'short' }) : 'Not recorded on legacy inquiry'}</p>
             {inquiry.request_id && <p className="text-xs text-slate-500">Request ID: {inquiry.request_id}</p>}
             <label className="block text-sm">Tahap hubungan<select value={inquiry.status || 'new'} disabled={busy} onChange={event => changeStatus(inquiry.id, event.target.value as InquiryStatus)} className="block border rounded-lg p-2 mt-1 w-full">{INQUIRY_STATUSES.map(status => <option key={status} value={status}>{labels[status]}</option>)}</select></label>
-            <button onClick={() => copyDraft(inquiry)} className="text-sm underline">Salin draft balasan</button>
+            {inquiry.source !== 'umkm' && <button onClick={() => copyDraft(inquiry)} className="text-sm underline">Salin draft balasan</button>}
           </article>)}
         </div>
       </div>
