@@ -1,6 +1,7 @@
 import { jsonResponse, readJson, RequestError } from '@/lib/inquiry';
 import { requireOwner, serviceClient } from '@/lib/inquiry-server';
-import { validateClient, validateSalesUpdate } from '@/lib/client-workspace';
+import { record, validateClient, validateClientVersion, validateSalesNotes, validateSalesUpdate, type Client } from '@/lib/client-workspace';
+import { applyDocumentCommand, hasLegacyMilestones, validateDocumentCommand } from '@/lib/client-documents';
 
 const fields = 'id,request_id,hotel_name,contact_name,email,website_url,source,notes,status,created_at,sales_record,sales_version,sales_stage,intake:request_payload->intake';
 
@@ -49,9 +50,26 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    await requireOwner(request);
-    const { id, stage, sales, version } = validateSalesUpdate(await readJson(request));
-    const { data, error } = await serviceClient().from('hospitality_inquiries')
+    const ownerId = await requireOwner(request);
+    const body = record(await readJson(request, 96_000));
+    const { id, version } = validateClientVersion(body);
+    const db = serviceClient();
+    const { data: current, error: readError } = await db.from('hospitality_inquiries')
+      .select(fields).eq('id', id).eq('sales_version', version).maybeSingle();
+    if (readError) throw new Error('Read failed');
+    if (!current) throw new RequestError('Catatan telah berubah. Salin perubahan Anda sebelum memuat ulang.', 409);
+    const client = current as unknown as Client;
+    const { stage, sales } = body.action !== undefined
+      ? applyDocumentCommand(client, validateDocumentCommand(body), ownerId)
+      : client.sales_record.workflow
+        ? { stage: client.sales_stage, sales: { ...client.sales_record, ...validateSalesNotes(body.sales) } }
+        : validateSalesUpdate(body);
+    if (!client.sales_record.workflow && body.action === undefined && !hasLegacyMilestones(client.sales_record)) {
+      if (hasLegacyMilestones(sales) || (stage !== client.sales_stage && stage !== 'intake' && stage !== 'discovery' && stage !== 'closed')) {
+        throw new RequestError('Catat dokumen baru melalui alur proposal dan persetujuan.');
+      }
+    }
+    const { data, error } = await db.from('hospitality_inquiries')
       .update({ sales_record: sales, sales_version: version + 1, sales_stage: stage })
       .eq('id', id).eq('sales_version', version).select(fields).maybeSingle();
     if (error) throw new Error('Write failed');

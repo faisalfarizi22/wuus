@@ -20,7 +20,7 @@ const sections = [
   ],
   [
     "3. Pemeliharaan",
-    "Pemeliharaan bulan pertama termasuk dalam biaya pembuatan Plus, Pro, dan Ultra. Tarif pemeliharaan bulanan berikutnya tercantum di halaman Rincian paket dan harga. Untuk Custom dan Enterprise, biaya, cakupan, dan waktu mulai pemeliharaan ditentukan dalam penawaran tertulis. Penawaran merinci kapasitas hosting, pencadangan data, pembaruan keamanan, dan dukungan teknis.",
+    "Pemeliharaan bulan pertama termasuk dalam biaya pembuatan Plus, Pro, dan Ultra. Setelah itu, Anda dapat memilih kelola bulanan atau membayar sekaligus untuk bulan ke-2 hingga ke-12 dengan biaya setara 10 bulan. Tarif kelola tahun pertama tersedia di halaman Rincian paket dan harga. Tarif tahunan berikutnya dicantumkan dalam penawaran perpanjangan. Untuk Custom dan Enterprise, biaya, cakupan, dan waktu mulai pemeliharaan mengikuti penawaran tertulis. Penawaran merinci kapasitas hosting, pencadangan data, pembaruan keamanan, dan dukungan teknis.",
   ],
   [
     "4. Revisi",

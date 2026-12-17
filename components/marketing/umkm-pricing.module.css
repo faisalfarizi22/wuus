@@ -75,6 +75,10 @@
 .amount > span,.amount p {font-size:14px}
 .amount strong {font:650 clamp(33px,4.15vw,62px)/1.16 var(--font-outfit),sans-serif;letter-spacing:-.04em}
 .amount b {display:inline-block;color:var(--offer-ink);font-weight:700}
+.yearOne {display:grid;gap:4px;margin-top:8px;padding:10px 12px;border:1px solid var(--offer-line);border-radius:10px}
+.yearOne dl {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:5px 10px;font-size:14px}
+.yearOne dd {margin:0;text-align:end;font-weight:750;white-space:nowrap}
+.yearOne p:last-child {font-size:13px}
 .actions {display:grid;align-content:start;gap:6px;padding:15px 0 18px}
 .offer a,.pricing .notes a,.details a {display:inline-flex;align-items:center;gap:10px;font-weight:650;min-height:44px;font-size:15px}
 .offer .choose {justify-content:space-between;padding:10px 14px;border-radius:9px;background:var(--offer-button);color:var(--offer-button-ink)}

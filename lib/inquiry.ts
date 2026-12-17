@@ -162,12 +162,12 @@ export function validateInquiry(value: unknown): InquiryInput {
   };
 }
 
-export async function readJson(request: Request): Promise<unknown> {
+export async function readJson(request: Request, maxBytes = MAX_BODY_BYTES): Promise<unknown> {
   if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json') {
     throw new RequestError('Use application/json.', 415);
   }
   const length = request.headers.get('content-length');
-  if (length && (!/^\d+$/.test(length) || Number(length) > MAX_BODY_BYTES)) throw new RequestError('Request too large.', 413);
+  if (length && (!/^\d+$/.test(length) || Number(length) > maxBytes)) throw new RequestError('Request too large.', 413);
   if (!request.body) throw new RequestError('Request body required.');
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
@@ -177,7 +177,7 @@ export async function readJson(request: Request): Promise<unknown> {
       const { done, value } = await reader.read();
       if (done) break;
       bytes += value.byteLength;
-      if (bytes > MAX_BODY_BYTES) {
+      if (bytes > maxBytes) {
         await reader.cancel();
         throw new RequestError('Request too large.', 413);
       }
@@ -240,6 +240,7 @@ export function createOwnerGuard(dependencies: {
     const userId = await dependencies.verify(header.slice(7));
     if (!userId) throw new RequestError('Please sign in again.', 401);
     if (!isOwner(userId, dependencies.allowlist)) throw new RequestError('Access denied.', 403);
+    return userId;
   };
 }
 

@@ -24,6 +24,14 @@
 .documents summary {cursor:pointer;font-weight:650;padding-block:10px}
 .documents {border-block:1px solid #ded4c6;padding-block:6px}
 .documents > div {padding-bottom:14px}
+.docSteps {display:grid;gap:12px;margin-top:14px;padding:0;list-style:none}
+.docStep {display:grid;gap:10px;padding:14px;border:1px solid #ded4c6;border-radius:10px;background:#fff}
+.docStep[aria-current="step"] {border-color:#90611d;background:#fffdf7}
+.docStep h4 {font-weight:650}
+.docStep form fieldset {display:grid;gap:12px}
+.docStep > button {justify-self:start}
+.docActions {display:flex;flex-wrap:wrap;gap:8px}
+.docStep textarea {resize:vertical}
 .stage {max-width:320px}
 .client {border:1px solid #ded4c6;border-radius:12px;padding:16px}
 .client h3 {font:600 19px/1.25 var(--font-outfit),sans-serif;overflow-wrap:anywhere}

@@ -1,4 +1,5 @@
 import { RequestError, type IntakeDetails } from './inquiry';
+import type { ProjectDocuments } from './client-documents';
 
 export const stages = {
   intake: 'Masuk',
@@ -48,7 +49,7 @@ export type Client = {
   notes: string | null;
   status: string;
   created_at: string;
-  sales_record: Partial<SalesRecord>;
+  sales_record: Partial<SalesRecord> & { workflow?: ProjectDocuments };
   sales_version: number;
   sales_stage: Stage | null;
   intake: IntakeDetails | null;
@@ -58,12 +59,12 @@ export function clientStage(client: Client): Stage {
   return client.sales_stage ?? (client.status === 'archived' ? 'closed' : 'intake');
 }
 
-function record(value: unknown): Record<string, unknown> {
+export function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new RequestError('Data tidak valid.');
   return value as Record<string, unknown>;
 }
 
-function str(value: unknown, max: number, label: string) {
+export function str(value: unknown, max: number, label: string) {
   if (typeof value !== 'string' || value.length > max || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)) {
     throw new RequestError(`Periksa ${label}. Maksimal ${max} karakter.`);
   }
@@ -83,12 +84,22 @@ export function validateClient(value: unknown) {
   return { hotel_name: name, contact_name: contact, email, notes, request_id: requestId, website_url: '', source: 'manual' };
 }
 
-export function validateSalesUpdate(value: unknown) {
-  const input = record(value);
+export function validateClientVersion(input: Record<string, unknown>) {
   const id = str(input.id, 20, 'ID klien');
   if (!/^\d+$/.test(id)) throw new RequestError('ID klien tidak valid.');
   const version = input.version;
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 0 || version >= 2147483647) throw new RequestError('Versi catatan tidak valid.');
+  return { id, version };
+}
+
+export function validateSalesNotes(value: unknown) {
+  const raw = record(value);
+  return Object.fromEntries(Object.entries(noteFields).map(([key, label]) => [key, str(raw[key], 1500, label)])) as Pick<SalesRecord, keyof typeof noteFields>;
+}
+
+export function validateSalesUpdate(value: unknown) {
+  const input = record(value);
+  const { id, version } = validateClientVersion(input);
   if (typeof input.stage !== 'string' || !Object.hasOwn(stages, input.stage)) throw new RequestError('Pilih tahap yang tersedia.');
   const stage = input.stage as Stage;
   const raw = record(input.sales);

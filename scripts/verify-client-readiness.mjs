@@ -51,14 +51,25 @@ const mock = createServer(async (request, response) => {
       tableRequests++;
       if (request.method === 'GET') {
         const offset=Number(url.searchParams.get('offset')??0),limit=Number(url.searchParams.get('limit')??101);
+        const matchId = url.searchParams.get('id')?.replace(/^eq\./, '') ?? null;
+        const matchVersion = url.searchParams.get('sales_version')?.replace(/^eq\./, '') ?? null;
         const result = await database.query(`SELECT id,request_id,hotel_name,website_url,contact_name,email,notes,status,created_at,source,request_type,consent_at,consent_version,
           sales_record,sales_version,sales_stage,request_payload->'intake' AS intake
-          FROM public.hospitality_inquiries ORDER BY created_at DESC,id DESC LIMIT $1 OFFSET $2`,[limit,offset]);
+          FROM public.hospitality_inquiries
+          WHERE ($3::bigint IS NULL OR id=$3) AND ($4::int IS NULL OR sales_version=$4)
+          ORDER BY created_at DESC,id DESC LIMIT $1 OFFSET $2`,[limit,offset,matchId,matchVersion]);
         return reply(response, result.rows);
       }
       if (request.method === 'PATCH') {
         const input = JSON.parse(body);
         const id = url.searchParams.get('id')?.replace(/^eq\./, '');
+        if (input.sales_record) {
+          const version = url.searchParams.get('sales_version')?.replace(/^eq\./, '');
+          const result = await database.query(`UPDATE public.hospitality_inquiries
+            SET sales_stage=$1,sales_record=$2::jsonb,sales_version=$3 WHERE id=$4 AND sales_version=$5
+            RETURNING *, request_payload->'intake' AS intake`,[input.sales_stage,JSON.stringify(input.sales_record),input.sales_version,id,version]);
+          return reply(response, result.rows);
+        }
         const result = await database.query('UPDATE public.hospitality_inquiries SET status=$1 WHERE id=$2 RETURNING id,status', [input.status, id]);
         return reply(response, result.rows);
       }
@@ -181,6 +192,68 @@ try {
   const clientReads = tableRequests;
   await call('/api/admin/clients', 'GET', undefined, 'qa-other-token', 403);
   assert.equal(tableRequests, clientReads);
+  let project = dashboard.clients.find(client => client.intake?.mode === 'solution');
+  const date = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const docEntry = { ref: 'BUKTI-QA', on: date, notes: 'Catatan sintetis' };
+  const saveDoc = async (action, data, status = 200, token = 'qa-owner-token') => {
+    const result = await call('/api/admin/clients', 'PATCH', { id: String(project.id), version: project.sales_version, action, data }, token, status);
+    if (status === 200) {
+      assert.equal(result.client.sales_version, project.sales_version + 1);
+      project = result.client;
+    }
+    return result;
+  };
+  const draft = {
+    ref: 'PROP-QA', title: 'Sistem pesanan', context: 'Ringkasan kebutuhan sintetis', scope: '',
+    exclusions: '', schedule: '', total: '', currency: 'IDR',
+  };
+  await saveDoc('saveProposal', draft, 403, 'qa-other-token');
+  await saveDoc('signSkp', docEntry, 409);
+  const parallelDraft = { id: String(project.id), version: project.sales_version, action: 'saveProposal', data: draft };
+  const parallel = await Promise.all([1, 2].map(() => fetch(base + '/api/admin/clients', {
+    method: 'PATCH', headers: { Authorization: 'Bearer qa-owner-token', 'Content-Type': 'application/json', Origin: base },
+    body: JSON.stringify(parallelDraft), signal: AbortSignal.timeout(30_000),
+  })));
+  assert.deepEqual(parallel.map(response => response.status).sort(), [200, 409]);
+  const parallelResults = await Promise.all(parallel.map(response => response.json()));
+  const savedDraft = parallelResults.find(result => result.client)?.client;
+  assert.equal(savedDraft?.sales_version, project.sales_version + 1);
+  project = savedDraft;
+  results.push('Concurrent draft saves → one saved, one version conflict');
+  await saveDoc('approveProposal', undefined, 400);
+  await saveDoc('saveProposal', { ...draft, scope: 'Daftar dan status pesanan', schedule: '7 hari kerja', total: '1199001' });
+  await saveDoc('approveProposal');
+  const firstApproved = project.sales_record.workflow.proposal;
+  await saveDoc('saveProposal', { ...draft, title: 'Diubah setelah disetujui' }, 409);
+  await saveDoc('reopenProposal');
+  await saveDoc('signSkp', docEntry, 409);
+  await saveDoc('approveProposal');
+  assert.deepEqual(project.sales_record.workflow.approvals[0].proposal, firstApproved);
+  assert.equal(project.sales_record.workflow.approvals[0].ownerId, ownerId);
+  await saveDoc('acceptProposal', docEntry);
+  await saveDoc('issueDeposit', { ...docEntry, due: date }, 409);
+  await saveDoc('signSkp', docEntry);
+  await saveDoc('issueDeposit', { ...docEntry, ref: 'INV-QA-DP', due: date });
+  await saveDoc('signBap', docEntry, 409);
+  await saveDoc('payDeposit', docEntry);
+  await saveDoc('signBap', docEntry);
+  await saveDoc('issueFinal', { ...docEntry, ref: 'INV-QA-DP', due: date }, 400);
+  await saveDoc('issueFinal', { ...docEntry, ref: 'INV-QA-FINAL', due: date });
+  await saveDoc('payFinal', docEntry);
+  assert.equal(project.sales_stage, 'completed');
+  const confirmedWorkflow = project.sales_record.workflow;
+  await call('/api/admin/clients', 'PATCH', {
+    id: String(project.id), version: project.sales_version - 1, action: 'payFinal', data: docEntry,
+  }, 'qa-owner-token', 409);
+  const updated = await call('/api/admin/clients', 'PATCH', {
+    id: String(project.id), version: project.sales_version, stage: 'intake',
+    sales: { situation: 'Catatan baru', problem: '', implication: '', need: '', strategy: '', nextStep: '', workflow: {} },
+  }, 'qa-owner-token', 200);
+  assert.equal(updated.client.sales_stage, 'completed');
+  assert.equal(updated.client.sales_record.situation, 'Catatan baru');
+  assert.deepEqual(updated.client.sales_record.workflow, confirmedWorkflow);
+  const refreshed = await call('/api/admin/clients', 'GET', undefined, 'qa-owner-token', 200);
+  assert.equal(refreshed.totals.completed, 1);
   await call('/api/inquiries', 'POST', { ...payload, requestId: randomUUID() }, null, 429);
   assert.equal((await database.query('SELECT count(*)::int AS total FROM public.hospitality_inquiries')).rows[0].total, 5);
   assert.equal((await database.query('SELECT count(*)::int AS total FROM public.wuus_inquiry_notifications')).rows[0].total,0);
@@ -196,6 +269,8 @@ try {
   for (const [path, label] of [
     ['/inquiries', 'Apa kendala utamanya?'],
     ['/inquiries?paket=tumbuh', '2.749.000'],
+    ['/inquiries?paket=alur', '6.999.000'],
+    ['/inquiries?paket=custom', '9.999.000'],
     ['/inquiries?jenis=general', 'Pertanyaan Anda'],
   ]) {
     const response = await fetch(base + path, { signal: AbortSignal.timeout(30_000) });
@@ -203,6 +278,13 @@ try {
     assert.ok((await response.text()).includes(label), path);
     results.push(`GET ${path} → 200, expected form rendered`);
   }
+  const pricing = await fetch(base + '/paket', { signal: AbortSignal.timeout(30_000) });
+  assert.equal(pricing.status, 200);
+  const pricingPage = await pricing.text();
+  for (const detail of ['2.699.000', '2.849.000', '4.749.000', '4.949.000', '10.499.000', '10.849.000', 'Uang muka 50%', '160.000', '250.000']) {
+    assert.ok(pricingPage.includes(detail), `Missing pricing detail ${detail}`);
+  }
+  results.push('GET /paket → 200, first-year totals, deposit and domain estimate rendered');
   const report={checkedAt:new Date().toISOString(),passed:results.length,checks:results,storedSyntheticLeads:5,pagingFixtures:501,queuedNotifications:0,limitation:'Local Postgres with simulated Auth/PostgREST and no live email sender.'};
   if (process.argv.includes('--write-report')) {
     await mkdir(new URL('../docs/client-readiness/qa/',import.meta.url),{recursive:true});

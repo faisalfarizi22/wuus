@@ -46,7 +46,7 @@ export const umkmOffers = [
     id: 'alur',
     name: 'Ultra',
     subtitle: 'Sistem Pengelolaan Pesanan',
-    price: 4_999_000,
+    price: 6_999_000,
     monthlyPrice: 350_000,
     description: 'Untuk mencatat, mengelola, dan memantau pesanan dalam satu sistem.',
     features: ['Satu alur utama dari pesanan diterima hingga selesai', 'Dashboard admin dan pembaruan status pesanan', 'Hingga 3 akun staf', 'Panduan penggunaan dan uji coba sistem'],
@@ -59,7 +59,7 @@ export const umkmOffers = [
     id: 'custom',
     name: 'Custom',
     subtitle: 'Website dan Sistem Sesuai Kebutuhan',
-    price: 6_000_000,
+    price: 9_999_000,
     priceFrom: true,
     monthlyPrice: null,
     description: 'Untuk kebutuhan di luar paket standar. Fitur, integrasi, jadwal, dan revisi dirinci dalam penawaran tertulis.',
@@ -89,6 +89,20 @@ export const offerExclusions = [
 
 const WA = 'https://wa.me/6281383521750';
 export const rupiah = (amount: number) => `Rp${amount.toLocaleString('id-ID')}`;
+
+export const firstYearCareMonths = { monthly: 11, annual: 10 } as const;
+export const domainEstimate = { min: 160_000, max: 250_000 } as const;
+export const domainPriceRange = `${rupiah(domainEstimate.min)}–${rupiah(domainEstimate.max)} per tahun`;
+
+export function offerFirstYear(offer: UmkmOffer) {
+  if (!offer.monthOneIncluded || offer.price === null || offer.monthlyPrice === null) return null;
+  const annualCare = offer.monthlyPrice * firstYearCareMonths.annual;
+  return {
+    annualCare,
+    withAnnual: offer.price + annualCare,
+    withMonthly: offer.price + offer.monthlyPrice * firstYearCareMonths.monthly,
+  };
+}
 
 export function offerBuildPrice(offer: UmkmOffer) {
   if (offer.price === null) return 'Hubungi kami untuk estimasi';

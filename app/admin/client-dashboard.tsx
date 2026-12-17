@@ -6,6 +6,8 @@ import { ArrowUpRight, ClipboardList, Plus, Users } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import { blankRecord, clientStage, documentFields, noteFields, stages, type Client, type RecordField, type Stage } from '@/lib/client-workspace';
+import { hasLegacyMilestones, type DocumentAction } from '@/lib/client-documents';
+import { ProjectDocumentEditor } from './project-documents';
 import s from './clients.module.css';
 
 type ClientList = { clients: Client[]; totals: Partial<Record<Stage, number>>; count: number; hasMore: boolean };
@@ -42,6 +44,8 @@ function ClientEditor({ client, busy, onSave }: {
   const [version, setVersion] = useState(client.sales_version);
   const [stage, setStage] = useState(clientStage(client));
   const [sales, setSales] = useState({ ...blankRecord, ...client.sales_record });
+  const workflow = client.sales_record.workflow;
+  const legacy = !workflow && hasLegacyMilestones(client.sales_record);
   const update = (key: RecordField, value: string) => setSales(previous => ({ ...previous, [key]: value }));
 
   async function save(event: FormEvent) {
@@ -50,31 +54,43 @@ function ClientEditor({ client, busy, onSave }: {
     if (saved) setVersion(saved.sales_version);
   }
 
-  return <form className={s.editor} onSubmit={save}>
-    <fieldset disabled={busy}>
-      <label className={s.stage}>Tahap
-        <select value={stage} onChange={event => setStage(event.target.value as Stage)}>
-          {Object.entries(stages).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
-      </label>
-      <h3>SPIN dan strategi</h3>
-      <div className={s.fields}>{(Object.keys(noteFields) as (keyof typeof noteFields)[]).map(key => (
-        <label key={key}>{noteFields[key]}
-          <textarea rows={3} maxLength={1500} value={sales[key]} placeholder={prompts[key]} onChange={event => update(key, event.target.value)} />
-        </label>
-      ))}</div>
-      <details className={s.documents}>
-        <summary>Proposal, SKP, BAP dan invoice</summary>
-        <p>Simpan nomor dokumen dan tanggal sesuai pekerjaan yang sudah dilakukan.</p>
-        <div className={s.fields}>{(Object.keys(documentFields) as (keyof typeof documentFields)[]).map(key => (
-          <label key={key}>{documentFields[key]}
-            <input type={key.endsWith('On') ? 'date' : 'text'} maxLength={180} value={sales[key]} onChange={event => update(key, event.target.value)} />
+  async function saveDocument(action: DocumentAction, data?: object) {
+    const saved = await onSave({ id: String(client.id), version, action, data });
+    if (saved) {
+      setVersion(saved.sales_version);
+      setStage(clientStage(saved));
+    }
+    return saved;
+  }
+
+  return <>
+    <form className={s.editor} onSubmit={save}>
+      <fieldset disabled={busy}>
+        {workflow ? <p>Tahap proyek · {stages[clientStage(client)]}</p> : <label className={s.stage}>Tahap
+          <select value={stage} onChange={event => setStage(event.target.value as Stage)}>
+            {Object.entries(stages).filter(([value]) => legacy || value === stage || ['intake', 'discovery', 'closed'].includes(value)).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </label>}
+        <h3>SPIN dan strategi</h3>
+        <div className={s.fields}>{(Object.keys(noteFields) as (keyof typeof noteFields)[]).map(key => (
+          <label key={key}>{noteFields[key]}
+            <textarea rows={3} maxLength={1500} value={sales[key]} placeholder={prompts[key]} onChange={event => update(key, event.target.value)} />
           </label>
         ))}</div>
-      </details>
-      <button className={s.primary} type="submit">{busy ? 'Menyimpan…' : 'Simpan catatan'}</button>
-    </fieldset>
-  </form>;
+        {legacy && <details className={s.documents}>
+          <summary>Riwayat dokumen sebelumnya</summary>
+          <p>Simpan nomor dokumen dan tanggal sesuai pekerjaan yang sudah dilakukan.</p>
+          <div className={s.fields}>{(Object.keys(documentFields) as (keyof typeof documentFields)[]).map(key => (
+            <label key={key}>{documentFields[key]}
+              <input type={key.endsWith('On') ? 'date' : 'text'} maxLength={180} value={sales[key]} onChange={event => update(key, event.target.value)} />
+            </label>
+          ))}</div>
+        </details>}
+        <button className={s.primary} type="submit">{busy ? 'Menyimpan…' : 'Simpan catatan SPIN'}</button>
+      </fieldset>
+    </form>
+    {!legacy && <ProjectDocumentEditor client={client} busy={busy} onSave={saveDocument} />}
+  </>;
 }
 
 function ManualClient({ busy, onSave }: { busy: boolean; onSave: (body: object) => Promise<boolean> }) {

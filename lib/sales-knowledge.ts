@@ -7,9 +7,12 @@ export const hospitalityOffers = [
   { name: 'Showcase', currency: 'EUR', price: 590, features: ['Up to five English pages', 'Up to ten room types; photo scope agreed', 'Room pages, gallery and local information', 'Direct enquiry and booking engine links', 'Two revision rounds and source handover'] },
 ] as const;
 
-export function salesKnowledge(umkmOffers: readonly object[], offerExclusions: readonly string[]) {
+export function salesKnowledge(umkmOffers: readonly object[], offerExclusions: readonly string[], pricing: {
+  domainPriceRange: string;
+  firstYearCareMonths: { monthly: number; annual: number };
+}) {
   return {
-    version: '2026-12-14',
+    version: '2026-12-17',
     identity: {
       name: 'WUUS · Web Untuk Usaha',
       location: 'Jakarta, Indonesia',
@@ -21,7 +24,8 @@ export function salesKnowledge(umkmOffers: readonly object[], offerExclusions: r
     indonesia: {
       currency: 'IDR',
       offers: umkmOffers,
-      maintenance: 'Bulan pertama termasuk untuk Plus, Pro, dan Ultra. Tarif bulanan tersedia di daftar paket. Untuk Custom dan Enterprise, biaya dan cakupan mengikuti penawaran. Jangan menawarkan tarif tahunan yang belum disetujui.',
+      maintenance: `Bulan pertama termasuk untuk Plus, Pro, dan Ultra. Kelola bulanan tahun pertama dibayar ${pricing.firstYearCareMonths.monthly} bulan. Pilihan kelola tahunan mencakup bulan ke-2 hingga ke-12 dengan biaya setara ${pricing.firstYearCareMonths.annual} bulan. Tambahkan biaya kelola ke biaya pembuatan untuk total tahun pertama sebelum domain dan layanan pihak ketiga. Tarif tahun berikutnya, serta biaya dan cakupan Custom dan Enterprise, mengikuti penawaran.`,
+      domain: `Perkiraan domain standar .com atau .id ${pricing.domainPriceRange}. Harga pendaftaran dan perpanjangan mengikuti penyedia dan dicantumkan dalam penawaran.`,
       timeline: 'Estimasi paket dihitung setelah prasyarat pada paket terpenuhi. Konfirmasi jadwal melalui penawaran tertulis.',
       exclusions: offerExclusions,
     },

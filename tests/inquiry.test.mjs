@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { validateInquiry, createInquiryHandler, createOwnerGuard, calculateCommissionEstimate, isOwner, validateStatusChange, MAX_BODY_BYTES } from '../lib/inquiry.ts';
 import { requestIdentity, submitInquiry } from '../lib/inquiry-client.ts';
-import { umkmOffers, offerBuildPrice } from '../lib/umkm-offers.ts';
+import { umkmOffers, offerBuildPrice, offerFirstYear } from '../lib/umkm-offers.ts';
 
 const payload = () => ({
   requestId: '5d3fe66a-4176-4b4f-bd83-3c6c2d3842c2', hotelName: 'Example Hotel',
@@ -142,12 +142,19 @@ test('umkm inquiry source is accepted and managed website pricing contract is al
   assert.deepEqual(umkmOffers.map(({ id, name, price, monthlyPrice, revisionRounds }) => [id, name, price, monthlyPrice, revisionRounds]), [
     ['mulai', 'Plus', 1_199_000, 150_000, 2],
     ['tumbuh', 'Pro', 2_749_000, 200_000, 3],
-    ['alur', 'Ultra', 4_999_000, 350_000, 3],
-    ['custom', 'Custom', 6_000_000, null, undefined],
+    ['alur', 'Ultra', 6_999_000, 350_000, 3],
+    ['custom', 'Custom', 9_999_000, null, undefined],
     ['enterprise', 'Enterprise', null, 500_000, undefined],
   ]);
   assert.deepEqual(umkmOffers.filter(offer => offer.monthOneIncluded).map(offer => offer.name), ['Plus', 'Pro', 'Ultra']);
-  assert.equal(offerBuildPrice(umkmOffers[3]), 'Mulai Rp6.000.000');
+  assert.equal(offerBuildPrice(umkmOffers[3]), 'Mulai Rp9.999.000');
   assert.equal(offerBuildPrice(umkmOffers[4]), 'Hubungi kami untuk estimasi');
   assert.equal(umkmOffers[4].monthlyFrom, true);
+  assert.deepEqual(umkmOffers.map(offerFirstYear), [
+    { annualCare: 1_500_000, withAnnual: 2_699_000, withMonthly: 2_849_000 },
+    { annualCare: 2_000_000, withAnnual: 4_749_000, withMonthly: 4_949_000 },
+    { annualCare: 3_500_000, withAnnual: 10_499_000, withMonthly: 10_849_000 },
+    null,
+    null,
+  ]);
 });
