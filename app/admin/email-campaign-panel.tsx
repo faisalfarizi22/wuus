@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowDown, ArrowUpRight, Download, Mail, Plus, RefreshCw, Send } from 'lucide-react';
+import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowDown, ArrowUpRight, Download, Mail, Monitor, Plus, RefreshCw, Send, Smartphone } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
-import { campaignLengths, campaignReportLabels, renderCampaign, starterCampaign, type Campaign, type CampaignAudience, type CampaignContent, type CampaignReportEvent, type CampaignReportPage } from '@/lib/email-campaign';
+import { campaignDesignLengths, campaignLengths, campaignPresets, campaignReportLabels, renderCampaign, type Campaign, type CampaignAudience, type CampaignContent, type CampaignReportEvent, type CampaignReportPage } from '@/lib/email-campaign';
 import type { CampaignCsv } from '@/lib/campaign-csv';
 import s from './clients.module.css';
 
@@ -57,6 +57,7 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
   const [overview, setOverview] = useState<Overview>();
   const [selected, setSelected] = useState<Campaign>();
   const [content, setContent] = useState<CampaignContent>(emptyCampaign);
+  const [mobilePreview, setMobilePreview] = useState(false);
   const [csv, setCsv] = useState<{ name: string; raw: string; parsed: CampaignCsv }>();
   const [savedRecipients, setSavedRecipients] = useState<string[]>();
   const [consent, setConsent] = useState(false);
@@ -113,6 +114,12 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
     setReview(false);
     setApproved(false);
     reviewButton.current?.focus();
+  }
+
+  function applyPreset(preset: CampaignContent) {
+    if (JSON.stringify(content) === JSON.stringify(savedContent) || window.confirm('Ganti isi email dengan template ini?')) {
+      setContent(preset);
+    }
   }
 
   function track(campaign: Campaign) {
@@ -252,17 +259,35 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
         </div>
         <form onSubmit={save}>
           <fieldset disabled={busy || locked}>
-            {!selected && <button type="button" className={s.control} onClick={() => {
-              if (!changed || window.confirm('Isi kolom email dengan contoh kampanye WUUS?')) setContent(starterCampaign);
-            }}>Isi dengan contoh kampanye</button>}
+            {!locked && <div className={s.campaignTemplates} role="group" aria-label="Template email">
+              {campaignPresets.map(({ label, content: preset }) => <button type="button" key={preset.layout}
+                aria-pressed={content.layout === preset.layout} onClick={() => applyPreset(preset)}>{label}</button>)}
+            </div>}
             <div className={s.fields}>{(Object.keys(labels) as (keyof typeof labels)[]).map(key => (
-              <label key={key} className={key === 'button' || key === 'destination' ? undefined : s.campaignWide}>{labels[key]}
-                {key === 'body'
-                  ? <textarea rows={7} maxLength={campaignLengths[key]} value={content[key]} required onChange={event => setContent({ ...content, [key]: event.target.value })} />
-                  : <input type={key === 'destination' ? 'url' : 'text'} maxLength={campaignLengths[key]} value={content[key]} required={key !== 'preview'} onChange={event => setContent({ ...content, [key]: event.target.value })} />}
-              </label>
+              <Fragment key={key}>
+                {key === 'body' && content.layout && <label className={s.campaignWide}>Pengantar
+                  <input maxLength={campaignDesignLengths.lead} value={content.lead ?? ''} onChange={event => setContent({ ...content, lead: event.target.value })} />
+                </label>}
+                <label className={key === 'button' || key === 'destination' ? undefined : s.campaignWide}>{labels[key]}
+                  {key === 'body'
+                    ? <textarea rows={7} maxLength={campaignLengths[key]} value={content[key]} required onChange={event => setContent({ ...content, [key]: event.target.value })} />
+                    : <input type={key === 'destination' ? 'url' : 'text'} maxLength={campaignLengths[key]} value={content[key]} required={key !== 'preview'} onChange={event => setContent({ ...content, [key]: event.target.value })} />}
+                </label>
+              </Fragment>
             ))}</div>
-            <label className={s.campaignCheck}><input type="checkbox" checked={content.showExample} onChange={event => setContent({ ...content, showExample: event.target.checked })} /> Tampilkan pratinjau Dapur Saji</label>
+            {content.offer && <div className={s.fields}>
+              <label className={s.campaignWide}>Biaya pembuatan
+                <input required maxLength={campaignDesignLengths.price} value={content.offer.price} onChange={event => {
+                  if (content.offer) setContent({ ...content, offer: { ...content.offer, price: event.target.value } });
+                }} />
+              </label>
+              <label className={s.campaignWide}>Rincian biaya
+                <textarea required rows={3} maxLength={campaignDesignLengths.details} value={content.offer.details} onChange={event => {
+                  if (content.offer) setContent({ ...content, offer: { ...content.offer, details: event.target.value } });
+                }} />
+              </label>
+            </div>}
+            <label className={s.campaignCheck}><input type="checkbox" checked={content.showExample} onChange={event => setContent({ ...content, showExample: event.target.checked })} /> Tampilkan gambar contoh desain</label>
             {!locked && <div className={s.csvPicker}><input id="campaign-upload" type="file" accept=".csv,text/csv" aria-describedby="campaign-csv-help" onChange={event => {
               const file = event.target.files?.[0];
               event.target.value = '';
@@ -312,8 +337,14 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
           <p>Periksa segmen, impor, atau draf di Resend dengan referensi <code>{selected.id}</code> sebelum membuat pengganti.</p>}
       </section>
       <section className={s.campaignPreview} aria-labelledby="preview-title">
-        <h2 id="preview-title" ref={previewHeading} tabIndex={-1}>Pratinjau email</h2>
-        <iframe title="Pratinjau email kampanye" sandbox="" srcDoc={renderCampaign(content, setup?.address ?? '', 'preview')} />
+        <div className={s.toolbar}>
+          <h2 id="preview-title" ref={previewHeading} tabIndex={-1}>Pratinjau email</h2>
+          <div className={s.previewDevices} role="group" aria-label="Ukuran pratinjau">
+            <button type="button" aria-label="Komputer" title="Komputer" aria-pressed={!mobilePreview} onClick={() => setMobilePreview(false)}><Monitor size={17} aria-hidden="true" /></button>
+            <button type="button" aria-label="Ponsel" title="Ponsel" aria-pressed={mobilePreview} onClick={() => setMobilePreview(true)}><Smartphone size={17} aria-hidden="true" /></button>
+          </div>
+        </div>
+        <iframe title="Pratinjau email kampanye" sandbox="" data-mobile={mobilePreview} srcDoc={renderCampaign(content, setup?.address ?? '', 'preview')} />
       </section>
     </div>
     {reviewing && audience && <dialog ref={dialog} className={s.campaignReview} role="alertdialog" aria-labelledby="campaign-review" aria-describedby="campaign-count" onCancel={event => { event.preventDefault(); if (!busy) dismissReview(); }}>

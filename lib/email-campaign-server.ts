@@ -1,7 +1,7 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
 import { RequestError } from './inquiry';
-import { campaignIdPattern, renderCampaign, validateCampaignContent, type CampaignContent } from './email-campaign';
+import { campaignIdPattern, renderCampaign, renderCampaignText, validateCampaignContent, type CampaignContent } from './email-campaign';
 
 const addressPattern = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const senderPattern = /^[a-z0-9._+-]+@(?:[a-z0-9-]+\.)*webuntukusaha\.com$/i;
@@ -112,6 +112,7 @@ export function buildProviderDraft(content: CampaignContent, address: string, se
     from, reply_to: ['hallo@webuntukusaha.com'],
     subject: validated.subject, preview_text: validated.preview,
     html: renderCampaign(validated, address),
+    ...(validated.layout ? { text: renderCampaignText(validated, address) } : {}),
   };
 }
 
@@ -123,7 +124,7 @@ export function matchesProviderDraft(current: ProviderBroadcast, original: Provi
   return current.name === original.name && current.status === 'draft'
     && current.segment_id === original.segment_id && current.from === original.from
     && current.subject === original.subject && (current.preview_text ?? '') === original.preview_text
-    && current.html === original.html && !current.topic_id
+    && current.html === original.html && (original.text === undefined || current.text === original.text) && !current.topic_id
     && Array.isArray(current.reply_to) && current.reply_to.length === 1 && current.reply_to[0] === original.reply_to[0];
 }
 

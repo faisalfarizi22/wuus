@@ -1,20 +1,53 @@
 import { RequestError } from './inquiry';
 import { record, str } from './client-workspace';
+import { rupiah, umkmOffers } from './umkm-offers';
 
-export const starterCampaign = {
+const websitePlus = umkmOffers[0];
+const offerPrice = rupiah(websitePlus.price);
+const offerDetails = `DP 50%. Pemeliharaan bulan pertama sudah termasuk.\nMulai bulan kedua ${rupiah(websitePlus.monthlyPrice)}/bulan. Domain dihitung terpisah.`;
+
+export const introductionCampaign: CampaignContent = {
+  name: 'WUUS — Perkenalan',
+  subject: 'Permudah pelanggan menemukan usaha Anda',
+  preview: `Pembuatan website mulai ${offerPrice}, termasuk pemeliharaan bulan pertama.`,
+  title: 'Bantu pelanggan menemukan usaha Anda.',
+  lead: 'Hadirkan profil, produk atau layanan, dan kontak usaha Anda dalam satu website.',
+  body: 'Halo, Bapak/Ibu.\n\nSebelum menghubungi sebuah usaha, pelanggan sering ingin tahu dulu layanan yang tersedia, lokasi, atau cara memesan. Website membantu mereka menemukan informasi itu dengan mudah.\n\nWUUS membantu membuat dan mengelola website sesuai kebutuhan usaha Anda.',
+  button: 'Lihat contoh desain',
+  destination: 'https://webuntukusaha.com/contoh',
+  showExample: true,
+  layout: 'introduction-v1',
+  offer: { price: offerPrice, details: offerDetails },
+};
+
+export const starterCampaign: CampaignContent = {
   name: 'WUUS — Contoh website untuk usaha',
   subject: 'Lihat contoh website untuk usaha Anda',
   preview: 'Coba katalog, pemesanan, dan fitur untuk berbagai jenis usaha.',
   title: 'Lihat contoh website untuk usaha Anda',
+  lead: 'Jelajahi website profil, katalog, dan pemesanan yang bisa disesuaikan dengan usaha Anda.',
   body: 'Coba katalog menu di Dapur Saji, daftar layanan bengkel di Putaran Motor, atau estimasi biaya dan pelacakan pesanan di Bersih Laundry.\n\nKalau ada contoh yang cocok dengan usaha Anda, balas email ini dan ceritakan bagian yang ingin Anda sesuaikan.',
   button: 'Lihat contoh desain',
   destination: 'https://webuntukusaha.com/contoh',
   showExample: true,
+  layout: 'showcase-v1',
 };
+
+export const campaignPresets = [
+  { label: 'Perkenalan WUUS', content: introductionCampaign },
+  { label: 'Contoh desain', content: starterCampaign },
+] as const;
 
 const lengths = { name: 120, subject: 180, preview: 180, title: 180, body: 3600, button: 65, destination: 450 } as const;
 export const campaignLengths = lengths;
-export type CampaignContent = Record<keyof typeof lengths, string> & { showExample: boolean };
+export const campaignDesignLengths = { lead: 260, price: 50, details: 320 } as const;
+type CampaignLayout = 'introduction-v1' | 'showcase-v1';
+export type CampaignContent = Record<keyof typeof lengths, string> & {
+  showExample: boolean;
+  layout?: CampaignLayout;
+  lead?: string;
+  offer?: { price: string; details: string };
+};
 export type CampaignState = 'draft' | 'creating' | 'prepared' | 'sending' | 'submitted' | 'uncertain';
 export type Campaign = {
   id: string;
@@ -56,7 +89,17 @@ export function validateCampaignContent(raw: unknown): CampaignContent {
     content.destination = url.href;
   } catch { throw new RequestError('Gunakan tautan HTTPS ke webuntukusaha.com.'); }
   if (typeof input.showExample !== 'boolean') throw new RequestError('Periksa pilihan gambar.');
-  return { ...content, showExample: input.showExample };
+  const base = { ...content, showExample: input.showExample };
+  const layout = input.layout;
+  if (layout === undefined) return base;
+  if (layout !== 'introduction-v1' && layout !== 'showcase-v1') throw new RequestError('Pilih desain email yang tersedia.');
+  const lead = str(input.lead ?? '', campaignDesignLengths.lead, 'pengantar');
+  if (input.offer === undefined) return { ...base, layout, lead };
+  const offer = record(input.offer);
+  const price = str(offer.price, campaignDesignLengths.price, 'biaya pembuatan');
+  const details = str(offer.details, campaignDesignLengths.details, 'rincian biaya');
+  if (!price || !details || /[\r\n]/.test(price)) throw new RequestError('Lengkapi harga dalam satu baris dan rincian biaya.');
+  return { ...base, layout, lead, offer: { price, details } };
 }
 
 export const campaignIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -68,7 +111,109 @@ export function campaignId(value: unknown) {
 const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '{': '&#123;', '}': '&#125;' };
 const escape = (value: string) => value.replace(/[&<>"'{}]/g, char => entities[char]);
 
-export function renderCampaign(content: CampaignContent, address: string, mode: 'send' | 'preview' | 'test' = 'send') {
+type CampaignMode = 'send' | 'preview' | 'test';
+const unsubscribePlaceholder = '{{{RESEND_UNSUBSCRIBE_URL}}}';
+const subscriberNote = 'Anda menerima email ini karena telah berlangganan informasi dari WUUS.';
+const highlights = [
+  ['Tampilkan profil usaha', 'Perkenalkan usaha dan layanan Anda melalui website dengan domain sendiri.'],
+  ['Permudah pelanggan', 'Sediakan katalog, informasi kontak, dan cara memesan di satu tempat.'],
+  ['Dukungan teknis', 'Kami membantu memperbarui konten dan menangani kendala teknis sesuai paket.'],
+] as const;
+const visuals = {
+  'introduction-v1': { slug: 'ruang-kayu', name: 'Ruang Kayu' },
+  'showcase-v1': { slug: 'dapur-saji', name: 'Dapur Saji' },
+} as const;
+const site = 'https://webuntukusaha.com';
+
+export function renderCampaign(content: CampaignContent, address: string, mode: CampaignMode = 'send') {
+  return content.layout ? renderEditorialCampaign(content, address, mode) : renderLegacyCampaign(content, address, mode);
+}
+
+export function renderCampaignText(content: CampaignContent, address: string, mode: 'send' | 'test' = 'send') {
+  const benefits = content.layout === 'introduction-v1' ? highlights.map(([label, description]) => `${label} — ${description}`) : [];
+  const price = content.offer ? [`Biaya pembuatan mulai ${content.offer.price}`, content.offer.details] : [];
+  return [
+    content.title, content.lead, content.body, ...benefits, ...price,
+    `${content.button}: ${content.destination}`, 'Salam,\nWUUS — Web Untuk Usaha',
+    address, site, subscriberNote,
+  ].flatMap(line => line ? [line.replace(/[{}]/g, '')] : []).concat(mode === 'send'
+    ? `Berhenti berlangganan: ${unsubscribePlaceholder}`
+    : 'Tautan berhenti berlangganan tersedia pada email kampanye.').join('\n\n');
+}
+
+function renderEditorialCampaign(content: CampaignContent, address: string, mode: CampaignMode) {
+  const introduction = content.layout === 'introduction-v1';
+  const visual = visuals[introduction ? 'introduction-v1' : 'showcase-v1'];
+  const destination = mode === 'preview' ? '#footer' : escape(content.destination);
+  const imagePath = `/images/email/${visual.slug}.jpg`;
+  const imageSrc = mode === 'preview' ? imagePath : site + imagePath;
+  const caption = `Contoh desain · ${visual.name}`;
+  const paragraphs = escape(content.body).split(/\n\s*\n/).map((paragraph, index) =>
+    `<p style="margin:0 0 13px;font-size:16px;line-height:25px">${index === 0 && paragraph.length < 70 ? `<strong>${paragraph}</strong>` : paragraph.replace(/\r?\n/g, '<br>')}</p>`).join('');
+  const benefitRows = introduction ? `<tr><td class="inset" style="padding:0 32px 24px">
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-top:1px solid #dfd9ce">
+      ${highlights.map(([label, description], index) => `<tr>
+        <td valign="top" width="21" style="padding:${index === 0 ? 20 : 12}px 0 0"><span aria-hidden="true" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#997035"></span></td>
+        <td style="padding:${index === 0 ? 14 : 6}px 0 5px">
+          <strong style="font-size:15px;line-height:22px">${label}</strong>
+          <p style="margin:1px 0 0;color:#465864;font-size:14px;line-height:21px">${description}</p>
+        </td></tr>`).join('')}
+    </table>
+  </td></tr>` : '';
+  const cta = `<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0"><tr><td bgcolor="#172C3D" align="center" style="border-radius:8px;mso-padding-alt:14px 16px">
+    <a href="${destination}" style="display:block;padding:14px 16px;color:#ffffff;font-size:16px;line-height:22px;font-weight:bold;text-decoration:none">${escape(content.button)} &rarr;</a>
+  </td></tr></table>`;
+
+  return `<!doctype html><html lang="id"><head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>${escape(content.subject)}</title>
+    <style>@media only screen and (max-width:480px){.inset{padding-left:20px!important;padding-right:20px!important}.title{font-size:28px!important;line-height:34px!important}}</style>
+  </head><body style="margin:0;padding:0;background:#f1ede5;font-family:Arial,Helvetica,sans-serif;color:#172c3d;-webkit-text-size-adjust:100%">
+    ${mode !== 'send' && content.preview ? `<div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all">${escape(content.preview)}</div>` : ''}
+    <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#F1EDE5" style="table-layout:fixed"><tr><td style="padding:12px 8px" align="center">
+      <!--[if mso]><table role="presentation" width="600"><tr><td><![endif]-->
+      <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" bgcolor="#FFFFFF" style="max-width:600px;table-layout:fixed;border-radius:12px;overflow:hidden;color:#172c3d">
+        <tr><td class="inset" style="padding:17px 32px">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>
+            <td style="font-size:22px;font-weight:bold;letter-spacing:-0.6px">WUUS<span style="color:#997035">.</span></td>
+            <td align="right" style="color:#465864;font-size:12px;line-height:18px">Web Untuk Usaha</td>
+          </tr></table>
+        </td></tr>
+        <tr><td class="inset" bgcolor="#172C3D" style="padding:31px 32px ${content.showExample ? 22 : 31}px;color:#ffffff">
+          <p style="margin:0 0 10px;color:#f4cf85;font-size:12px;line-height:18px;font-weight:bold;letter-spacing:1.1px">${introduction ? 'Website untuk usaha' : 'Contoh desain WUUS'}</p>
+          <h1 class="title" style="margin:0;font-size:32px;line-height:38px;letter-spacing:-0.6px;overflow-wrap:anywhere">${escape(content.title)}</h1>
+          ${content.lead ? `<p style="margin:11px 0 0;color:#f7f5ef;font-size:16px;line-height:25px;overflow-wrap:anywhere">${escape(content.lead)}</p>` : ''}
+          ${content.showExample ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:21px">
+            <tr><td bgcolor="#F7F5EF" style="padding:8px 11px;color:#465864;font-size:11px;line-height:16px;border-radius:8px 8px 0 0"><span aria-hidden="true" style="color:#997035">&bull; &bull; &bull;</span>&nbsp; webuntukusaha.com</td></tr>
+            <tr><td bgcolor="#EDE4D3"><img src="${imageSrc}" width="536" alt="Tampilan website ${visual.name}, contoh desain WUUS" style="display:block;width:100%;max-width:536px;height:auto;border:0;color:#172c3d;font-size:14px"></td></tr>
+            <tr><td style="padding-top:8px;color:#f7f5ef;font-size:12px;line-height:18px">${caption}</td></tr>
+          </table>` : ''}
+        </td></tr>
+        <tr><td class="inset" style="padding:26px 32px 6px;overflow-wrap:anywhere">${paragraphs}</td></tr>
+        ${benefitRows}
+        <tr><td class="inset" style="padding:0 32px 25px">
+          ${content.offer ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td bgcolor="#F7F5EF" style="padding:20px 16px 16px;border:1px solid #e4dbca;border-radius:10px">
+            <p align="center" style="margin:0;color:#465864;font-size:13px;line-height:20px">Biaya pembuatan mulai</p>
+            <p align="center" style="margin:3px 0 6px;font-size:28px;line-height:34px;font-weight:bold;overflow-wrap:anywhere">${escape(content.offer.price)}</p>
+            <p align="center" style="margin:0 0 15px;color:#465864;font-size:13px;line-height:21px;overflow-wrap:anywhere">${escape(content.offer.details).replace(/\r?\n/g, '<br>')}</p>
+            ${cta}
+          </td></tr></table>` : cta}
+        </td></tr>
+        <tr><td class="inset" style="padding:0 32px 24px;font-size:15px;line-height:22px">Salam,<br><strong>WUUS — Web Untuk Usaha</strong></td></tr>
+        <tr><td id="footer" class="inset" bgcolor="#F7F5EF" align="center" style="padding:18px 32px;border-top:1px solid #dfd9ce;color:#465864;font-size:12px;line-height:19px;overflow-wrap:anywhere">
+          <strong style="color:#172c3d">WUUS · Website &amp; Sistem Bisnis</strong><br>
+          ${escape(address || 'Alamat usaha akan tampil di sini.')}<br>
+          <a href="${mode === 'preview' ? '#footer' : site}" style="color:#172c3d;text-decoration:underline">webuntukusaha.com</a>
+          <p style="margin:12px 0 0">${subscriberNote}<br>
+            ${mode === 'test' ? 'Tautan berhenti berlangganan tersedia pada email kampanye.' : `<a href="${mode === 'send' ? unsubscribePlaceholder : '#footer'}" style="color:#172c3d;text-decoration:underline">Berhenti berlangganan</a>`}</p>
+        </td></tr>
+      </table><!--[if mso]></td></tr></table><![endif]-->
+    </td></tr></table>
+  </body></html>`;
+}
+
+// Existing prepared broadcasts compare their HTML with this exact rendering.
+function renderLegacyCampaign(content: CampaignContent, address: string, mode: CampaignMode) {
   const paragraphs = content.body.split(/\n\s*\n/).map(p =>
     `<p style="margin:0 0 14px;font-size:16px;line-height:26px">${escape(p).replace(/\r?\n/g, '<br>')}</p>`).join('');
   const unsubscribe = mode === 'send' ? '{{{RESEND_UNSUBSCRIBE_URL}}}' : '#footer';

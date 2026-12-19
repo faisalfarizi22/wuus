@@ -572,13 +572,32 @@ try {
   assert.deepEqual(reportResponse, { count: 1, hasMore: false, next: null });
   unconfirmedSend = false;
   assert.deepEqual((await call(campaignApi + '?view=csv&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200)).recipients, []);
-  campaign = (await call(campaignApi, 'POST', { id: randomUUID(), action: 'save', version: 0, content: campaignContent, csv }, 'qa-owner-token', 201)).campaign;
+  const editorialContent = {
+    ...campaignContent, layout: 'introduction-v1', lead: 'Bantu pelanggan menemukan usaha Anda.', showExample: true,
+    offer: { price: 'Rp1.199.000', details: 'DP 50%. Pemeliharaan bulan pertama sudah termasuk.' },
+  };
+  campaign = (await call(campaignApi, 'POST', { id: randomUUID(), action: 'save', version: 0, content: editorialContent, csv }, 'qa-owner-token', 201)).campaign;
+  assert.deepEqual(campaign.content, editorialContent);
   await campaignAction('prepare', 200, { consent: true, consentSource: 'Formulir sintetis' });
   await campaignAction('finishImport', 200);
   assert.equal(mockSegments.size, 2);
   const secondAudience = (await call(campaignApi + '?view=audience&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200)).audience;
   assert.notEqual(secondAudience.fingerprint, audience.fingerprint);
   const confirmedAttempt = { id: campaign.id, version: campaign.version, action: 'send', ...confirmSend, audienceFingerprint: secondAudience.fingerprint };
+  const editorialDraft = mockBroadcasts.get(campaign.provider_id);
+  const approvedText = editorialDraft.text;
+  const businessAddress = 'Alamat usaha sintetis, Jakarta';
+  assert.match(editorialDraft.html, /images\/email\/ruang-kayu\.jpg/);
+  assert.match(editorialDraft.html, /Rp1\.199\.000/);
+  assert.ok(editorialDraft.html.includes(businessAddress));
+  assert.ok(approvedText.includes(businessAddress));
+  assert.match(approvedText, /DP 50%/);
+  assert.match(approvedText, /\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/);
+  editorialDraft.text = 'Edited after preparation';
+  await campaignAction('send', 409, confirmedAttempt);
+  assert.equal(sends, 1);
+  editorialDraft.text = approvedText;
+  results.push('Editorial email → stores layout and offer, validates HTML and plain-text draft');
   const campaignRace = await Promise.all([1, 2].map(() => fetch(base + campaignApi, {
     method: 'POST', headers: { Authorization: 'Bearer qa-owner-token', 'Content-Type': 'application/json' },
     body: JSON.stringify(confirmedAttempt), signal: AbortSignal.timeout(30_000),

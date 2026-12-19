@@ -2,7 +2,7 @@ import { jsonResponse, readJson, RequestError } from '@/lib/inquiry';
 import { requireOwner, serviceClient } from '@/lib/inquiry-server';
 import { record, str } from '@/lib/client-workspace';
 import { inspectCampaignCsv, maxCampaignCsvBytes } from '@/lib/campaign-csv';
-import { campaignId, campaignIdPattern, campaignReportLabels, renderCampaign, validateCampaignContent, type Campaign } from '@/lib/email-campaign';
+import { campaignId, campaignIdPattern, campaignReportLabels, renderCampaign, renderCampaignText, validateCampaignContent, type Campaign } from '@/lib/email-campaign';
 import { buildProviderDraft, campaignConfig, loadCampaignAudience, matchesProviderDraft, ProviderError, resend, startCampaignImport, successfulBroadcastStates, type ProviderBroadcast } from '@/lib/email-campaign-server';
 
 export const runtime = 'nodejs';
@@ -121,6 +121,7 @@ export async function POST(request: Request) {
         from: config.from, to: [config.testTo], reply_to: ['hallo@webuntukusaha.com'],
         subject: '[UJI] ' + content.subject,
         html: renderCampaign(content, config.address ?? '', 'test'),
+        ...(content.layout ? { text: renderCampaignText(content, config.address ?? '', 'test') } : {}),
       }, `wuus-campaign-test/${id}/${version}`);
       if (!provider?.id) throw new ProviderError('Permintaan uji belum terkonfirmasi.', false);
       return jsonResponse({ tested: true });
@@ -181,7 +182,7 @@ export async function POST(request: Request) {
       if (job.status === 'queued' || job.status === 'in_progress') return jsonResponse({ importing: true });
       if (job.status === 'failed' || (job.counts?.failed ?? 0) > 0) throw new RequestError('Resend melaporkan alamat gagal diimpor. Periksa hasil impor dan buat draf baru dengan CSV yang sudah diperbaiki.', 409);
       const payload = buildProviderDraft(current.content, config.address, current.provider_segment_id, config.from, id);
-      if (current.provider_from !== config.from || current.provider_content.html !== payload.html) {
+      if (current.provider_from !== config.from || current.provider_content.html !== payload.html || current.provider_content.text !== payload.text) {
         throw new RequestError('Konfigurasi pengirim berubah. Buat draf baru.', 409);
       }
       const audience = await loadCampaignAudience(key, current.provider_segment_id, current.csv_recipients);
@@ -201,8 +202,9 @@ export async function POST(request: Request) {
     if (action !== 'send') throw new RequestError('Tindakan kampanye tidak dikenal.');
     if (!config.enabled || !config.from || !config.address) throw new RequestError('Pengiriman kampanye belum aktif.', 503);
     if (current.status !== 'prepared' || !current.provider_id || !current.provider_content || !current.provider_segment_id) throw new RequestError('Siapkan draf Resend sebelum mengirim.', 409);
-    if (current.provider_from !== config.from
-      || current.provider_content.html !== renderCampaign(current.content, config.address)) throw new RequestError('Konfigurasi kampanye berubah. Buat draf baru.', 409);
+    const approvedDraft = buildProviderDraft(current.content, config.address, current.provider_segment_id, config.from, id);
+    if (current.provider_from !== config.from || current.provider_content.html !== approvedDraft.html
+      || current.provider_content.text !== approvedDraft.text) throw new RequestError('Konfigurasi kampanye berubah. Buat draf baru.', 409);
     if (input.confirmation !== 'SEND_WUUS_SUBSCRIBERS') throw new RequestError('Konfirmasi izin penerima sebelum mengirim.');
     const provider = await resend<ProviderBroadcast>('/broadcasts/' + current.provider_id, key);
     if (provider?.id !== current.provider_id || !matchesProviderDraft(provider, current.provider_content)) {

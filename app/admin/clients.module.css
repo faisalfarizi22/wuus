@@ -106,6 +106,11 @@
 .campaignPreview {padding:16px;background:#e9eef4}
 .campaignPreview h2 {margin:2px 4px}
 .campaignPreview iframe {width:100%;height:610px;border:1px solid #ccd6e2;border-radius:10px;background:#f5efe6}
+.campaignPreview iframe[data-mobile="true"] {max-width:375px;justify-self:center}
+.campaignTemplates,.previewDevices {display:flex;flex-wrap:wrap;gap:8px}
+.previewDevices button {display:grid;place-items:center;width:44px;min-height:44px;border:1px solid #9baaba;border-radius:8px;background:white;color:var(--admin-ink);cursor:pointer}
+.campaignTemplates button[aria-pressed="true"],.previewDevices button[aria-pressed="true"] {background:#172c3d;color:white;border-color:#172c3d}
+.campaignComposer .campaignTemplates button[aria-pressed="true"]:not(:disabled):hover {background:#27475e}
 .campaignHistory {display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:8px;text-align:left;background:white;overflow-wrap:anywhere}
 .campaignHistory[aria-pressed='true'] {background:#eaf0f7;border-color:#68839e}
 .campaignRecipients {max-height:180px;overflow:auto;padding:10px 12px 10px 28px;overflow-wrap:anywhere}
