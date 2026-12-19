@@ -6,21 +6,21 @@ Status 19 Desember 2026. Rancangan untuk Operations Hub.
 
 Di `/admin?tab=campaigns`, pilih **Unduh template CSV**, isi satu alamat penerima per baris di bawah kolom `Email`, lalu unggah file. Dashboard menampilkan jumlah alamat valid, duplikat, baris tidak valid, dan kontak yang berhenti berlangganan jika CSV menyertakan kolom `unsubscribed`. Gunakan CSV UTF-8 hingga 256 KB dengan maksimal 1.000 alamat unik.
 
-Simpan draf dan gunakan **Kirim uji ke Owner** untuk mengecek email di inbox internal. Setelah Anda mengonfirmasi persetujuan penerima, **Impor CSV ke Resend** membuat segmen untuk kampanye ini dan memulai impor. Gunakan **Periksa impor**, lalu **Tinjau penerima** untuk melihat alamat aktif sebelum memilih **Kirim sekarang**. [Impor kontak Resend](https://resend.com/docs/api-reference/contacts/create-contact-import)
+Simpan draf, catat sumber izin penerima, lalu pilih **Tinjau penerima**. Dashboard mengecualikan alamat yang diblokir atau berhenti berlangganan di WUUS dan Resend. **Kirim sekarang** menyimpan antrean di WUUS dan memproses satu email per alamat melalui API Resend. Biarkan halaman terbuka selama pemrosesan. Gunakan **Lanjutkan antrean** bila proses terhenti. **Kirim uji ke Owner** tetap tersedia untuk memeriksa tampilan di inbox internal. [API pengiriman Resend](https://resend.com/docs/api-reference/emails/send-email)
 
-1. Jalankan [SQL 07-email-campaigns.sql](../../supabase/manual/07-email-campaigns.sql) di proyek WUUS. File ini bisa dijalankan ulang jika tabel kampanye sudah ada. Kolom tambahan menyimpan daftar penerima draf dan referensi impor.
+1. Jalankan [SQL 09-email-campaign-delivery.sql](../../supabase/manual/09-email-campaign-delivery.sql) di proyek WUUS setelah SQL 07 dan 08. SQL 09 menyiapkan antrean, catatan pengiriman per alamat, dan daftar berhenti berlangganan.
 2. Isi variabel server berikut di proyek Vercel WUUS. Simpan key sebagai Secret. [Izin API key Resend](https://resend.com/docs/dashboard/api-keys/permissions)
 
    | Variabel | Isi |
    | --- | --- |
-   | `RESEND_API_Key` atau `RESEND_API_KEY` | Pakai nama yang sudah terpasang di Vercel. Kampanye membaca `RESEND_API_Key` terlebih dahulu. Full access diperlukan untuk sinkronisasi kontak, segmen, dan draf Broadcast. |
+   | `RESEND_API_Key` atau `RESEND_API_KEY` | Pakai nama yang sudah terpasang di Vercel. Kampanye membaca `RESEND_API_Key` terlebih dahulu. Full access diperlukan agar kampanye bisa membaca status kontak dan daftar blokir Resend. |
    | `WUUS_RESEND_BROADCAST_KEY` | Opsional. Isi dengan key khusus Full access jika key pengiriman yang sudah dipakai memiliki izin Sending access. |
    | `WUUS_CAMPAIGN_FROM` | Alamat pengirim dari domain WUUS terverifikasi, misalnya `hallo@webuntukusaha.com` |
    | `WUUS_CAMPAIGN_ADDRESS` | Alamat usaha WUUS yang tampil di footer |
    | `WUUS_OWNER_EMAIL` | Tujuan email uji internal, memakai pengaturan Owner yang sudah ada |
-   | `WUUS_CAMPAIGN_SEND_ENABLED` | `false` selama uji email Owner. Gunakan `true` saat siap mengimpor penerima ke Resend dan mengirim kampanye. |
+   | `WUUS_CAMPAIGN_SEND_ENABLED` | `false` selama uji email Owner. Gunakan `true` saat siap mengirim kampanye. |
 
-3. Setelah deploy, uji ke alamat internal Owner. Laporan per penerima dan klik tersedia di riwayat Broadcast Resend. Bila status kirim belum pasti, gunakan **Periksa status Resend**. Bila hasil pembuatan segmen, impor, atau draf belum pasti, periksa referensi kampanye di Resend sebelum membuat pengganti.
+3. Setelah deploy, uji ke alamat internal Owner. Ringkasan kampanye baru menampilkan antrean, penerimaan oleh Resend, penolakan, pengecualian, dan hasil yang perlu diperiksa. Status **Diterima Resend** berarti permintaan sudah diterima penyedia. Pengiriman yang perlu diperiksa tidak diulang oleh antrean. Riwayat dan laporan Broadcast lama masih dapat dibuka dari kampanye terkait.
 
 Tab **Permintaan masuk** menampilkan inquiry website dengan filter tinjauan. **Mulai diskusi SPIN** memindahkan inquiry ke tahap diskusi dan mengisi catatan kosong dari jawaban formulir. Lanjutkan SPIN dan dokumen yang sama di tab **Klien dan proyek**. Pencatatan ini menggunakan skema Sales Workspace yang sudah ada.
 
@@ -28,7 +28,7 @@ Tab **Permintaan masuk** menampilkan inquiry website dengan filter tinjauan. **M
 
 | Tahap | Yang tersedia bagi Owner | Mulai dikirim ketika |
 | --- | --- | --- |
-| 1. Broadcast | Susun kampanye, unggah CSV, lihat pratinjau, dan uji ke inbox internal | Owner meninjau isi email dan mengonfirmasi daftar penerima kampanye |
+| 1. Kampanye email | Susun kampanye, unggah CSV, lihat pratinjau, dan uji ke inbox internal | Owner meninjau isi email dan mengonfirmasi daftar penerima kampanye |
 | 2. Permintaan masuk | Notifikasi lead baru, tanda terima email, pratinjau, uji kirim internal, riwayat dan tombol jeda | Owner mengaktifkan masing-masing alur setelah uji berhasil |
 | 3. Dokumen dan pengingat | Kirim proposal dan invoice dari catatan klien, serta daftar tindak lanjut yang jatuh tempo | Owner memilih versi dokumen, memeriksa penerima dan menyetujui kirim |
 | 4. Pengingat otomatis | Satu pengingat untuk proposal atau invoice yang masih menunggu, dengan alasan berhenti yang jelas | Pencatatan balasan, status pembayaran, dan jadwal sudah andal |

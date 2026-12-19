@@ -24,7 +24,7 @@ export function campaignConfig() {
 }
 
 export class ProviderError extends RequestError {
-  constructor(message: string, readonly rejected: boolean) {
+  constructor(message: string, readonly rejected: boolean, readonly providerStatus?: number) {
     super(message, rejected ? 422 : 502);
   }
 }
@@ -50,7 +50,7 @@ export async function resend<T>(path: string, key: string, body?: object, idempo
       : response.status === 401 || response.status === 403 ? 'Periksa izin API dan pengirim Resend untuk tim WUUS.'
       : rejected ? 'Resend menolak permintaan. Periksa domain, segmen, dan kuota di Resend.'
       : 'Hasil dari Resend belum terkonfirmasi. Periksa riwayat kampanye sebelum mencoba lagi.';
-    throw new ProviderError(message, rejected);
+    throw new ProviderError(message, rejected, response.status);
   }
   return response.json().catch(() => { throw new ProviderError('Respons Resend belum terkonfirmasi.', false); }) as Promise<T>;
 }
@@ -92,17 +92,6 @@ export async function loadCampaignAudience(key: string, segment: string, expecte
     await new Promise(resolve => setTimeout(resolve, 550));
   }
   throw new RequestError('Segmen melebihi kapasitas pemeriksaan kampanye ini. Pilih segmen WUUS dengan maksimal 1.000 kontak.', 422);
-}
-
-export function startCampaignImport(key: string, segment: string, recipients: string[]) {
-  const body = new FormData();
-  // Only the email column is mapped. Existing opt-outs and profile fields stay intact.
-  const csv = 'email\r\n' + recipients.map(email => '"' + email.replaceAll('"', '""') + '"').join('\r\n');
-  body.set('file', new Blob([csv], { type: 'text/csv' }), 'wuus-recipients.csv');
-  body.set('column_map', JSON.stringify({ email: 'email' }));
-  body.set('on_conflict', 'upsert');
-  body.set('segments', JSON.stringify([{ id: segment }]));
-  return resend<{ id: string }>('/contacts/imports', key, body);
 }
 
 export function buildProviderDraft(content: CampaignContent, address: string, segment: string, from: string, id: string) {

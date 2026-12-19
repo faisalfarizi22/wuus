@@ -73,6 +73,12 @@ export const campaignReportLabels = {
 } as const;
 export type CampaignReportEvent = keyof typeof campaignReportLabels;
 export type CampaignReportPage = { count: number; hasMore: boolean; next: string | null };
+export type CampaignDeliverySummary = Record<'queued' | 'processing' | 'accepted' | 'failed' | 'blocked' | 'uncertain', number>;
+export const campaignDeliveryLabels: Record<keyof CampaignDeliverySummary, string> = {
+  queued: 'Dalam antrean', processing: 'Sedang diproses', accepted: 'Diterima Resend',
+  failed: 'Ditolak Resend', blocked: 'Dikecualikan', uncertain: 'Perlu diperiksa',
+};
+export type CampaignDeliveryReceipt = { email: string; status: keyof CampaignDeliverySummary };
 
 export function validateCampaignContent(raw: unknown): CampaignContent {
   const input = record(raw);
@@ -112,7 +118,7 @@ const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;
 const escape = (value: string) => value.replace(/[&<>"'{}]/g, char => entities[char]);
 
 type CampaignMode = 'send' | 'preview' | 'test';
-const unsubscribePlaceholder = '{{{RESEND_UNSUBSCRIBE_URL}}}';
+export const unsubscribePlaceholder = '{{{RESEND_UNSUBSCRIBE_URL}}}';
 const subscriberNote = 'Anda menerima email ini karena telah berlangganan informasi dari WUUS.';
 const highlights = [
   ['Tampilkan profil usaha', 'Perkenalkan usaha dan layanan Anda melalui website dengan domain sendiri.'],

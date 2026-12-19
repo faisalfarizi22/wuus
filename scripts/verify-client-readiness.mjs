@@ -14,9 +14,10 @@ const mockImports = new Map();
 const optedOut = new Set(['optout@example.com']);
 let importReady = false;
 const mockBroadcasts = new Map();
-let sends = 0;
 let testSends = 0;
-let unconfirmedSend = false;
+let legacySends = 0;
+let directUnavailable = false;
+const directSends = new Map();
 const base = 'http://127.0.0.1:3110';
 let storageFailure = false;
 let tableRequests = 0;
@@ -41,10 +42,7 @@ const mock = createServer(async (request, response) => {
     if (url.pathname.startsWith('/resend/')) {
       assert.equal(request.headers.authorization, 'Bearer qa-broadcast-key');
       if (url.pathname === '/resend/segments') {
-        const id = randomUUID();
-        assert.match(JSON.parse(body).name, /^WUUS [\w-]+ v\d+$/);
-        mockSegments.set(id, []);
-        return reply(response, { id }, 201);
+        throw new Error('No campaign should create a segment.');
       }
       if (url.pathname === '/resend/contacts/imports') {
         const data = await new Request(url, { method: 'POST', headers: { 'Content-Type': request.headers['content-type'] }, body }).formData();
@@ -69,12 +67,28 @@ const mock = createServer(async (request, response) => {
         return reply(response, { ...job, status: importReady ? 'completed' : 'in_progress' });
       }
       if (url.pathname === '/resend/contacts') {
-        const data = mockSegments.get(url.searchParams.get('segment_id'));
+        const segment = url.searchParams.get('segment_id');
+        const data = segment ? mockSegments.get(segment) : [...optedOut].map(email => ({ id: randomUUID(), email, unsubscribed: true }));
         assert.ok(data);
         return reply(response, { data, has_more: false });
       }
+      if (url.pathname === '/resend/suppressions') {
+        return reply(response, { data: [{ id: randomUUID(), email: 'bounced@example.com' }], has_more: false });
+      }
       if (url.pathname === '/resend/emails') {
         const input = JSON.parse(body);
+        if (input.to[0] !== 'owner-test@example.com') {
+          assert.equal(input.to.length, 1);
+          const key = request.headers['idempotency-key'];
+          assert.match(key, /^wuus-campaign\//);
+          assert.ok(!directSends.has(key));
+          assert.match(input.headers['List-Unsubscribe'], /^<https:\/\/webuntukusaha\.com\/api\/campaigns\/unsubscribe\//);
+          assert.equal(input.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
+          assert.ok(!input.html.includes('{{{RESEND_UNSUBSCRIBE_URL}}}'));
+          if (directUnavailable) return reply(response, { name: 'rate_limit_exceeded' }, 429);
+          directSends.set(key, input);
+          return input.to[0] === 'unknown@example.com' ? reply(response, {}, 503) : reply(response, { id: randomUUID() });
+        }
         assert.deepEqual(input.to, ['owner-test@example.com']);
         assert.ok(request.headers['idempotency-key']);
         assert.ok(input.html.includes('href="https://webuntukusaha.com/contoh"'));
@@ -99,9 +113,8 @@ const mock = createServer(async (request, response) => {
         return reply(response, { data: [{ id: 'first-page', email: 'subscriber@example.com' }], has_more: false });
       }
       if (action === 'send') {
-        sends++;
+        legacySends++;
         draft.status = 'sent';
-        if (unconfirmedSend) return reply(response, {}, 503);
         return reply(response, { id });
       }
       return reply(response, draft);
@@ -124,8 +137,49 @@ const mock = createServer(async (request, response) => {
       const changes = columns.filter(key => Object.hasOwn(values, key));
       const bindings = changes.map(key => ['content', 'provider_content', 'csv_consent'].includes(key) && values[key] ? JSON.stringify(values[key]) : values[key]);
       const result = await database.query(`UPDATE public.wuus_email_campaigns SET ${changes.map((key, i) => key + '= $' + (i + 3)).join(', ')}
-        WHERE id=$1 AND version=$2 RETURNING *`, [id, version, ...bindings]);
+        WHERE id=$1 AND ($2::int IS NULL OR version=$2) AND ($${bindings.length + 3}::text IS NULL OR status=$${bindings.length + 3}) RETURNING *`, [id, version, ...bindings, url.searchParams.get('status')?.replace(/^eq\./, '') ?? null]);
       return reply(response, result.rows);
+    }
+    if (url.pathname === '/rest/v1/wuus_campaign_deliveries') {
+      if (request.method === 'GET') {
+        assert.equal(url.searchParams.get('select'), 'email,status');
+        const result = await database.query('SELECT email,status FROM public.wuus_campaign_deliveries WHERE campaign_id=$1 ORDER BY email',
+          [url.searchParams.get('campaign_id').slice(3)]);
+        return reply(response, result.rows);
+      }
+      const values = JSON.parse(body);
+      await database.query(`UPDATE public.wuus_campaign_deliveries SET status=$1,provider_email_id=$2,updated_at=$3 WHERE id=$4 AND status=$5`, [
+        values.status, values.provider_email_id, values.updated_at, url.searchParams.get('id').slice(3), url.searchParams.get('status').slice(3),
+      ]);
+      response.writeHead(204);
+      return response.end();
+    }
+    if (url.pathname.startsWith('/rest/v1/rpc/wuus_campaign_') ||
+        url.pathname === '/rest/v1/rpc/wuus_queue_campaign' || url.pathname === '/rest/v1/rpc/wuus_claim_campaign_deliveries') {
+      const input = JSON.parse(body);
+      const name = url.pathname.split('/').at(-1);
+      if (name === 'wuus_queue_campaign') {
+        const { rows: [row] } = await database.query('SELECT public.wuus_queue_campaign($1,$2,$3,$4,$5,$6) AS value', [
+          input.p_id, input.p_version, input.p_owner, input.p_recipients, input.p_consent, input.p_payload,
+        ]);
+        return reply(response, row.value);
+      }
+      if (name === 'wuus_claim_campaign_deliveries') {
+        return reply(response, (await database.query('SELECT * FROM public.wuus_claim_campaign_deliveries($1)', [input.p_id])).rows);
+      }
+      if (name === 'wuus_campaign_blocked_addresses') {
+        const { rows } = await database.query('SELECT public.wuus_campaign_blocked_addresses($1) AS email', [input.p_emails]);
+        return reply(response, rows.map(row => row.email));
+      }
+      if (name === 'wuus_campaign_delivery_summary') {
+        const { rows: [row] } = await database.query('SELECT public.wuus_campaign_delivery_summary($1) AS value', [input.p_id]);
+        return reply(response, row.value);
+      }
+      if (name === 'wuus_campaign_unsubscribe') {
+        const { rows: [row] } = await database.query('SELECT public.wuus_campaign_unsubscribe($1,$2) AS value', [input.p_token, input.p_apply]);
+        return reply(response, row.value);
+      }
+      throw new Error('Unexpected campaign function in local mock.');
     }
     if (url.pathname === '/rest/v1/rpc/submit_wuus_inquiry') {
       const input = JSON.parse(body);
@@ -275,8 +329,13 @@ try {
   await database.exec(await readFile(new URL('../supabase/manual/07-email-campaigns.sql', import.meta.url), 'utf8'));
   await database.exec(await readFile(new URL('../supabase/migrations/202610190001_website_chat.sql', import.meta.url), 'utf8'));
   await database.exec(await readFile(new URL('../supabase/manual/08-dashboard-review.sql', import.meta.url), 'utf8'));
+  const directMigration = await readFile(new URL('../supabase/manual/09-email-campaign-delivery.sql', import.meta.url), 'utf8');
+  await database.exec(directMigration);
+  await database.exec(directMigration);
   await database.exec('SET ROLE authenticated');
   await assert.rejects(database.query('SELECT id FROM public.wuus_email_campaigns'), /permission denied/);
+  await assert.rejects(database.query('SELECT id FROM public.wuus_campaign_deliveries'), /permission denied/);
+  await assert.rejects(database.query("SELECT public.wuus_campaign_unsubscribe(gen_random_uuid(), true)"), /permission denied/);
   await assert.rejects(database.query('SELECT id FROM public.wuus_dashboard_contacts'), /permission denied/);
   await assert.rejects(database.query("SELECT public.wuus_dashboard_summary('2026-12-20')"), /permission denied/);
   await database.exec('RESET ROLE');
@@ -528,85 +587,98 @@ try {
   await campaignAction('test', 200, { to: 'external@example.com' });
   assert.equal(testSends, 1);
   await campaignAction('send', 409);
-  await campaignAction('prepare', 409);
+  await campaignAction('sendDirect', 409);
   const csv = '\uFEFFName;Email;unsubscribed\r\n"Nama; Uji"; SUBSCRIBER@example.com;false\r\nUji;subscriber@example.com;\r\nSalah;not-an-email;\r\nBerhenti;stopped@example.com;yes\r\nOptout;optout@example.com;\r\n';
   const inspected = await campaignAction('inspectCsv', 200, { csv });
   assert.deepEqual(inspected.csv, {
     recipients: ['optout@example.com', 'subscriber@example.com'], invalid: 1, duplicates: 1, unsubscribed: 1,
   });
-  await campaignAction('save', 200, { content: campaignContent, csv });
-  assert.equal(campaign.csv_count, 2);
-  assert.deepEqual((await call(campaignApi + '?view=csv&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200)).recipients, inspected.csv.recipients);
-  await campaignAction('prepare', 400);
-  assert.equal(mockSegments.size, 0);
-  await campaignAction('prepare', 400, { consent: true });
-  await campaignAction('prepare', 200, { consent: true, consentSource: 'Formulir sintetis' });
-  assert.equal(campaign.provider_status, 'importing');
-  assert.equal((await campaignAction('finishImport', 200)).importing, true);
-  assert.equal(mockBroadcasts.size, 0);
-  importReady = true;
-  await campaignAction('finishImport', 200);
-  assert.equal(sends, 0);
-  assert.ok(mockBroadcasts.get(campaign.provider_id).html.includes('&lt;b&gt;aman&lt;/b&gt;'));
-  const { audience } = await call(campaignApi + '?view=audience&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200);
-  assert.deepEqual(audience.recipients, ['subscriber@example.com']);
-  assert.equal(audience.excluded, 1);
-  await campaignAction('send', 400);
-  const confirmSend = { confirmation: 'SEND_WUUS_SUBSCRIBERS', count: audience.count, audienceFingerprint: audience.fingerprint };
-  const mockContacts = mockSegments.get(mockBroadcasts.get(campaign.provider_id).segment_id);
-  const subscriber = mockContacts.find(contact => contact.email === 'subscriber@example.com');
-  subscriber.email = 'changed@example.com';
-  await campaignAction('send', 409, confirmSend);
-  assert.equal(sends, 0);
-  subscriber.email = 'subscriber@example.com';
-  unconfirmedSend = true;
-  const attempt = { id: campaign.id, version: campaign.version, action: 'send', ...confirmSend };
-  await campaignAction('send', 502, confirmSend);
-  await call(campaignApi, 'POST', attempt, 'qa-owner-token', 409);
-  assert.equal(sends, 1);
-  campaign = (await call(campaignApi, 'GET', undefined, 'qa-owner-token', 200)).campaigns[0];
-  assert.equal(campaign.status, 'uncertain');
-  await campaignAction('refresh', 200);
-  assert.equal(campaign.provider_status, 'sent');
-  const reportResponse = await call(campaignApi + '?view=report&event=delivered&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200);
-  assert.deepEqual(reportResponse, { count: 1, hasMore: false, next: null });
-  unconfirmedSend = false;
-  assert.deepEqual((await call(campaignApi + '?view=csv&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200)).recipients, []);
   const editorialContent = {
     ...campaignContent, layout: 'introduction-v1', lead: 'Bantu pelanggan menemukan usaha Anda.', showExample: true,
     offer: { price: 'Rp1.199.000', details: 'DP 50%. Pemeliharaan bulan pertama sudah termasuk.' },
   };
-  campaign = (await call(campaignApi, 'POST', { id: randomUUID(), action: 'save', version: 0, content: editorialContent, csv }, 'qa-owner-token', 201)).campaign;
+  const directCsv = csv + 'Blocked;bounced@example.com;\r\nUnknown;unknown@example.com;\r\n';
+  await campaignAction('save', 200, { content: editorialContent, csv: directCsv });
   assert.deepEqual(campaign.content, editorialContent);
-  await campaignAction('prepare', 200, { consent: true, consentSource: 'Formulir sintetis' });
-  await campaignAction('finishImport', 200);
-  assert.equal(mockSegments.size, 2);
-  const secondAudience = (await call(campaignApi + '?view=audience&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200)).audience;
-  assert.notEqual(secondAudience.fingerprint, audience.fingerprint);
-  const confirmedAttempt = { id: campaign.id, version: campaign.version, action: 'send', ...confirmSend, audienceFingerprint: secondAudience.fingerprint };
-  const editorialDraft = mockBroadcasts.get(campaign.provider_id);
-  const approvedText = editorialDraft.text;
-  const businessAddress = 'Alamat usaha sintetis, Jakarta';
-  assert.match(editorialDraft.html, /images\/email\/ruang-kayu\.jpg/);
-  assert.match(editorialDraft.html, /Rp1\.199\.000/);
-  assert.ok(editorialDraft.html.includes(businessAddress));
-  assert.ok(approvedText.includes(businessAddress));
-  assert.match(approvedText, /DP 50%/);
-  assert.match(approvedText, /\{\{\{RESEND_UNSUBSCRIBE_URL\}\}\}/);
-  editorialDraft.text = 'Edited after preparation';
-  await campaignAction('send', 409, confirmedAttempt);
-  assert.equal(sends, 1);
-  editorialDraft.text = approvedText;
-  results.push('Editorial email → stores layout and offer, validates HTML and plain-text draft');
+  assert.equal(campaign.csv_count, 4);
+  const reviewCampaign = async () => (await call(campaignApi + '?view=audience&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200)).audience;
+  const audience = await reviewCampaign();
+  assert.deepEqual(audience.recipients, ['subscriber@example.com', 'unknown@example.com']);
+  assert.equal(audience.excluded, 2);
+  await campaignAction('sendDirect', 400);
+  const confirmSend = { confirmation: 'SEND_WUUS_SUBSCRIBERS', consent: true, consentSource: 'Formulir sintetis',
+    count: audience.count, audienceFingerprint: audience.fingerprint };
+  optedOut.add('subscriber@example.com');
+  await campaignAction('sendDirect', 409, confirmSend);
+  assert.equal(directSends.size, 0);
+  optedOut.delete('subscriber@example.com');
+
+  const confirmedAttempt = { id: campaign.id, version: campaign.version, action: 'sendDirect', ...confirmSend };
+  directUnavailable = true;
   const campaignRace = await Promise.all([1, 2].map(() => fetch(base + campaignApi, {
     method: 'POST', headers: { Authorization: 'Bearer qa-owner-token', 'Content-Type': 'application/json' },
-    body: JSON.stringify(confirmedAttempt), signal: AbortSignal.timeout(30_000),
+    body: JSON.stringify(confirmedAttempt), signal: AbortSignal.timeout(40_000),
   })));
   assert.deepEqual(campaignRace.map(response => response.status).sort(), [200, 409]);
   const [confirmed] = await Promise.all(campaignRace.sort((a, b) => a.status - b.status).map(response => response.json()));
-  assert.equal(confirmed.campaign.status, 'submitted');
-  assert.equal(sends, 2, 'Two parallel confirmations should add only one provider send.');
-  results.push('Concurrent campaign confirmations → one provider send');
+  assert.equal(confirmed.campaign.status, 'sending');
+  assert.equal(confirmed.delivery.queued, 2);
+  assert.equal(confirmed.deferred, true);
+  assert.equal(directSends.size, 0);
+  assert.equal(mockSegments.size, 0);
+  campaign = confirmed.campaign;
+  directUnavailable = false;
+  const completed = await campaignAction('processDirect', 200);
+  assert.equal(campaign.status, 'submitted');
+  assert.deepEqual(completed.delivery, { queued: 0, processing: 0, accepted: 1, failed: 0, blocked: 0, uncertain: 1 });
+  await campaignAction('processDirect', 409);
+  assert.equal(directSends.size, 2);
+  const directMessage = [...directSends.values()].find(email => email.to[0] === 'subscriber@example.com');
+  assert.match(directMessage.html, /images\/email\/ruang-kayu\.jpg/);
+  assert.match(directMessage.html, /&lt;b&gt;aman&lt;\/b&gt;/);
+  assert.match(directMessage.html, /Rp1\.199\.000/);
+  assert.match(directMessage.text, /DP 50%/);
+  assert.ok(directMessage.text.includes('Alamat usaha sintetis, Jakarta'));
+  const unsubscribeURL = new URL(directMessage.headers['List-Unsubscribe'].slice(1, -1));
+  assert.equal((await fetch(base + unsubscribeURL.pathname)).status, 200);
+  assert.equal((await database.query('SELECT count(*)::int AS total FROM public.wuus_campaign_optouts')).rows[0].total, 0);
+  assert.equal((await fetch(base + unsubscribeURL.pathname, { method: 'POST', body: 'List-Unsubscribe=One-Click' })).status, 200);
+  assert.equal((await fetch(base + unsubscribeURL.pathname, { method: 'POST' })).status, 200);
+  assert.equal((await database.query('SELECT count(*)::int AS total FROM public.wuus_campaign_optouts')).rows[0].total, 1);
+  assert.deepEqual((await call(campaignApi + '?view=delivery&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200)).delivery, completed.delivery);
+  assert.deepEqual((await call(campaignApi + '?view=delivery&details=1&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200)).receipts, [
+    { email: 'subscriber@example.com', status: 'accepted' }, { email: 'unknown@example.com', status: 'uncertain' },
+  ]);
+  assert.deepEqual((await call(campaignApi + '?view=csv&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200)).recipients, []);
+  results.push('Direct campaign → no segment, consent and suppression checks, no duplicates, retry of throttled queue and one-click opt-out');
+
+  campaign = (await call(campaignApi, 'POST', { id: randomUUID(), action: 'save', version: 0, content: campaignContent, csv }, 'qa-owner-token', 201)).campaign;
+  assert.equal((await reviewCampaign()).count, 0);
+  const legacyId = randomUUID();
+  const legacyProviderId = randomUUID();
+  mockBroadcasts.set(legacyProviderId, { id: legacyProviderId, status: 'sent' });
+  await database.query("INSERT INTO public.wuus_email_campaigns(id, content, actor_id, provider_id, status) VALUES($1, $2, $3, $4, 'submitted')",
+    [legacyId, campaignContent, ownerId, legacyProviderId]);
+  const reportResponse = await call(campaignApi + '?view=report&event=delivered&id=' + legacyId, 'GET', undefined, 'qa-owner-token', 200);
+  assert.deepEqual(reportResponse, { count: 1, hasMore: false, next: null });
+  results.push('Existing Broadcast receipt remains available alongside direct-delivery history');
+
+  const pendingLegacy = randomUUID();
+  const legacySegment = randomUUID();
+  const pendingProvider = randomUUID();
+  const legacyPayload = {
+    name: 'Legacy prepared', from: 'WUUS <hallo@webuntukusaha.com>', subject: campaignContent.subject,
+    segment_id: legacySegment, reply_to: ['hallo@webuntukusaha.com'], preview_text: campaignContent.preview, html: '<p>Legacy receipt</p>',
+  };
+  mockSegments.set(legacySegment, [{ id: randomUUID(), email: 'subscriber@example.com', unsubscribed: false }]);
+  mockBroadcasts.set(pendingProvider, { ...legacyPayload, id: pendingProvider, status: 'draft' });
+  await database.query(`INSERT INTO public.wuus_email_campaigns
+    (id, content, actor_id, provider_id, provider_segment_id, provider_content, provider_from, status, csv_recipients)
+    VALUES ($1,$2,$3,$4,$5,$6,$7,'prepared',$8)`,
+  [pendingLegacy, campaignContent, ownerId, pendingProvider, legacySegment, legacyPayload, legacyPayload.from, ['subscriber@example.com']]);
+  await call(campaignApi + '?view=audience&id=' + pendingLegacy, 'GET', undefined, 'qa-owner-token', 409);
+  assert.equal(legacySends, 0);
+  results.push('Legacy prepared Broadcast cannot review a recipient who opted out in WUUS');
   await call('/api/inquiries', 'POST', { ...payload, requestId: randomUUID() }, null, 429);
   assert.equal((await database.query('SELECT count(*)::int AS total FROM public.hospitality_inquiries')).rows[0].total, 5);
   assert.equal((await database.query('SELECT count(*)::int AS total FROM public.wuus_inquiry_notifications')).rows[0].total,0);
