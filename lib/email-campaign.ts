@@ -34,6 +34,12 @@ export type CampaignAudience = {
   fingerprint: string;
   excluded: number;
 };
+export const campaignReportLabels = {
+  sent: 'Dikirim', delivered: 'Diterima server tujuan', opened: 'Dibuka', clicked: 'Diklik',
+  bounced: 'Gagal diterima', unsubscribed: 'Berhenti berlangganan',
+} as const;
+export type CampaignReportEvent = keyof typeof campaignReportLabels;
+export type CampaignReportPage = { count: number; hasMore: boolean; next: string | null };
 
 export function validateCampaignContent(raw: unknown): CampaignContent {
   const input = record(raw);

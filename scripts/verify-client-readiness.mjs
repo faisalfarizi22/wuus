@@ -94,6 +94,10 @@ const mock = createServer(async (request, response) => {
       const [id, action] = url.pathname.slice('/resend/broadcasts/'.length).split('/');
       const draft = mockBroadcasts.get(id);
       if (!draft) return reply(response, {}, 404);
+      if (action === 'recipients') {
+        assert.equal(url.searchParams.get('type'), 'delivered');
+        return reply(response, { data: [{ id: 'first-page', email: 'subscriber@example.com' }], has_more: false });
+      }
       if (action === 'send') {
         sends++;
         draft.status = 'sent';
@@ -116,9 +120,9 @@ const mock = createServer(async (request, response) => {
         const saved = await database.query('INSERT INTO public.wuus_email_campaigns(id,content,actor_id,csv_count,csv_recipients) VALUES($1,$2::jsonb,$3,$4,$5) RETURNING *', [values.id, JSON.stringify(values.content), values.actor_id, values.csv_count ?? null, values.csv_recipients ?? null]);
         return reply(response, saved.rows[0], 201);
       }
-      const columns = ['content','status','version','provider_id','provider_status','provider_segment_id','provider_from','provider_content','recipient_count','csv_count','csv_recipients','provider_import_id','actor_id','updated_at'];
+      const columns = ['content','status','version','provider_id','provider_status','provider_segment_id','provider_from','provider_content','recipient_count','csv_count','csv_recipients','csv_consent','provider_import_id','actor_id','updated_at'];
       const changes = columns.filter(key => Object.hasOwn(values, key));
-      const bindings = changes.map(key => ['content', 'provider_content'].includes(key) && values[key] ? JSON.stringify(values[key]) : values[key]);
+      const bindings = changes.map(key => ['content', 'provider_content', 'csv_consent'].includes(key) && values[key] ? JSON.stringify(values[key]) : values[key]);
       const result = await database.query(`UPDATE public.wuus_email_campaigns SET ${changes.map((key, i) => key + '= $' + (i + 3)).join(', ')}
         WHERE id=$1 AND version=$2 RETURNING *`, [id, version, ...bindings]);
       return reply(response, result.rows);
@@ -132,11 +136,65 @@ const mock = createServer(async (request, response) => {
       const result = await database.query('SELECT * FROM public.wuus_sales_summary()');
       return reply(response, result.rows);
     }
+    if (url.pathname === '/rest/v1/rpc/wuus_dashboard_summary') {
+      const result = await database.query('SELECT public.wuus_dashboard_summary($1) AS summary', [JSON.parse(body).p_today]);
+      return reply(response, result.rows[0].summary);
+    }
+    if (url.pathname === '/rest/v1/wuus_chat_conversations' && request.method === 'HEAD') {
+      const result = await database.query("SELECT count(*) AS total FROM public.wuus_chat_conversations WHERE version > 0 AND status = 'waiting' AND resolved_at IS NULL");
+      response.writeHead(200, { 'Content-Range': `0-0/${result.rows[0].total}` });
+      response.end();
+      return;
+    }
+    if (url.pathname === '/rest/v1/wuus_chat_conversations') {
+      const id = url.searchParams.get('id')?.replace(/^eq\./, '') ?? null;
+      if (request.method === 'PATCH') {
+        const version = url.searchParams.get('version')?.replace(/^eq\./, '');
+        const result = await database.query('UPDATE public.wuus_chat_conversations SET resolved_at=$1 WHERE id=$2 AND version=$3 RETURNING resolved_at', [
+          JSON.parse(body).resolved_at, id, version,
+        ]);
+        return reply(response, result.rows);
+      }
+      const result = await database.query('SELECT * FROM public.wuus_chat_conversations WHERE ($1::uuid IS NULL OR id=$1)', [id]);
+      return reply(response, result.rows);
+    }
+    if (url.pathname === '/rest/v1/rpc/admin_read_wuus_chat') {
+      const result = await database.query('SELECT public.admin_read_wuus_chat($1::uuid) AS thread', [JSON.parse(body).p_conversation_id]);
+      return reply(response, result.rows[0].thread);
+    }
     if (url.pathname === '/rest/v1/wuus_inquiry_notifications' && request.method === 'HEAD') {
       tableRequests++;
       const status = url.searchParams.get('status')?.replace(/^eq\./,'');
       const result = await database.query('SELECT count(*)::int as total FROM public.wuus_inquiry_notifications WHERE status=$1',[status]);
       response.writeHead(200, {'Content-Range': `0-0/${result.rows[0].total}`});response.end();return;
+    }
+    if (url.pathname === '/rest/v1/wuus_dashboard_contacts') {
+      tableRequests++;
+      const predicates = [];
+      const values = [];
+      for (const field of ['is_test', 'is_website', 'pipeline_stage', 'search_text', 'created_at', 'follow_up_on', 'review_on', 'status']) {
+        for (const filter of url.searchParams.getAll(field)) {
+          if (filter === 'not.in.(closed,completed)' && field === 'pipeline_stage') {
+            predicates.push("pipeline_stage NOT IN ('closed','completed')");
+            continue;
+          }
+          const [operator, ...parts] = filter.split('.');
+          const sqlOperator = { eq: '=', neq: '<>', ilike: 'ILIKE', gte: '>=', gt: '>', lte: '<=' }[operator];
+          assert.ok(sqlOperator, operator);
+          values.push(parts.join('.'));
+          predicates.push(`${field} ${sqlOperator} $${values.length}`);
+        }
+      }
+      const clause = predicates.length ? 'WHERE ' + predicates.join(' AND ') : '';
+      const sort = url.searchParams.get('order')?.startsWith('created_at.asc') ? 'ASC' : 'DESC';
+      const count = await database.query(`SELECT count(*) AS total FROM public.wuus_dashboard_contacts ${clause}`, values);
+      const result = await database.query(`SELECT *, dashboard_intake AS intake FROM public.wuus_dashboard_contacts ${clause}
+        ORDER BY created_at ${sort},id ${sort} LIMIT $${values.length + 1} OFFSET $${values.length + 2}`, [
+        ...values, Number(url.searchParams.get('limit') ?? 100), Number(url.searchParams.get('offset') ?? 0),
+      ]);
+      const total = count.rows[0].total;
+      response.setHeader('Content-Range', result.rows.length ? `0-${result.rows.length - 1}/${total}` : `*/${total}`);
+      return reply(response, result.rows);
     }
     if (url.pathname === '/rest/v1/hospitality_inquiries') {
       tableRequests++;
@@ -147,17 +205,32 @@ const mock = createServer(async (request, response) => {
         const offset=Number(url.searchParams.get('offset')??0),limit=Number(url.searchParams.get('limit')??101);
         const matchId = url.searchParams.get('id')?.replace(/^eq\./, '') ?? null;
         const matchVersion = url.searchParams.get('sales_version')?.replace(/^eq\./, '') ?? null;
+        const requestId = url.searchParams.get('request_id')?.replace(/^eq\./, '') ?? null;
+        const contactEmail = url.searchParams.get('email')?.replace(/^ilike\./, '') ?? null;
+        const businessName = url.searchParams.get('hotel_name')?.replace(/^eq\./, '') ?? null;
         const result = await database.query(`SELECT id,request_id,hotel_name,website_url,contact_name,email,notes,status,created_at,source,request_type,consent_at,consent_version,
           sales_record,sales_version,sales_stage,request_payload->'intake' AS intake
           FROM public.hospitality_inquiries
           WHERE ($3::bigint IS NULL OR id=$3) AND ($4::int IS NULL OR sales_version=$4)
             AND (NOT $5::boolean OR source IS DISTINCT FROM 'manual')
             AND ($6='all' OR ($6='open')=(coalesce(sales_stage,case when status='archived' then 'closed' else 'intake' end)='intake'))
-          ORDER BY created_at DESC,id DESC LIMIT $1 OFFSET $2`,[limit,offset,matchId,matchVersion,webOnly,stageFilter]);
+            AND ($7::uuid IS NULL OR request_id=$7)
+            AND ($8::text IS NULL OR email ILIKE $8) AND ($9::text IS NULL OR hotel_name=$9)
+          ORDER BY created_at DESC,id DESC LIMIT $1 OFFSET $2`,[limit,offset,matchId,matchVersion,webOnly,stageFilter,requestId,contactEmail,businessName]);
         if (request.headers.prefer?.includes('count=exact')) {
           response.setHeader('Content-Range', result.rows.length ? `0-${result.rows.length - 1}/${result.rows.length}` : '*/0');
         }
         return reply(response, result.rows);
+      }
+      if (request.method === 'POST') {
+        const value = JSON.parse(body);
+        const rows = await database.query(`INSERT INTO public.hospitality_inquiries
+          (hotel_name, contact_name, email, notes, request_id, website_url, source, sales_record)
+          VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb) ON CONFLICT (request_id) DO NOTHING RETURNING *`, [
+          value.hotel_name, value.contact_name, value.email, value.notes, value.request_id, value.website_url, value.source, JSON.stringify(value.sales_record),
+        ]);
+        if (!rows.rows.length) return reply(response, { code: '23505', message: 'Already saved' }, 409);
+        return reply(response, rows.rows[0], 201);
       }
       if (request.method === 'PATCH') {
         const input = JSON.parse(body);
@@ -165,8 +238,12 @@ const mock = createServer(async (request, response) => {
         if (input.sales_record) {
           const version = url.searchParams.get('sales_version')?.replace(/^eq\./, '');
           const result = await database.query(`UPDATE public.hospitality_inquiries
-            SET sales_stage=$1,sales_record=$2::jsonb,sales_version=$3 WHERE id=$4 AND sales_version=$5
-            RETURNING *, request_payload->'intake' AS intake`,[input.sales_stage,JSON.stringify(input.sales_record),input.sales_version,id,version]);
+            SET sales_stage=$1,sales_record=$2::jsonb,sales_version=$3,status=coalesce($6,status),
+              hotel_name=coalesce($7,hotel_name),contact_name=coalesce($8,contact_name),email=coalesce($9,email)
+            WHERE id=$4 AND sales_version=$5 RETURNING *, request_payload->'intake' AS intake`,[
+              input.sales_stage, JSON.stringify(input.sales_record), input.sales_version, id, version, input.status ?? null,
+              input.hotel_name ?? null, input.contact_name ?? null, input.email ?? null,
+            ]);
           return reply(response, result.rows);
         }
         const result = await database.query('UPDATE public.hospitality_inquiries SET status=$1 WHERE id=$2 RETURNING id,status', [input.status, id]);
@@ -196,8 +273,12 @@ try {
   await database.exec(await readFile(new URL('../supabase/migrations/202610070003_retire_score_tracking.sql', import.meta.url), 'utf8'));
   await database.exec(await readFile(new URL('../supabase/manual/04-sales-workspace.sql', import.meta.url), 'utf8'));
   await database.exec(await readFile(new URL('../supabase/manual/07-email-campaigns.sql', import.meta.url), 'utf8'));
+  await database.exec(await readFile(new URL('../supabase/migrations/202610190001_website_chat.sql', import.meta.url), 'utf8'));
+  await database.exec(await readFile(new URL('../supabase/manual/08-dashboard-review.sql', import.meta.url), 'utf8'));
   await database.exec('SET ROLE authenticated');
   await assert.rejects(database.query('SELECT id FROM public.wuus_email_campaigns'), /permission denied/);
+  await assert.rejects(database.query('SELECT id FROM public.wuus_dashboard_contacts'), /permission denied/);
+  await assert.rejects(database.query("SELECT public.wuus_dashboard_summary('2026-12-20')"), /permission denied/);
   await database.exec('RESET ROLE');
   await new Promise(resolve => mock.listen(0, '127.0.0.1', resolve));
   const mockUrl = `http://127.0.0.1:${mock.address().port}`;
@@ -289,7 +370,7 @@ try {
   const contact = { source: 'umkm', contactName: 'Synthetic QA', consent: true, companyWebsite: '' };
   for (const [intake, email, requestType] of [
     [{ mode: 'solution', situation: 'Pesanan melalui chat', problem: 'Status sulit dipantau', goal: 'Daftar pesanan terpusat', whatsapp: '0812 0000 0000' }, '', 'solution'],
-    [{ mode: 'quote', packageId: 'tumbuh', message: 'Katalog usaha', whatsapp: '' }, 'QA@example.com', 'proposal'],
+    [{ mode: 'quote', packageId: 'tumbuh', message: 'Katalog usaha', whatsapp: '', budget: 'Rp2 juta', attribution: { source: 'qa', campaign: 'uji-form' } }, 'QA@example.com', 'proposal'],
     [{ mode: 'general', message: 'Apakah bisa pakai domain sendiri?', whatsapp: '' }, 'qa@example.com', 'general'],
   ]) {
     const requestId = randomUUID();
@@ -306,13 +387,19 @@ try {
       assert.equal(saved.intake.whatsapp, '+6281200000000');
       assert.ok(saved.notes.includes(intake.problem));
     }
-    if (intake.mode === 'quote') assert.ok(saved.notes.includes('Paket: Pro'));
+    if (intake.mode === 'quote') {
+      assert.ok(saved.notes.includes('Paket: Pro'));
+      assert.equal(saved.intake.budget, 'Rp2 juta');
+      assert.deepEqual(saved.intake.attribution, { source: 'qa', campaign: 'uji-form' });
+    }
     if (intake.mode === 'general') assert.ok(saved.notes.includes(intake.message));
   }
   await call('/api/inquiries', 'POST', { ...contact, requestId: randomUUID(), email: '', intake: { mode: 'general', whatsapp: '', message: 'No contact' } }, null, 400);
   await call('/api/inquiries', 'POST', { ...contact, requestId: randomUUID(), email: 'qa@example.com', intake: { mode: 'general', whatsapp: '0812 0000 0000', message: 'Two channels' } }, null, 400);
   const dashboard = await call('/api/admin/clients', 'GET', undefined, 'qa-owner-token', 200);
-  assert.deepEqual(dashboard.totals, { intake: 5 });
+  assert.equal(dashboard.count, 5);
+  const overview = await call('/api/admin/summary', 'GET', undefined, 'qa-owner-token', 200);
+  assert.equal(overview.inquiries, 5);
   assert.deepEqual(dashboard.clients.flatMap(client => client.intake ? [client.intake.mode] : []).sort(), ['general', 'quote', 'solution']);
   assert.equal(dashboard.clients.find(client => client.intake?.mode === 'solution')?.intake.whatsapp, '+6281200000000');
   const clientReads = tableRequests;
@@ -321,6 +408,17 @@ try {
   let project = dashboard.clients.find(client => client.intake?.mode === 'solution');
   const openQueue = '/api/admin/clients?view=inquiries&status=open';
   assert.equal((await call(openQueue, 'GET', undefined, 'qa-owner-token', 200)).count, 5);
+  const reviewDate = new Date(Date.now() + 31 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const defer = { id: String(project.id), version: project.sales_version, action: 'deferInquiry' };
+  const deferred = await call('/api/admin/clients', 'PATCH', { ...defer, reviewOn: reviewDate }, 'qa-owner-token', 200);
+  assert.equal(deferred.client.sales_record.reviewOn, reviewDate);
+  assert.equal((await call('/api/admin/summary', 'GET', undefined, 'qa-owner-token', 200)).inquiries, 4);
+  const scheduled = await call('/api/admin/clients?view=inquiries&status=scheduled', 'GET', undefined, 'qa-owner-token', 200);
+  assert.equal(scheduled.count, 1);
+  assert.equal(scheduled.clients[0].id, project.id);
+  const restored = await call('/api/admin/clients', 'PATCH', { ...defer, version: deferred.client.sales_version, reviewOn: '' }, 'qa-owner-token', 200);
+  project = restored.client;
+  assert.equal((await call(openQueue, 'GET', undefined, 'qa-owner-token', 200)).count, 5);
   const review = { id: String(project.id), version: project.sales_version, action: 'reviewInquiry' };
   await call('/api/admin/clients', 'PATCH', review, 'qa-other-token', 403);
   project = (await call('/api/admin/clients', 'PATCH', review, 'qa-owner-token', 200)).client;
@@ -328,6 +426,10 @@ try {
   assert.equal(project.sales_record.problem, 'Status sulit dipantau');
   assert.equal((await call(openQueue, 'GET', undefined, 'qa-owner-token', 200)).count, 4);
   assert.equal((await call('/api/admin/clients?view=inquiries&status=handled', 'GET', undefined, 'qa-owner-token', 200)).clients[0].id, project.id);
+  const recordLink = await call('/api/admin/clients?id=' + project.id, 'GET', undefined, 'qa-owner-token', 200);
+  assert.equal(recordLink.client.sales_stage, 'discovery');
+  const allArchive = await call('/api/admin/inquiries?view=archive', 'GET', undefined, 'qa-owner-token', 200);
+  assert.equal(allArchive.inquiries.find(row => row.id === project.id).pipeline_stage, 'discovery');
   const date = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const docEntry = { ref: 'BUKTI-QA', on: date, notes: 'Catatan sintetis' };
   const saveDoc = async (action, data, status = 200, token = 'qa-owner-token') => {
@@ -387,8 +489,23 @@ try {
   assert.equal(updated.client.sales_stage, 'completed');
   assert.equal(updated.client.sales_record.situation, 'Catatan baru');
   assert.deepEqual(updated.client.sales_record.workflow, confirmedWorkflow);
-  const refreshed = await call('/api/admin/clients', 'GET', undefined, 'qa-owner-token', 200);
-  assert.equal(refreshed.totals.completed, 1);
+  const refreshed = await call('/api/admin/clients?stage=completed', 'GET', undefined, 'qa-owner-token', 200);
+  assert.equal(refreshed.count, 1);
+  const quote = dashboard.clients.find(client => client.intake?.mode === 'quote');
+  const prospect = await call('/api/admin/clients', 'PATCH', {
+    id: String(quote.id), version: quote.sales_version, stage: 'intake', followUpOn: date,
+    identity: { name: quote.hotel_name, contact: 'Kontak diperbarui', email: quote.email },
+    contact: { whatsapp: '0812 3456 7890', channel: 'Formulir website', service: 'Katalog', budget: 'Rp2 juta' },
+    sales: Object.fromEntries(['situation','problem','implication','need','strategy','nextStep','proposalRef','skpSignedOn','dpInvoiceRef','dpPaidOn','bapSignedOn','finalInvoiceRef','finalPaidOn'].map(key => [key, ''])),
+  }, 'qa-owner-token', 200);
+  assert.equal(prospect.client.sales_record.contact.whatsapp, '+6281234567890');
+  assert.equal(prospect.client.contact_name, 'Kontak diperbarui');
+  assert.equal((await call('/api/admin/clients?followUp=due', 'GET', undefined, 'qa-owner-token', 200)).count, 1);
+  const closed = await call('/api/admin/clients', 'PATCH', {
+    id: String(quote.id), version: prospect.client.sales_version, action: 'closeInquiry',
+  }, 'qa-owner-token', 200);
+  assert.equal(closed.client.sales_stage, 'closed');
+  assert.equal((await call('/api/admin/clients?followUp=due', 'GET', undefined, 'qa-owner-token', 200)).count, 0);
   const campaignApi = '/api/admin/campaigns';
   const campaignContent = {
     name: 'Contoh QA', subject: 'Contoh website', preview: 'Pratinjau', title: 'Website usaha',
@@ -422,7 +539,8 @@ try {
   assert.deepEqual((await call(campaignApi + '?view=csv&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200)).recipients, inspected.csv.recipients);
   await campaignAction('prepare', 400);
   assert.equal(mockSegments.size, 0);
-  await campaignAction('prepare', 200, { consent: true });
+  await campaignAction('prepare', 400, { consent: true });
+  await campaignAction('prepare', 200, { consent: true, consentSource: 'Formulir sintetis' });
   assert.equal(campaign.provider_status, 'importing');
   assert.equal((await campaignAction('finishImport', 200)).importing, true);
   assert.equal(mockBroadcasts.size, 0);
@@ -450,10 +568,12 @@ try {
   assert.equal(campaign.status, 'uncertain');
   await campaignAction('refresh', 200);
   assert.equal(campaign.provider_status, 'sent');
+  const reportResponse = await call(campaignApi + '?view=report&event=delivered&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200);
+  assert.deepEqual(reportResponse, { count: 1, hasMore: false, next: null });
   unconfirmedSend = false;
   assert.deepEqual((await call(campaignApi + '?view=csv&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200)).recipients, []);
   campaign = (await call(campaignApi, 'POST', { id: randomUUID(), action: 'save', version: 0, content: campaignContent, csv }, 'qa-owner-token', 201)).campaign;
-  await campaignAction('prepare', 200, { consent: true });
+  await campaignAction('prepare', 200, { consent: true, consentSource: 'Formulir sintetis' });
   await campaignAction('finishImport', 200);
   assert.equal(mockSegments.size, 2);
   const secondAudience = (await call(campaignApi + '?view=audience&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200)).audience;
@@ -480,6 +600,28 @@ try {
   assert.equal(firstPage.inquiries.length,100);assert.equal(firstPage.hasMore,true);
   assert.equal(lastPage.inquiries.length,6);assert.equal(lastPage.hasMore,false);
   assert.equal(new Set([...firstPage.inquiries,...lastPage.inquiries].map(row=>row.id)).size,106);
+  const search = await call('/api/admin/clients?q=Paging%20QA%20123', 'GET', undefined, 'qa-owner-token', 200);
+  assert.equal(search.count, 1);
+  assert.equal(search.clients[0].hotel_name, 'Paging QA 123');
+  assert.equal((await call('/api/admin/inquiries?view=archive&q=Paging%20QA%20123', 'GET', undefined, 'qa-owner-token', 200)).count, 1);
+  const conversationId = randomUUID();
+  await database.query("INSERT INTO public.wuus_chat_conversations(id,version,status) VALUES ($1,1,'waiting')", [conversationId]);
+  const chatContact = { action: 'saveContact', conversationId, name: 'Chat QA', contact: 'QA Visitor', email: 'visitor@example.com', notes: 'Konteks sintetis' };
+  await call('/api/admin/chat', 'POST', chatContact, 'qa-other-token', 403);
+  const linked = await call('/api/admin/chat', 'POST', chatContact, 'qa-owner-token', 201);
+  assert.equal((await call('/api/admin/chat', 'POST', chatContact, 'qa-owner-token', 200)).clientId, linked.clientId);
+  assert.equal((await call('/api/admin/chat?id=' + conversationId, 'GET', undefined, 'qa-owner-token', 200)).clientId, linked.clientId);
+  await call('/api/admin/chat', 'POST', { action: 'resolve', conversationId, expectedVersion: 1, resolved: true }, 'qa-owner-token', 200);
+  assert.equal((await call('/api/admin/summary', 'GET', undefined, 'qa-owner-token', 200)).waitingChat, 0);
+  await database.query("UPDATE public.wuus_chat_conversations SET version=2,status='waiting' WHERE id=$1", [conversationId]);
+  assert.equal((await call('/api/admin/chat?id=' + conversationId, 'GET', undefined, 'qa-owner-token', 200)).conversation.resolved_at, null);
+  assert.equal((await call('/api/admin/summary', 'GET', undefined, 'qa-owner-token', 200)).waitingChat, 1);
+  await database.query("UPDATE public.hospitality_inquiries SET sales_record=sales_record || '{\"isTest\":true}'::jsonb WHERE id=$1", [linked.clientId]);
+  assert.equal((await call('/api/admin/clients?q=Chat%20QA', 'GET', undefined, 'qa-owner-token', 200)).count, 0);
+  assert.equal((await call('/api/admin/clients?q=Chat%20QA&test=true', 'GET', undefined, 'qa-owner-token', 200)).count, 1);
+  const manual = { name: 'Manual QA', contact: 'Kontak QA', email: 'manual@example.com', notes: '', requestId: randomUUID() };
+  await call('/api/admin/clients', 'POST', manual, 'qa-owner-token', 201);
+  await call('/api/admin/clients', 'POST', { ...manual, requestId: randomUUID() }, 'qa-owner-token', 409);
   for (const [path, label] of [
     ['/inquiries', 'Apa kendala utamanya?'],
     ['/inquiries?paket=tumbuh', '2.749.000'],

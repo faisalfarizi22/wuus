@@ -1,8 +1,8 @@
 import { jsonResponse, readJson, RequestError } from '@/lib/inquiry';
 import { requireOwner, serviceClient } from '@/lib/inquiry-server';
-import { record } from '@/lib/client-workspace';
+import { record, str } from '@/lib/client-workspace';
 import { inspectCampaignCsv, maxCampaignCsvBytes } from '@/lib/campaign-csv';
-import { campaignId, campaignIdPattern, renderCampaign, validateCampaignContent, type Campaign } from '@/lib/email-campaign';
+import { campaignId, campaignIdPattern, campaignReportLabels, renderCampaign, validateCampaignContent, type Campaign } from '@/lib/email-campaign';
 import { buildProviderDraft, campaignConfig, loadCampaignAudience, matchesProviderDraft, ProviderError, resend, startCampaignImport, successfulBroadcastStates, type ProviderBroadcast } from '@/lib/email-campaign-server';
 
 export const runtime = 'nodejs';
@@ -29,6 +29,22 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     const action = params.get('view');
     const db = serviceClient();
+    if (action === 'report') {
+      if (!config.key) throw new RequestError('Sambungkan API Resend WUUS terlebih dahulu.', 503);
+      const event = params.get('event') ?? '';
+      const after = params.get('after');
+      if (!Object.hasOwn(campaignReportLabels, event) || (after && !/^[a-zA-Z0-9_=-]{1,250}$/.test(after))) {
+        throw new RequestError('Jenis laporan atau halaman tidak valid.');
+      }
+      const { data, error } = await db.from('wuus_email_campaigns').select('provider_id,status').eq('id', campaignId(params.get('id'))).maybeSingle();
+      if (error) throw new Error('Campaign unavailable');
+      if (!data?.provider_id || data.status !== 'submitted') throw new RequestError('Laporan tersedia setelah Resend menerima kampanye.', 409);
+      const query = new URLSearchParams({ type: event, limit: '100' });
+      if (after) query.set('after', after);
+      const result = await resend<{ data: { id: string }[]; has_more: boolean }>(`/broadcasts/${data.provider_id}/recipients?${query}`, config.key);
+      if (!Array.isArray(result?.data) || typeof result.has_more !== 'boolean') throw new ProviderError('Laporan Resend belum tersedia.', false);
+      return jsonResponse({ count: result.data.length, hasMore: result.has_more, next: result.has_more ? result.data.at(-1)?.id ?? null : null });
+    }
     if (action === 'csv') {
       const { data, error } = await db.from('wuus_email_campaigns').select('csv_recipients').eq('id', campaignId(params.get('id'))).maybeSingle();
       if (error) throw new Error('CSV unavailable');
@@ -128,7 +144,11 @@ export async function POST(request: Request) {
       if (current.status !== 'draft') throw new RequestError('Kampanye ini sudah diproses.', 409);
       if (!current.csv_recipients?.length) throw new RequestError('Unggah dan simpan CSV penerima terlebih dahulu.', 409);
       if (input.consent !== true) throw new RequestError('Konfirmasi persetujuan penerima untuk mengimpor CSV ke Resend.');
-      const claimed = await update(version, { status: 'creating', provider_status: 'creating_segment' });
+      const source = str(input.consentSource ?? '', 300, 'sumber persetujuan');
+      if (!source) throw new RequestError('Catat sumber persetujuan penerima sebelum mengimpor.');
+      const claimed = await update(version, { status: 'creating', provider_status: 'creating_segment',
+        csv_consent: { source, confirmedAt: changes.updated_at, owner, count: current.csv_recipients.length },
+      });
       let pendingVersion = claimed.version;
       try {
         const segment = await resend<{ id: string }>('/segments', key, { name: `WUUS ${id} v${version}` });

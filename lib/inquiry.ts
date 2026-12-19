@@ -17,7 +17,7 @@ const packageNames = {
   custom: 'Custom',
   enterprise: 'Enterprise',
 } as const satisfies Record<PackageId, string>;
-export type IntakeDetails = { whatsapp: string } & (
+export type IntakeDetails = { whatsapp: string; budget?: string; attribution?: { source?: string; medium?: string; campaign?: string } } & (
   | { mode: 'solution'; situation: string; problem: string; impact: string; goal: string }
   | { mode: 'quote'; packageId: PackageId; message: string }
   | { mode: 'general'; message: string }
@@ -108,7 +108,17 @@ function validateIntake(input: Record<string, unknown>, requestId: string): Inqu
 
   const contactName = intakeField(input.contactName, 'nama Anda', 120);
   const hotelName = intakeField(input.hotelName, 'nama usaha', 160, false) || contactName;
-  const notes = [INTAKE_LABELS[intake.mode], whatsapp && `WhatsApp: ${whatsapp}`, ...summary].filter(Boolean).join('\n');
+  const budget = intakeField(details.budget ?? '', 'kisaran anggaran', 100, false);
+  if (budget) intake.budget = budget;
+  if (details.attribution !== undefined) {
+    const tracking = object(details.attribution);
+    const attribution = Object.fromEntries(['source', 'medium', 'campaign'].flatMap(key => {
+      const value = intakeField(tracking[key] ?? '', 'sumber formulir', 100, false);
+      return value ? [[key, value]] : [];
+    }));
+    if (Object.keys(attribution).length) intake.attribution = attribution;
+  }
+  const notes = [INTAKE_LABELS[intake.mode], whatsapp && `WhatsApp: ${whatsapp}`, ...summary, budget && `Kisaran anggaran: ${budget}`].filter(Boolean).join('\n');
   return { requestId, contactName, hotelName, websiteUrl: '', email, notes, requestType, source: 'umkm', consent: true, intake };
 }
 

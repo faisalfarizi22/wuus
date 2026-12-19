@@ -52,6 +52,14 @@ export function UmkmInquiryForm({ mode, initialPackage }: {
     } else {
       intake = { mode, whatsapp, message: get("message") };
     }
+    const budget = get("budget");
+    if (budget) intake.budget = budget;
+    const params = new URLSearchParams(window.location.search);
+    const attribution = Object.fromEntries(["source", "medium", "campaign"].flatMap(key => {
+      const value = params.get("utm_" + key)?.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 100);
+      return value ? [[key, value]] : [];
+    }));
+    if (Object.keys(attribution).length) intake.attribution = attribution;
 
     const payload = {
       source: "umkm" as const,
@@ -149,6 +157,10 @@ export function UmkmInquiryForm({ mode, initialPackage }: {
                 <label htmlFor="intake-contact">{channel === "email" ? "Alamat email" : "Nomor WhatsApp"}</label>
                 <input key={channel} id="intake-contact" name="contact" type={channel === "email" ? "email" : "tel"} autoComplete={channel === "email" ? "email" : "tel"} maxLength={channel === "email" ? 254 : 32} required />
               </div>
+              {mode !== "general" && <div className={s.field}>
+                <label htmlFor="intake-budget">Kisaran anggaran <span className={s.optional}>(opsional)</span></label>
+                <input id="intake-budget" name="budget" maxLength={100} placeholder="Misalnya, Rp1–2 juta" />
+              </div>}
             </div>
 
             <label className={s.consent}>

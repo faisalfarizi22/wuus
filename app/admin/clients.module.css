@@ -30,11 +30,11 @@
 .header h1,.signin h1 {font:600 clamp(30px,4vw,46px)/1.12 var(--font-outfit),sans-serif;letter-spacing:-.03em}
 .header p {margin-top:8px;color:var(--admin-muted);font-size:15px;line-height:1.55}
 .clientPanel {display:grid;gap:24px;min-width:0}
-.stats {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.stats > div,.workspace,.signin,.campaignComposer,.campaignPreview {border:1px solid var(--admin-border);background:var(--admin-surface);border-radius:16px;padding:clamp(16px,2.2vw,26px);min-width:0}
-.stats > div:first-child {background:#e9eff6;border-color:#d0deec}
-.stats dt {font-size:14px;color:var(--admin-muted)}
-.stats dd {font:600 34px/1.25 var(--font-outfit),sans-serif;margin-top:6px;font-variant-numeric:tabular-nums}
+.workspace,.signin,.campaignComposer,.campaignPreview {border:1px solid var(--admin-border);background:var(--admin-surface);border-radius:16px;padding:clamp(16px,2.2vw,26px);min-width:0}
+.navCount {margin-left:auto;min-width:23px;padding:2px 5px;border-radius:8px;background:#e9eff6;color:#172b40;text-align:center;font-size:12px}
+.summaryCards {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.summaryCards button {display:grid;gap:5px;text-align:left;color:var(--admin-ink)}
+.summaryCards strong {font:600 30px/1.2 var(--font-outfit),sans-serif}
 .workspace,.signin,.editor fieldset,.add fieldset,.campaignComposer,.campaignComposer fieldset,.campaignPreview {display:grid;gap:16px}
 .workspace form fieldset,.campaignComposer fieldset {padding:0;border:0;min-width:0}
 .toolbar,.row,.pagination {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -46,6 +46,8 @@
 .filters {grid-template-columns:minmax(180px,400px) minmax(160px,224px);border-block:1px solid var(--admin-border);padding-block:16px}
 .workspace label,.signin label,.campaignComposer label {display:grid;gap:6px;font-weight:650;font-size:14px}
 .workspace :is(input,select,textarea),.signin input,.campaignComposer :is(input,textarea) {width:100%;min-height:44px;padding:10px 12px;border:1px solid #9baaba;border-radius:8px;background:white;color:var(--admin-ink);font-size:16px;font-weight:400}
+.workspace .campaignCheck {display:flex;align-items:flex-start;gap:8px}
+.workspace .campaignCheck input[type='checkbox'] {width:18px;min-height:0;height:18px;flex:none;accent-color:var(--admin-ink)}
 .workspace :is(textarea),.campaignComposer textarea {resize:vertical}
 .workspace :is(button,summary),.signin button,.campaignComposer button,.campaignReview button,.campaignTools button {min-height:44px;cursor:pointer}
 :is(.workspace,.signin,.campaignComposer,.campaignReview,.campaignTools) button {border:1px solid #9baaba;border-radius:9px;padding:9px 14px;font-size:14px;font-weight:650}
@@ -83,6 +85,7 @@
 .badge[data-state='uncertain'] {background:#fbebe8;color:#86291d}
 .clientDetails {display:grid;gap:16px;border-top:1px solid var(--admin-border);margin-top:16px;padding-top:16px}
 .clientDetails a,.campaignComposer > a {text-decoration:underline;text-underline-offset:3px}
+.clientDetails code {overflow-wrap:anywhere}
 .original {white-space:pre-wrap}
 .error,.notice {padding:12px;border-radius:8px;font-size:14px}
 .error {background:#f9e7e4;color:#80251b}
@@ -114,6 +117,11 @@
 .campaignReview .docActions {justify-content:flex-end}
 .campaignSetup {font-size:14px;color:var(--admin-muted);overflow-wrap:anywhere}
 .csvTemplate {display:inline-flex;align-items:center;gap:7px;min-height:44px;color:var(--admin-ink);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.csvPicker {display:flex;align-items:center;flex-wrap:wrap;gap:12px;position:relative;min-width:0}
+.csvPicker input[type='file'] {position:absolute;inline-size:1px;block-size:1px;min-height:0;padding:0;opacity:0}
+.csvPicker label {display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #9baaba;border-radius:8px;cursor:pointer}
+.csvPicker input:focus-visible + label {outline:3px solid var(--admin-focus);outline-offset:3px}
+.csvPicker span {overflow-wrap:anywhere;font-size:14px}
 @media(max-width:1080px) {
   .campaignLayout {grid-template-columns:1fr}
   .campaignTools .previewJump {display:inline-flex}
@@ -126,7 +134,6 @@
   .mobileLogout {display:grid;place-items:center;width:44px;height:44px;border:1px solid #536a82;border-radius:9px}
   .sections {grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
   .sidebarFooter {display:none}
-  .stats {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:530px) {
   .main {padding:22px 12px}

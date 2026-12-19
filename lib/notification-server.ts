@@ -23,11 +23,13 @@ export async function dispatchNotifications(requestId: string | null = null) {
 }
 
 export async function notificationHealth() {
+  const client = serviceClient();
   const counts: Record<string, number> = {};
   for (const status of ['pending', 'processing', 'sent', 'failed']) {
-    const result = await serviceClient().from('wuus_inquiry_notifications').select('request_id', { count: 'exact', head: true }).eq('status', status);
+    const result = await client.from('wuus_inquiry_notifications').select('request_id', { count: 'exact', head: true }).eq('status', status);
     if (result.error) throw new Error('notification_queue_unavailable');
     counts[status] = result.count ?? 0;
   }
-  return { configured: Boolean(notificationConfig(process.env)), counts };
+  const recent = await client.from('wuus_inquiry_notifications').select('request_id,status,created_at,sent_at,first_attempt_at').order('created_at', { ascending: false }).limit(10);
+  return { configured: Boolean(notificationConfig(process.env)), counts, recent: recent.data ?? [] };
 }

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowUpRight, Download, Mail, Plus, RefreshCw, Send } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
-import { campaignLengths, renderCampaign, starterCampaign, type Campaign, type CampaignAudience, type CampaignContent } from '@/lib/email-campaign';
+import { campaignLengths, campaignReportLabels, renderCampaign, starterCampaign, type Campaign, type CampaignAudience, type CampaignContent, type CampaignReportEvent, type CampaignReportPage } from '@/lib/email-campaign';
 import type { CampaignCsv } from '@/lib/campaign-csv';
 import s from './clients.module.css';
 
@@ -25,6 +25,9 @@ const labels = {
   button: 'Teks tombol',
   destination: 'Tautan tombol',
 } as const;
+const emptyCampaign: CampaignContent = {
+  name: '', subject: '', preview: '', title: '', body: '', button: '', destination: '', showExample: false,
+};
 
 type Setup = { connected: boolean; testReady: boolean; enabled: boolean; address: string | null; from: string | null };
 type Overview = { campaigns: Campaign[]; setup: Setup };
@@ -53,10 +56,13 @@ function showStatus(campaign: Campaign) {
 export function EmailCampaignPanel({ session }: { session: Session }) {
   const [overview, setOverview] = useState<Overview>();
   const [selected, setSelected] = useState<Campaign>();
-  const [content, setContent] = useState<CampaignContent>(starterCampaign);
+  const [content, setContent] = useState<CampaignContent>(emptyCampaign);
   const [csv, setCsv] = useState<{ name: string; raw: string; parsed: CampaignCsv }>();
   const [savedRecipients, setSavedRecipients] = useState<string[]>();
   const [consent, setConsent] = useState(false);
+  const [consentSource, setConsentSource] = useState('');
+  const [reportEvent, setReportEvent] = useState<CampaignReportEvent>('delivered');
+  const [report, setReport] = useState<{ count: number; remaining: boolean }>();
   const [audience, setAudience] = useState<CampaignAudience>();
   const [review, setReview] = useState(false);
   const [approved, setApproved] = useState(false);
@@ -70,7 +76,7 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
   const composerHeading = useRef<HTMLHeadingElement>(null);
   const previewHeading = useRef<HTMLHeadingElement>(null);
   const setup = overview?.setup;
-  const savedContent = selected?.content ?? starterCampaign;
+  const savedContent = selected?.content ?? emptyCampaign;
   const changed = Boolean(csv) || JSON.stringify(content) !== JSON.stringify(savedContent);
   const locked = Boolean(selected && selected.status !== 'draft');
   const reviewing = review && Boolean(audience) && selected?.status === 'prepared';
@@ -88,10 +94,12 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
 
   function select(campaign?: Campaign) {
     setSelected(campaign);
-    setContent(campaign?.content ?? { ...starterCampaign });
+    setContent(campaign?.content ?? emptyCampaign);
     setCsv(undefined);
     setSavedRecipients(undefined);
     setConsent(false);
+    setConsentSource('');
+    setReport(undefined);
     draftId.current = '';
     setReview(false);
     setApproved(false);
@@ -171,7 +179,7 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
     await perform(async () => {
       const result = await request<{ campaign?: Campaign; tested?: boolean; importing?: boolean; refreshing?: boolean }>(session, '', {
         id: selected.id, version: selected.version, action: name,
-        ...(name === 'prepare' ? { consent } : {}),
+        ...(name === 'prepare' ? { consent, consentSource } : {}),
         ...(name === 'send' && audience && approved ? {
           confirmation: 'SEND_WUUS_SUBSCRIBERS', count: audience.count, audienceFingerprint: audience.fingerprint,
         } : {}),
@@ -200,6 +208,26 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
     });
   }
 
+  async function loadReport() {
+    if (!selected) return;
+    await perform(async () => {
+      const params = new URLSearchParams({ view: 'report', id: selected.id, event: reportEvent });
+      let count = 0;
+      for (let page = 0; page < 10; page++) {
+        const result = await request<CampaignReportPage>(session, '?' + params);
+        count += result.count;
+        if (!result.hasMore) {
+          setReport({ count, remaining: false });
+          return;
+        }
+        if (!result.next || result.next === params.get('after')) throw new Error('Halaman laporan Resend belum dapat dibaca.');
+        params.set('after', result.next);
+        await new Promise(resolve => setTimeout(resolve, 550));
+      }
+      setReport({ count, remaining: true });
+    });
+  }
+
   return <div className={s.campaignPanel}>
     <div className={s.campaignTools}>
       {setup && <p className={s.campaignSetup}>
@@ -220,10 +248,13 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
       <section className={s.campaignComposer} aria-labelledby="composer-title">
         <div className={s.toolbar}>
           <h2 id="composer-title" ref={composerHeading} tabIndex={-1}>{locked ? 'Isi kampanye' : 'Susun email'}</h2>
-          <span className={s.badge} data-state={selected?.status}>{selected ? showStatus(selected) : 'Draf baru'}</span>
+          {selected && <span className={s.badge} data-state={selected.status}>{showStatus(selected)}</span>}
         </div>
         <form onSubmit={save}>
           <fieldset disabled={busy || locked}>
+            {!selected && <button type="button" className={s.control} onClick={() => {
+              if (!changed || window.confirm('Isi kolom email dengan contoh kampanye WUUS?')) setContent(starterCampaign);
+            }}>Isi dengan contoh kampanye</button>}
             <div className={s.fields}>{(Object.keys(labels) as (keyof typeof labels)[]).map(key => (
               <label key={key} className={key === 'button' || key === 'destination' ? undefined : s.campaignWide}>{labels[key]}
                 {key === 'body'
@@ -232,11 +263,11 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
               </label>
             ))}</div>
             <label className={s.campaignCheck}><input type="checkbox" checked={content.showExample} onChange={event => setContent({ ...content, showExample: event.target.checked })} /> Tampilkan pratinjau Dapur Saji</label>
-            {!locked && <label>Unggah CSV penerima<input type="file" accept=".csv,text/csv" aria-describedby="campaign-csv-help" onChange={event => {
+            {!locked && <div className={s.csvPicker}><input id="campaign-upload" type="file" accept=".csv,text/csv" aria-describedby="campaign-csv-help" onChange={event => {
               const file = event.target.files?.[0];
               event.target.value = '';
               if (file) void chooseCsv(file);
-            }} /></label>}
+            }} /><label htmlFor="campaign-upload">Pilih file CSV</label><span>{csv?.name ?? 'Belum ada file dipilih'}</span></div>}
             {!locked && <div id="campaign-csv-help" className={s.campaignSetup}>
               <p>Gunakan kolom Email. Maksimal 1.000 alamat unik per kampanye.</p>
               <a className={s.csvTemplate} href="/templates/penerima-wuus.csv" download><Download size={16} aria-hidden="true" /> Unduh template CSV</a>
@@ -253,19 +284,30 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
             {!locked && <button type="submit" className={s.primary} disabled={busy || !overview || Boolean(csv && !csv.parsed.recipients.length)}>{busy ? 'Memproses…' : 'Simpan draf'}</button>}
           </fieldset>
         </form>
-        {selected?.status === 'draft' && selected.csv_count != null && <label className={s.campaignCheck}>
+        {!selected && <p className={s.campaignSetup}>Simpan draf untuk mengirim uji ke Owner. Tinjau penerima setelah impor CSV selesai.</p>}
+        {selected?.status === 'draft' && selected.csv_count != null && <><label>Sumber persetujuan penerima
+          <input value={consentSource} maxLength={300} disabled={busy || changed} placeholder="Contoh: formulir berlangganan WUUS" onChange={event => setConsentSource(event.target.value)} />
+        </label><label className={s.campaignCheck}>
           <input type="checkbox" checked={consent} disabled={busy || changed} onChange={event => setConsent(event.target.checked)} />
           Semua alamat ini telah setuju menerima email pemasaran WUUS.
-        </label>}
+        </label></>}
         {selected && <div className={s.docActions}>
           {selected.status === 'draft' && <button type="button" disabled={busy || changed || !setup?.testReady} onClick={() => void action('test')}>Kirim uji ke Owner</button>}
-          {selected.status === 'draft' && <button type="button" disabled={busy || changed || !selected.csv_count || !consent || !setup?.enabled || !setup.connected} onClick={() => void action('prepare')}>Impor CSV ke Resend</button>}
+          {selected.status === 'draft' && <button type="button" disabled={busy || changed || !selected.csv_count || !consent || !consentSource.trim() || !setup?.enabled || !setup.connected} onClick={() => void action('prepare')}>Impor CSV ke Resend</button>}
           {selected.status === 'creating' && selected.provider_status === 'importing' && <button type="button" className={s.primary} disabled={busy || !setup?.enabled} onClick={() => void action('finishImport')}>Periksa impor</button>}
           {selected.status === 'prepared' && <button ref={reviewButton} className={s.primary} type="button" disabled={busy || !setup?.enabled || !setup.connected} onClick={() => void checkAudience()}>Tinjau penerima</button>}
           {selected.provider_id && <button type="button" disabled={busy} onClick={() => void action('refresh')}>Periksa status Resend</button>}
         </div>}
         {selected?.recipient_count != null && <p className={s.campaignSetup}>{selected.recipient_count} kontak dalam tinjauan terakhir</p>}
         {selected?.provider_id && <a className={s.control} href={`https://resend.com/broadcasts/${selected.provider_id}`} target="_blank" rel="noreferrer">Buka di Resend <ArrowUpRight size={15} aria-hidden="true" /></a>}
+        {selected?.status === 'submitted' && <div className={s.campaignComposer}>
+          <h3>Laporan kampanye</h3>
+          <label>Jenis aktivitas<select disabled={busy} value={reportEvent} onChange={event => {
+            setReportEvent(event.target.value as CampaignReportEvent); setReport(undefined);
+          }}>{Object.entries(campaignReportLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+          <button type="button" disabled={busy} onClick={() => void loadReport()}>Muat laporan Resend</button>
+          {report && <p role="status">{report.remaining ? 'Sedikitnya ' : ''}{report.count} penerima · {campaignReportLabels[reportEvent]}</p>}
+        </div>}
         {selected && !selected.provider_id && (selected.status === 'uncertain' || selected.status === 'creating' && selected.provider_status !== 'importing') &&
           <p>Periksa segmen, impor, atau draf di Resend dengan referensi <code>{selected.id}</code> sebelum membuat pengganti.</p>}
       </section>

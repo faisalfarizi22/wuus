@@ -190,7 +190,7 @@ export function ProjectDocumentEditor({ client, busy, onSave }: { client: Client
   const approved = currentApproval(docs);
   return <details className={s.documents}>
     <summary>Proposal dan dokumen proyek</summary>
-    <p>Unduh draf untuk ditinjau dan dikirim manual. Catat persetujuan, tanda tangan, dan pembayaran setelah bukti diperiksa.</p>
+    <p>Unduh dokumen untuk dikirim manual. SKP mencatat kesepakatan pekerjaan. BAP mencatat penerimaan hasil pekerjaan oleh klien.</p>
     <ol className={s.docSteps}>
       <li className={s.docStep}>
         <h4>Proposal</h4>
@@ -217,7 +217,7 @@ export function ProjectDocumentEditor({ client, busy, onSave }: { client: Client
           {acceptance.notes && <p className={s.original}>{acceptance.notes}</p>}
         </> : approved
           ? <RecordDocument action="acceptProposal" label="Persetujuan klien" refLabel="Referensi persetujuan tertulis" dateLabel="Tanggal persetujuan" {...{ busy, onSave, client, docs }} />
-          : <p>Menunggu persetujuan Owner.</p>}
+          : <p>Setujui proposal secara internal sebelum mencatat persetujuan tertulis dari klien.</p>}
       </li>
       {documentSteps.map(step => <RecordedStep key={step[0]} {...{ client, docs, step, busy, onSave }} />)}
     </ol>

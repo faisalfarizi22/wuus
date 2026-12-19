@@ -34,6 +34,8 @@ export const documentFields = {
 
 export type RecordField = keyof typeof noteFields | keyof typeof documentFields;
 export type SalesRecord = Record<RecordField, string>;
+type ContactDetails = { whatsapp: string; channel: string; service: string; budget: string };
+type ContactActivity = { at: string; action: string; stage: Stage | null };
 export const blankRecord = Object.fromEntries(
   [...Object.keys(noteFields), ...Object.keys(documentFields)].map(field => [field, '']),
 ) as SalesRecord;
@@ -49,10 +51,13 @@ export type Client = {
   notes: string | null;
   status: string;
   created_at: string;
-  sales_record: Partial<SalesRecord> & { workflow?: ProjectDocuments };
+  sales_record: Partial<SalesRecord> & {
+    workflow?: ProjectDocuments; contact?: ContactDetails; followUpOn?: string; reviewOn?: string; isTest?: boolean; activity?: ContactActivity[];
+  };
   sales_version: number;
   sales_stage: Stage | null;
   intake: IntakeDetails | null;
+  request_type?: string | null;
 };
 
 export function clientStage(client: Client): Stage {
@@ -60,11 +65,11 @@ export function clientStage(client: Client): Stage {
 }
 
 export function startInquiryReview(client: Client) {
-  if (client.source === 'manual' || client.sales_record.workflow || clientStage(client) !== 'intake') {
+  if (client.source === 'manual' || client.source === 'chat' || client.sales_record.workflow || clientStage(client) !== 'intake') {
     throw new RequestError('Permintaan ini sudah ditinjau.', 409);
   }
   const intake = client.intake?.mode === 'solution' ? client.intake : undefined;
-  const sales = { ...client.sales_record };
+  const sales = { ...client.sales_record, reviewOn: '' };
   if (intake) {
     sales.situation ||= intake.situation;
     sales.problem ||= intake.problem;
@@ -88,15 +93,46 @@ export function str(value: unknown, max: number, label: string) {
 
 export function validateClient(value: unknown) {
   const input = record(value);
+  const identity = validateContactIdentity(input);
+  const notes = str(input.notes, 2500, 'catatan kontak');
+  const requestId = str(input.requestId, 36, 'ID');
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) throw new RequestError('ID tidak valid.');
+  return { ...identity, notes, request_id: requestId, website_url: '', source: 'manual',
+    sales_record: { contact: validateContact(input) },
+  };
+}
+
+export function validateContactIdentity(input: Record<string, unknown>) {
   const name = str(input.name, 160, 'nama bisnis');
   const contact = str(input.contact, 120, 'nama kontak');
   const email = str(input.email, 254, 'email');
-  const notes = str(input.notes, 2500, 'catatan kontak');
-  const requestId = str(input.requestId, 36, 'ID');
   if (!name || !contact) throw new RequestError('Isi nama bisnis dan nama kontak.');
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new RequestError('Periksa alamat email.');
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) throw new RequestError('ID tidak valid.');
-  return { hotel_name: name, contact_name: contact, email, notes, request_id: requestId, website_url: '', source: 'manual' };
+  return { hotel_name: name, contact_name: contact, email };
+}
+
+export function validateContact(input: Record<string, unknown>): ContactDetails {
+  const whatsapp = str(input.whatsapp ?? '', 32, 'WhatsApp').replace(/[ ().-]/g, '')
+    .replace(/^0(?=8)/, '62').replace(/^([1-9])/, '+$1');
+  if (whatsapp && !/^\+[1-9]\d{7,14}$/.test(whatsapp)) throw new RequestError('Masukkan nomor WhatsApp yang valid.');
+  return {
+    whatsapp,
+    channel: str(input.channel ?? '', 100, 'asal kontak'),
+    service: str(input.service ?? '', 160, 'layanan yang diminati'),
+    budget: str(input.budget ?? '', 100, 'kisaran anggaran'),
+  };
+}
+
+export function dashboardDate(value: unknown) {
+  if (value === undefined || value === '') return '';
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new RequestError('Tanggal tidak valid.');
+  const date = new Date(value + 'T00:00:00Z');
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value) throw new RequestError('Tanggal tidak valid.');
+  return value;
+}
+
+export function contactHref(id: number | string) {
+  return '/admin?client=' + encodeURIComponent(String(id));
 }
 
 export function validateClientVersion(input: Record<string, unknown>) {

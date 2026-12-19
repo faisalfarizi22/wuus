@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { Archive, ArrowUpRight, ClipboardList, Inbox, LogOut, Mail, Users } from 'lucide-react';
+import { Archive, ArrowUpRight, ClipboardList, Inbox, LayoutDashboard, LogOut, Mail, Users } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
 import { BrandArtwork } from '@/components/marketing/brand-artwork';
 import { supabase } from '@/lib/supabase';
@@ -13,16 +13,18 @@ import { InquiryArchive } from './inquiry-archive';
 import s from './clients.module.css';
 
 const sections = {
+  summary: { label: 'Ringkasan', Icon: LayoutDashboard, description: 'Lihat pekerjaan yang menunggu perhatian dan nilai proyek berjalan.' },
   clients: { label: 'Klien dan proyek', Icon: Users, description: 'Pantau tahap proyek, catatan SPIN, dan dokumen klien.' },
   inquiries: { label: 'Permintaan masuk', Icon: ClipboardList, description: 'Tinjau permintaan dari website sebelum memulai diskusi SPIN.' },
-  inbox: { label: 'Inbox pelanggan', Icon: Inbox, description: 'Baca dan balas pesan dari chat website.' },
+  inbox: { label: 'Pesan pelanggan', Icon: Inbox, description: 'Baca dan balas pesan dari chat website.' },
   campaigns: { label: 'Kampanye email', Icon: Mail, description: 'Susun email, kirim uji coba, dan tinjau penerima sebelum mengirim ke pelanggan.' },
   archive: { label: 'Arsip formulir', Icon: Archive, description: 'Lihat riwayat formulir, status arsip, dan notifikasi email Owner.' },
 };
 type Section = keyof typeof sections;
 
-export function OwnerDashboard({ tab }: { tab?: string | string[] }) {
-  const initialSection = typeof tab === 'string' && Object.hasOwn(sections, tab) ? tab as Section : 'clients';
+export function OwnerDashboard({ tab, clientId, followUp = false }: { tab?: string | string[]; clientId?: string; followUp?: boolean }) {
+  const initialSection = clientId || followUp ? 'clients'
+    : typeof tab === 'string' && Object.hasOwn(sections, tab) ? tab as Section : 'summary';
   const [session, setSession] = useState<Session | null>();
   const [verifiedUser, setVerifiedUser] = useState('');
   const [screen, setScreen] = useState<'login' | 'forgot' | 'recovery'>('login');
@@ -134,7 +136,7 @@ export function OwnerDashboard({ tab }: { tab?: string | string[] }) {
   if (session === undefined) return <main className={s.login} role="status">Memeriksa sesi…</main>;
   const verified = Boolean(session && session.user.id === verifiedUser);
   if (session && verified && screen !== 'recovery') {
-    return <DashboardPanels key={session.user.id} {...{ session, initialSection, busy, error, notice, logout }} />;
+    return <DashboardPanels key={session.user.id + ':' + (clientId ?? '') + ':' + followUp} {...{ session, initialSection, clientId, followUp, busy, error, notice, logout }} />;
   }
 
   if (session && !verified) return <main className={s.login}>
@@ -168,18 +170,49 @@ export function OwnerDashboard({ tab }: { tab?: string | string[] }) {
   </main>;
 }
 
-function DashboardPanels({ session, initialSection, busy, error, notice, logout }: {
-  session: Session; initialSection: Section; busy: boolean; error: string; notice: string; logout: () => Promise<void>;
+type Summary = { contacts: number; inquiries: number; followUps: number; waitingChat: number | null; pipeline: Record<string, number> };
+
+function DashboardPanels({ session, initialSection, clientId, followUp, busy, error, notice, logout }: {
+  session: Session; initialSection: Section; clientId?: string; followUp: boolean; busy: boolean; error: string; notice: string; logout: () => Promise<void>;
 }) {
   const [section, setSection] = useState(initialSection);
   const [visited, setVisited] = useState<Partial<Record<Section, boolean>>>({ [initialSection]: true });
   const heading = useRef<HTMLHeadingElement>(null);
+  const [summary, setSummary] = useState<Summary>();
+  const [summaryError, setSummaryError] = useState('');
+  const [revision, setRevision] = useState(0);
+  const [target, setTarget] = useState(clientId);
+  const [due, setDue] = useState(followUp);
+  const refresh = () => setRevision(previous => previous + 1);
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch('/api/admin/summary', { cache: 'no-store', signal: controller.signal, headers: { Authorization: `Bearer ${session.access_token}` } })
+      .then(async response => {
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error);
+        if (controller.signal.aborted) return;
+        setSummary(result);
+        setSummaryError('');
+      })
+      .catch(failure => {
+        if (controller.signal.aborted) return;
+        setSummary(undefined);
+        setSummaryError(failure.message);
+      });
+    return () => controller.abort();
+  }, [session, revision, section]);
 
-  function show(next: Section) {
-    if (next === section) return;
+  function show(next: Section, id?: string, dueOnly = false) {
+    if (next === section && !id && !dueOnly && !target && !due) return;
+    setTarget(id);
+    setDue(dueOnly);
     setSection(next);
     setVisited(previous => ({ ...previous, [next]: true }));
-    window.history.replaceState(null, '', next === 'clients' ? '/admin' : '/admin?tab=' + next);
+    const params = new URLSearchParams();
+    if (id) params.set('client', id);
+    else if (next !== 'summary') params.set('tab', next);
+    if (dueOnly) params.set('followUp', 'due');
+    window.history.replaceState(null, '', params.size ? '/admin?' + params : '/admin');
     window.scrollTo(0, 0);
     window.requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
   }
@@ -193,7 +226,8 @@ function DashboardPanels({ session, initialSection, busy, error, notice, logout 
       <nav className={s.sections} aria-label="Bagian dashboard">
         {(Object.keys(sections) as Section[]).map(key => {
           const { label, Icon } = sections[key];
-          return <button key={key} type="button" aria-current={section === key ? 'page' : undefined} onClick={() => show(key)}><Icon size={18} aria-hidden="true" /> {label}</button>;
+          const count = key === 'inquiries' ? summary?.inquiries : key === 'inbox' ? summary?.waitingChat : 0;
+          return <button key={key} type="button" aria-current={section === key ? 'page' : undefined} onClick={() => show(key)}><Icon size={18} aria-hidden="true" /> {label}{Boolean(count) && <span className={s.navCount} aria-label={`${count} menunggu`}>{count}</span>}</button>;
         })}
       </nav>
       <div className={s.sidebarFooter}>
@@ -209,9 +243,22 @@ function DashboardPanels({ session, initialSection, busy, error, notice, logout 
         </header>
         {error && <p className={s.error} role="alert">{error}</p>}
         {notice && <p className={s.notice} role="status">{notice}</p>}
-        <div hidden={section !== 'clients'}>{visited.clients && <ClientDashboard session={session} active={section === 'clients'} />}</div>
-        <div hidden={section !== 'inquiries'}>{visited.inquiries && <ClientDashboard session={session} inquiries active={section === 'inquiries'} />}</div>
-        <div hidden={section !== 'inbox'}>{visited.inbox && <ChatInbox session={session} />}</div>
+        {section === 'summary' && <section className={s.workspace}>
+          <div className={s.toolbar}><h2>Perlu ditindaklanjuti</h2><button type="button" onClick={refresh}>Perbarui ringkasan</button></div>
+          {summaryError && <p className={s.error} role="alert">{summaryError}</p>}
+          <div className={s.summaryCards}>
+            <button type="button" onClick={() => show('inquiries')}><strong>{summary?.inquiries ?? '—'}</strong> Permintaan menunggu</button>
+            <button type="button" onClick={() => show('inbox')}><strong>{summary?.waitingChat ?? '—'}</strong> Pesan belum dibalas</button>
+            <button type="button" onClick={() => show('clients', undefined, true)}><strong>{summary?.followUps ?? '—'}</strong> Tindak lanjut jatuh tempo</button>
+            <button type="button" onClick={() => show('clients')}><strong>{summary?.contacts ?? '—'}</strong> Total kontak</button>
+          </div>
+          <h2>Nilai proposal dan proyek aktif</h2>
+          {summary && <p>{Object.entries(summary.pipeline).map(([currency, amount]) =>
+            new Intl.NumberFormat('id-ID', { style: 'currency', currency }).format(amount)).join(' · ') || 'Belum ada proposal atau proyek aktif.'}</p>}
+        </section>}
+        <div hidden={section !== 'clients'}>{visited.clients && <ClientDashboard key={target ?? (due ? 'due' : 'list')} session={session} active={section === 'clients'} clientId={target} due={due} onChanged={refresh} onContact={id => show('clients', id)} />}</div>
+        <div hidden={section !== 'inquiries'}>{visited.inquiries && <ClientDashboard session={session} inquiries active={section === 'inquiries'} onChanged={refresh} onContact={id => show('clients', id)} />}</div>
+        <div hidden={section !== 'inbox'}>{visited.inbox && <ChatInbox session={session} onChanged={refresh} onContact={id => show('clients', id)} />}</div>
         <div hidden={section !== 'campaigns'}>{visited.campaigns && <EmailCampaignPanel session={session} />}</div>
         <div hidden={section !== 'archive'}>{visited.archive && <InquiryArchive session={session} active={section === 'archive'} />}</div>
       </div>

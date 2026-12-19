@@ -3,7 +3,7 @@ export class ChatInputError extends Error { status = 400; }
 export const CHAT_CONSENT_VERSION = '2026-10-19';
 export const CHAT_COOKIE = 'wuus_chat';
 export type ChatMessage = { id: string; role: 'visitor' | 'team'; body: string; created_at: string; reply_to: string | null };
-export type ChatConversation = { id: string; version: number; status: 'waiting' | 'replied'; created_at: string; updated_at: string };
+export type ChatConversation = { id: string; version: number; status: 'waiting' | 'replied'; created_at: string; updated_at: string; resolved_at?: string | null };
 export type ChatThread = { conversation: ChatConversation; messages: ChatMessage[] };
 
 function record(value: unknown) {
