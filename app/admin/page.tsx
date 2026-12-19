@@ -5,5 +5,5 @@ export const metadata: Metadata = { title: 'Dashboard Owner · WUUS', robots: { 
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
   const { tab } = await searchParams;
-  return <OwnerDashboard initialSection={tab === 'inbox' ? 'inbox' : 'clients'} />;
+  return <OwnerDashboard tab={tab} />;
 }

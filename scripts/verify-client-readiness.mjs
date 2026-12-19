@@ -9,6 +9,14 @@ import { PGlite } from '@electric-sql/pglite';
 
 const database = new PGlite();
 const ownerId = '0b2e3106-11fd-470b-96f9-52953565b9df';
+const mockSegments = new Map();
+const mockImports = new Map();
+const optedOut = new Set(['optout@example.com']);
+let importReady = false;
+const mockBroadcasts = new Map();
+let sends = 0;
+let testSends = 0;
+let unconfirmedSend = false;
 const base = 'http://127.0.0.1:3110';
 let storageFailure = false;
 let tableRequests = 0;
@@ -28,10 +36,93 @@ const mock = createServer(async (request, response) => {
       return id ? reply(response, { id, aud: 'authenticated', role: 'authenticated', email: 'qa@example.com', app_metadata: {}, user_metadata: {}, created_at: new Date().toISOString() })
         : reply(response, { message: 'Invalid token', code: 'bad_jwt' }, 401);
     }
-    assert.equal(request.headers.apikey, 'qa-service-key');
-    if (storageFailure) return reply(response, { message: 'Synthetic unavailable storage' }, 503);
     let body = '';
     for await (const chunk of request) body += chunk.toString();
+    if (url.pathname.startsWith('/resend/')) {
+      assert.equal(request.headers.authorization, 'Bearer qa-broadcast-key');
+      if (url.pathname === '/resend/segments') {
+        const id = randomUUID();
+        assert.match(JSON.parse(body).name, /^WUUS [\w-]+ v\d+$/);
+        mockSegments.set(id, []);
+        return reply(response, { id }, 201);
+      }
+      if (url.pathname === '/resend/contacts/imports') {
+        const data = await new Request(url, { method: 'POST', headers: { 'Content-Type': request.headers['content-type'] }, body }).formData();
+        const [{ id: segment }] = JSON.parse(data.get('segments'));
+        assert.ok(mockSegments.has(segment));
+        assert.equal(data.get('on_conflict'), 'upsert');
+        assert.deepEqual(JSON.parse(data.get('column_map')), { email: 'email' });
+        const [header, ...uploaded] = (await data.get('file').text()).split('\r\n');
+        assert.equal(header, 'email');
+        const contacts = uploaded.map(value => {
+          const email = value.slice(1, -1);
+          return { id: randomUUID(), email, unsubscribed: optedOut.has(email) };
+        });
+        mockSegments.set(segment, contacts);
+        const id = randomUUID();
+        mockImports.set(id, { id, counts: { failed: 0 } });
+        return reply(response, { id }, 201);
+      }
+      if (url.pathname.startsWith('/resend/contacts/imports/')) {
+        const job = mockImports.get(url.pathname.split('/').at(-1));
+        assert.ok(job);
+        return reply(response, { ...job, status: importReady ? 'completed' : 'in_progress' });
+      }
+      if (url.pathname === '/resend/contacts') {
+        const data = mockSegments.get(url.searchParams.get('segment_id'));
+        assert.ok(data);
+        return reply(response, { data, has_more: false });
+      }
+      if (url.pathname === '/resend/emails') {
+        const input = JSON.parse(body);
+        assert.deepEqual(input.to, ['owner-test@example.com']);
+        assert.ok(request.headers['idempotency-key']);
+        assert.ok(input.html.includes('href="https://webuntukusaha.com/contoh"'));
+        assert.ok(!input.html.includes('{{{RESEND_UNSUBSCRIBE_URL}}}'));
+        testSends++;
+        return reply(response, { id: randomUUID() });
+      }
+      if (url.pathname === '/resend/broadcasts') {
+        const input = JSON.parse(body);
+        assert.equal(input.send, undefined);
+        assert.ok(mockSegments.has(input.segment_id));
+        assert.ok(input.html.includes('{{{RESEND_UNSUBSCRIBE_URL}}}'));
+        const id = randomUUID();
+        mockBroadcasts.set(id, { ...input, id, status: 'draft' });
+        return reply(response, { id });
+      }
+      const [id, action] = url.pathname.slice('/resend/broadcasts/'.length).split('/');
+      const draft = mockBroadcasts.get(id);
+      if (!draft) return reply(response, {}, 404);
+      if (action === 'send') {
+        sends++;
+        draft.status = 'sent';
+        if (unconfirmedSend) return reply(response, {}, 503);
+        return reply(response, { id });
+      }
+      return reply(response, draft);
+    }
+    assert.equal(request.headers.apikey, 'qa-service-key');
+    if (storageFailure) return reply(response, { message: 'Synthetic unavailable storage' }, 503);
+    if (url.pathname === '/rest/v1/wuus_email_campaigns') {
+      const id = url.searchParams.get('id')?.replace(/^eq\./, '') ?? null;
+      const version = url.searchParams.get('version')?.replace(/^eq\./, '') ?? null;
+      if (request.method === 'GET') {
+        const result = await database.query('SELECT * FROM public.wuus_email_campaigns WHERE ($1::uuid IS NULL OR id=$1) ORDER BY updated_at DESC', [id]);
+        return reply(response, result.rows);
+      }
+      const values = JSON.parse(body);
+      if (request.method === 'POST') {
+        const saved = await database.query('INSERT INTO public.wuus_email_campaigns(id,content,actor_id,csv_count,csv_recipients) VALUES($1,$2::jsonb,$3,$4,$5) RETURNING *', [values.id, JSON.stringify(values.content), values.actor_id, values.csv_count ?? null, values.csv_recipients ?? null]);
+        return reply(response, saved.rows[0], 201);
+      }
+      const columns = ['content','status','version','provider_id','provider_status','provider_segment_id','provider_from','provider_content','recipient_count','csv_count','csv_recipients','provider_import_id','actor_id','updated_at'];
+      const changes = columns.filter(key => Object.hasOwn(values, key));
+      const bindings = changes.map(key => ['content', 'provider_content'].includes(key) && values[key] ? JSON.stringify(values[key]) : values[key]);
+      const result = await database.query(`UPDATE public.wuus_email_campaigns SET ${changes.map((key, i) => key + '= $' + (i + 3)).join(', ')}
+        WHERE id=$1 AND version=$2 RETURNING *`, [id, version, ...bindings]);
+      return reply(response, result.rows);
+    }
     if (url.pathname === '/rest/v1/rpc/submit_wuus_inquiry') {
       const input = JSON.parse(body);
       const result = await database.query('SELECT public.submit_wuus_inquiry($1::uuid,$2::text,$3::jsonb) AS outcome', [input.p_request_id, input.p_network_key, JSON.stringify(input.p_payload)]);
@@ -50,6 +141,9 @@ const mock = createServer(async (request, response) => {
     if (url.pathname === '/rest/v1/hospitality_inquiries') {
       tableRequests++;
       if (request.method === 'GET') {
+        const filters = url.searchParams.get('or') ?? '';
+        const webOnly = filters.includes('source.neq.manual');
+        const stageFilter = filters.includes('sales_stage.eq.intake') ? 'open' : filters.includes('sales_stage.neq.intake') ? 'handled' : 'all';
         const offset=Number(url.searchParams.get('offset')??0),limit=Number(url.searchParams.get('limit')??101);
         const matchId = url.searchParams.get('id')?.replace(/^eq\./, '') ?? null;
         const matchVersion = url.searchParams.get('sales_version')?.replace(/^eq\./, '') ?? null;
@@ -57,7 +151,12 @@ const mock = createServer(async (request, response) => {
           sales_record,sales_version,sales_stage,request_payload->'intake' AS intake
           FROM public.hospitality_inquiries
           WHERE ($3::bigint IS NULL OR id=$3) AND ($4::int IS NULL OR sales_version=$4)
-          ORDER BY created_at DESC,id DESC LIMIT $1 OFFSET $2`,[limit,offset,matchId,matchVersion]);
+            AND (NOT $5::boolean OR source IS DISTINCT FROM 'manual')
+            AND ($6='all' OR ($6='open')=(coalesce(sales_stage,case when status='archived' then 'closed' else 'intake' end)='intake'))
+          ORDER BY created_at DESC,id DESC LIMIT $1 OFFSET $2`,[limit,offset,matchId,matchVersion,webOnly,stageFilter]);
+        if (request.headers.prefer?.includes('count=exact')) {
+          response.setHeader('Content-Range', result.rows.length ? `0-${result.rows.length - 1}/${result.rows.length}` : '*/0');
+        }
         return reply(response, result.rows);
       }
       if (request.method === 'PATCH') {
@@ -96,16 +195,32 @@ try {
   await database.exec(await readFile(new URL('../supabase/migrations/202610070002_inquiry_notifications.sql', import.meta.url), 'utf8'));
   await database.exec(await readFile(new URL('../supabase/migrations/202610070003_retire_score_tracking.sql', import.meta.url), 'utf8'));
   await database.exec(await readFile(new URL('../supabase/manual/04-sales-workspace.sql', import.meta.url), 'utf8'));
+  await database.exec(await readFile(new URL('../supabase/manual/07-email-campaigns.sql', import.meta.url), 'utf8'));
+  await database.exec('SET ROLE authenticated');
+  await assert.rejects(database.query('SELECT id FROM public.wuus_email_campaigns'), /permission denied/);
+  await database.exec('RESET ROLE');
   await new Promise(resolve => mock.listen(0, '127.0.0.1', resolve));
   const mockUrl = `http://127.0.0.1:${mock.address().port}`;
-  app = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'dev', '--port', '3110', '--hostname', '127.0.0.1'], {
+  const preload = 'data:text/javascript,' + encodeURIComponent(`
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = (input, init) => {
+      const url = String(input);
+      if (url.startsWith('https://api.resend.com/')) return originalFetch(${JSON.stringify(mockUrl + '/resend/')} + url.slice('https://api.resend.com/'.length), init);
+      return originalFetch(input, init);
+    };
+  `);
+  app = spawn(process.execPath, ['--import', preload, 'node_modules/next/dist/bin/next', 'dev', '--port', '3110', '--hostname', '127.0.0.1'], {
     cwd: process.cwd(), windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1',
       NEXT_PUBLIC_SUPABASE_URL: mockUrl, NEXT_PUBLIC_SUPABASE_ANON_KEY: 'qa-anon-key',
       SUPABASE_SERVICE_ROLE_KEY: 'qa-service-key', WUUS_ADMIN_USER_IDS: ownerId,
       WUUS_RATE_LIMIT_SECRET: 'local-qa-secret-never-use-in-production-32',
       WUUS_ALLOWED_ORIGINS: base, VERCEL: '0',
-      RESEND_API_KEY: '', WUUS_NOTIFICATION_FROM: '', WUUS_OWNER_EMAIL: '', CRON_SECRET: 'local-qa-cron-secret-never-use-in-production',
+      RESEND_API_Key: 'qa-broadcast-key', WUUS_NOTIFICATION_FROM: '', CRON_SECRET: 'local-qa-cron-secret-never-use-in-production',
+      WUUS_RESEND_BROADCAST_KEY: '',
+      WUUS_CAMPAIGN_FROM: 'hallo@webuntukusaha.com', WUUS_CAMPAIGN_ADDRESS: 'Alamat usaha sintetis, Jakarta',
+      WUUS_CAMPAIGN_SEND_ENABLED: 'true',
+      WUUS_OWNER_EMAIL: 'owner-test@example.com',
     },
   });
   app.stdout.on('data', chunk => { appOutput = (appOutput + chunk.toString()).slice(-6000); });
@@ -150,6 +265,10 @@ try {
   assert.equal(chatRedirect.status, 307);
   assert.equal(chatRedirect.headers.get('location'), '/admin?tab=inbox');
   results.push('GET /admin/chat → unified dashboard inbox');
+  const archiveRedirect = await fetch(base + '/admin/inquiries', { redirect: 'manual', signal: AbortSignal.timeout(30_000) });
+  assert.equal(archiveRedirect.status, 307);
+  assert.equal(archiveRedirect.headers.get('location'), '/admin?tab=archive');
+  results.push('GET /admin/inquiries → unified dashboard archive');
   await call('/api/admin/notifications','GET',undefined,null,401);
   await call('/api/admin/notifications','POST',undefined,'qa-other-token',403);
   await call('/api/cron/notifications','GET',undefined,'forged-token',401);
@@ -200,6 +319,15 @@ try {
   await call('/api/admin/clients', 'GET', undefined, 'qa-other-token', 403);
   assert.equal(tableRequests, clientReads);
   let project = dashboard.clients.find(client => client.intake?.mode === 'solution');
+  const openQueue = '/api/admin/clients?view=inquiries&status=open';
+  assert.equal((await call(openQueue, 'GET', undefined, 'qa-owner-token', 200)).count, 5);
+  const review = { id: String(project.id), version: project.sales_version, action: 'reviewInquiry' };
+  await call('/api/admin/clients', 'PATCH', review, 'qa-other-token', 403);
+  project = (await call('/api/admin/clients', 'PATCH', review, 'qa-owner-token', 200)).client;
+  assert.equal(project.sales_stage, 'discovery');
+  assert.equal(project.sales_record.problem, 'Status sulit dipantau');
+  assert.equal((await call(openQueue, 'GET', undefined, 'qa-owner-token', 200)).count, 4);
+  assert.equal((await call('/api/admin/clients?view=inquiries&status=handled', 'GET', undefined, 'qa-owner-token', 200)).clients[0].id, project.id);
   const date = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const docEntry = { ref: 'BUKTI-QA', on: date, notes: 'Catatan sintetis' };
   const saveDoc = async (action, data, status = 200, token = 'qa-owner-token') => {
@@ -261,6 +389,85 @@ try {
   assert.deepEqual(updated.client.sales_record.workflow, confirmedWorkflow);
   const refreshed = await call('/api/admin/clients', 'GET', undefined, 'qa-owner-token', 200);
   assert.equal(refreshed.totals.completed, 1);
+  const campaignApi = '/api/admin/campaigns';
+  const campaignContent = {
+    name: 'Contoh QA', subject: 'Contoh website', preview: 'Pratinjau', title: 'Website usaha',
+    body: 'Isi draf <b>aman</b>.', button: 'Lihat contoh', destination: 'https://webuntukusaha.com/contoh', showExample: false,
+  };
+  await call(campaignApi, 'GET', undefined, null, 401);
+  await call(campaignApi, 'GET', undefined, 'qa-other-token', 403);
+  const csvTemplate = await fetch(base + '/templates/penerima-wuus.csv', { signal: AbortSignal.timeout(10_000) });
+  assert.equal(csvTemplate.status, 200);
+  assert.equal((await csvTemplate.text()).trim(), 'Email');
+  results.push('Campaign CSV template → one Email column, no sample recipients');
+  const initialId = randomUUID();
+  await call(campaignApi, 'POST', { action: 'save', id: initialId, version: 0, content: { ...campaignContent, destination: 'https://example.com/' } }, 'qa-owner-token', 400);
+  let campaign = (await call(campaignApi, 'POST', { action: 'save', id: initialId, version: 0, content: campaignContent }, 'qa-owner-token', 201)).campaign;
+  const campaignAction = async (action, expected, extra = {}) => {
+    const result = await call(campaignApi, 'POST', { id: campaign.id, version: campaign.version, action, ...extra }, 'qa-owner-token', expected);
+    if (result.campaign) campaign = result.campaign;
+    return result;
+  };
+  await campaignAction('test', 200, { to: 'external@example.com' });
+  assert.equal(testSends, 1);
+  await campaignAction('send', 409);
+  await campaignAction('prepare', 409);
+  const csv = '\uFEFFName;Email;unsubscribed\r\n"Nama; Uji"; SUBSCRIBER@example.com;false\r\nUji;subscriber@example.com;\r\nSalah;not-an-email;\r\nBerhenti;stopped@example.com;yes\r\nOptout;optout@example.com;\r\n';
+  const inspected = await campaignAction('inspectCsv', 200, { csv });
+  assert.deepEqual(inspected.csv, {
+    recipients: ['optout@example.com', 'subscriber@example.com'], invalid: 1, duplicates: 1, unsubscribed: 1,
+  });
+  await campaignAction('save', 200, { content: campaignContent, csv });
+  assert.equal(campaign.csv_count, 2);
+  assert.deepEqual((await call(campaignApi + '?view=csv&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200)).recipients, inspected.csv.recipients);
+  await campaignAction('prepare', 400);
+  assert.equal(mockSegments.size, 0);
+  await campaignAction('prepare', 200, { consent: true });
+  assert.equal(campaign.provider_status, 'importing');
+  assert.equal((await campaignAction('finishImport', 200)).importing, true);
+  assert.equal(mockBroadcasts.size, 0);
+  importReady = true;
+  await campaignAction('finishImport', 200);
+  assert.equal(sends, 0);
+  assert.ok(mockBroadcasts.get(campaign.provider_id).html.includes('&lt;b&gt;aman&lt;/b&gt;'));
+  const { audience } = await call(campaignApi + '?view=audience&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200);
+  assert.deepEqual(audience.recipients, ['subscriber@example.com']);
+  assert.equal(audience.excluded, 1);
+  await campaignAction('send', 400);
+  const confirmSend = { confirmation: 'SEND_WUUS_SUBSCRIBERS', count: audience.count, audienceFingerprint: audience.fingerprint };
+  const mockContacts = mockSegments.get(mockBroadcasts.get(campaign.provider_id).segment_id);
+  const subscriber = mockContacts.find(contact => contact.email === 'subscriber@example.com');
+  subscriber.email = 'changed@example.com';
+  await campaignAction('send', 409, confirmSend);
+  assert.equal(sends, 0);
+  subscriber.email = 'subscriber@example.com';
+  unconfirmedSend = true;
+  const attempt = { id: campaign.id, version: campaign.version, action: 'send', ...confirmSend };
+  await campaignAction('send', 502, confirmSend);
+  await call(campaignApi, 'POST', attempt, 'qa-owner-token', 409);
+  assert.equal(sends, 1);
+  campaign = (await call(campaignApi, 'GET', undefined, 'qa-owner-token', 200)).campaigns[0];
+  assert.equal(campaign.status, 'uncertain');
+  await campaignAction('refresh', 200);
+  assert.equal(campaign.provider_status, 'sent');
+  unconfirmedSend = false;
+  assert.deepEqual((await call(campaignApi + '?view=csv&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200)).recipients, []);
+  campaign = (await call(campaignApi, 'POST', { id: randomUUID(), action: 'save', version: 0, content: campaignContent, csv }, 'qa-owner-token', 201)).campaign;
+  await campaignAction('prepare', 200, { consent: true });
+  await campaignAction('finishImport', 200);
+  assert.equal(mockSegments.size, 2);
+  const secondAudience = (await call(campaignApi + '?view=audience&id=' + campaign.id, 'GET', undefined, 'qa-owner-token', 200)).audience;
+  assert.notEqual(secondAudience.fingerprint, audience.fingerprint);
+  const confirmedAttempt = { id: campaign.id, version: campaign.version, action: 'send', ...confirmSend, audienceFingerprint: secondAudience.fingerprint };
+  const campaignRace = await Promise.all([1, 2].map(() => fetch(base + campaignApi, {
+    method: 'POST', headers: { Authorization: 'Bearer qa-owner-token', 'Content-Type': 'application/json' },
+    body: JSON.stringify(confirmedAttempt), signal: AbortSignal.timeout(30_000),
+  })));
+  assert.deepEqual(campaignRace.map(response => response.status).sort(), [200, 409]);
+  const [confirmed] = await Promise.all(campaignRace.sort((a, b) => a.status - b.status).map(response => response.json()));
+  assert.equal(confirmed.campaign.status, 'submitted');
+  assert.equal(sends, 2, 'Two parallel confirmations should add only one provider send.');
+  results.push('Concurrent campaign confirmations → one provider send');
   await call('/api/inquiries', 'POST', { ...payload, requestId: randomUUID() }, null, 429);
   assert.equal((await database.query('SELECT count(*)::int AS total FROM public.hospitality_inquiries')).rows[0].total, 5);
   assert.equal((await database.query('SELECT count(*)::int AS total FROM public.wuus_inquiry_notifications')).rows[0].total,0);

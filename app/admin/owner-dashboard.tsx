@@ -1,17 +1,28 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { Inbox, Users } from 'lucide-react';
+import { Archive, ArrowUpRight, ClipboardList, Inbox, LogOut, Mail, Users } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
+import { BrandArtwork } from '@/components/marketing/brand-artwork';
 import { supabase } from '@/lib/supabase';
 import { ChatInbox } from './chat-inbox';
 import { ClientDashboard } from './client-dashboard';
+import { EmailCampaignPanel } from './email-campaign-panel';
+import { InquiryArchive } from './inquiry-archive';
 import s from './clients.module.css';
 
-type Section = 'clients' | 'inbox';
+const sections = {
+  clients: { label: 'Klien dan proyek', Icon: Users, description: 'Pantau tahap proyek, catatan SPIN, dan dokumen klien.' },
+  inquiries: { label: 'Permintaan masuk', Icon: ClipboardList, description: 'Tinjau permintaan dari website sebelum memulai diskusi SPIN.' },
+  inbox: { label: 'Inbox pelanggan', Icon: Inbox, description: 'Baca dan balas pesan dari chat website.' },
+  campaigns: { label: 'Kampanye email', Icon: Mail, description: 'Susun email, kirim uji coba, dan tinjau penerima sebelum mengirim ke pelanggan.' },
+  archive: { label: 'Arsip formulir', Icon: Archive, description: 'Lihat riwayat formulir, status arsip, dan notifikasi email Owner.' },
+};
+type Section = keyof typeof sections;
 
-export function OwnerDashboard({ initialSection }: { initialSection: Section }) {
+export function OwnerDashboard({ tab }: { tab?: string | string[] }) {
+  const initialSection = typeof tab === 'string' && Object.hasOwn(sections, tab) ? tab as Section : 'clients';
   const [session, setSession] = useState<Session | null>();
   const [verifiedUser, setVerifiedUser] = useState('');
   const [screen, setScreen] = useState<'login' | 'forgot' | 'recovery'>('login');
@@ -120,7 +131,7 @@ export function OwnerDashboard({ initialSection }: { initialSection: Section }) 
     } finally { setBusy(false); }
   }
 
-  if (session === undefined) return <main className={s.admin} role="status">Memeriksa sesi…</main>;
+  if (session === undefined) return <main className={s.login} role="status">Memeriksa sesi…</main>;
   const verified = Boolean(session && session.user.id === verifiedUser);
   if (session && verified && screen !== 'recovery') {
     return <DashboardPanels key={session.user.id} {...{ session, initialSection, busy, error, notice, logout }} />;
@@ -128,7 +139,7 @@ export function OwnerDashboard({ initialSection }: { initialSection: Section }) 
 
   if (session && !verified) return <main className={s.login}>
     <div className={s.signin}>
-      <Link href="/">WUUS</Link>
+      <Link href="/" className={s.brand} aria-label="Beranda WUUS"><BrandArtwork /></Link>
       <h1>Akses Owner</h1>
       {error ? <p className={s.error} role="alert">{error}</p> : <p role="status">Memeriksa akses…</p>}
       <button type="button" disabled={busy} onClick={() => void logout()}>Keluar</button>
@@ -139,7 +150,7 @@ export function OwnerDashboard({ initialSection }: { initialSection: Section }) 
   const forgot = !recovering && screen === 'forgot';
   return <main className={s.login}>
     <form className={s.signin} onSubmit={authSubmit}>
-      <Link href="/">WUUS</Link>
+      <Link href="/" className={s.brand} aria-label="Beranda WUUS"><BrandArtwork /></Link>
       <h1>{recovering ? 'Buat kata sandi baru' : forgot ? 'Pulihkan akun Owner' : 'Masuk ke dashboard WUUS'}</h1>
       {forgot && <p>Masukkan email akun Owner WUUS untuk meminta tautan pemulihan.</p>}
       {!recovering && <label>Email<input name="email" type="email" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} required /></label>}
@@ -161,29 +172,49 @@ function DashboardPanels({ session, initialSection, busy, error, notice, logout 
   session: Session; initialSection: Section; busy: boolean; error: string; notice: string; logout: () => Promise<void>;
 }) {
   const [section, setSection] = useState(initialSection);
-  const [visited, setVisited] = useState({ clients: initialSection === 'clients', inbox: initialSection === 'inbox' });
+  const [visited, setVisited] = useState<Partial<Record<Section, boolean>>>({ [initialSection]: true });
+  const heading = useRef<HTMLHeadingElement>(null);
 
   function show(next: Section) {
+    if (next === section) return;
     setSection(next);
     setVisited(previous => ({ ...previous, [next]: true }));
-    window.history.replaceState(null, '', next === 'inbox' ? '/admin?tab=inbox' : '/admin');
+    window.history.replaceState(null, '', next === 'clients' ? '/admin' : '/admin?tab=' + next);
+    window.scrollTo(0, 0);
+    window.requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
   }
 
-  return <main className={s.admin}>
-    <div className={s.shell}>
-      <header className={s.header}>
-        <div><Link href="/">WUUS</Link><h1>Dashboard Owner</h1></div>
-        <button type="button" disabled={busy} onClick={() => void logout()}>Keluar</button>
-      </header>
-      {error && <p className={s.error} role="alert">{error}</p>}
-      {notice && <p className={s.notice} role="status">{notice}</p>}
+  return <div className={s.admin}>
+    <aside className={s.sidebar}>
+      <div className={s.sidebarBrand}>
+        <Link href="/admin" className={s.brand} aria-label="Dashboard WUUS"><BrandArtwork /></Link>
+        <button className={s.mobileLogout} type="button" disabled={busy} onClick={() => void logout()} aria-label="Keluar"><LogOut size={18} aria-hidden="true" /></button>
+      </div>
       <nav className={s.sections} aria-label="Bagian dashboard">
-        <button type="button" aria-current={section === 'clients' ? 'page' : undefined} onClick={() => show('clients')}><Users size={17} aria-hidden="true" /> Klien dan proyek</button>
-        <button type="button" aria-current={section === 'inbox' ? 'page' : undefined} onClick={() => show('inbox')}><Inbox size={17} aria-hidden="true" /> Inbox pelanggan</button>
+        {(Object.keys(sections) as Section[]).map(key => {
+          const { label, Icon } = sections[key];
+          return <button key={key} type="button" aria-current={section === key ? 'page' : undefined} onClick={() => show(key)}><Icon size={18} aria-hidden="true" /> {label}</button>;
+        })}
       </nav>
-      <div hidden={section !== 'clients'}>{visited.clients && <ClientDashboard session={session} />}</div>
-      <div hidden={section !== 'inbox'}>{visited.inbox && <ChatInbox session={session} />}</div>
-      <Link className={s.archiveLink} href="/admin/inquiries">Lihat arsip formulir dan notifikasi</Link>
-    </div>
-  </main>;
+      <div className={s.sidebarFooter}>
+        <Link href="/">Buka website <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        <button type="button" disabled={busy} onClick={() => void logout()}><LogOut size={16} aria-hidden="true" /> Keluar</button>
+      </div>
+    </aside>
+    <main className={s.main}>
+      <div className={s.shell}>
+        <header className={s.header}>
+          <h1 ref={heading} tabIndex={-1}>{sections[section].label}</h1>
+          <p>{sections[section].description}</p>
+        </header>
+        {error && <p className={s.error} role="alert">{error}</p>}
+        {notice && <p className={s.notice} role="status">{notice}</p>}
+        <div hidden={section !== 'clients'}>{visited.clients && <ClientDashboard session={session} active={section === 'clients'} />}</div>
+        <div hidden={section !== 'inquiries'}>{visited.inquiries && <ClientDashboard session={session} inquiries active={section === 'inquiries'} />}</div>
+        <div hidden={section !== 'inbox'}>{visited.inbox && <ChatInbox session={session} />}</div>
+        <div hidden={section !== 'campaigns'}>{visited.campaigns && <EmailCampaignPanel session={session} />}</div>
+        <div hidden={section !== 'archive'}>{visited.archive && <InquiryArchive session={session} active={section === 'archive'} />}</div>
+      </div>
+    </main>
+  </div>;
 }

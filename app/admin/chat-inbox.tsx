@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Download, MessagesSquare, RefreshCw } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import type { ChatConversation, ChatThread } from '@/lib/sales-chat';
@@ -21,6 +22,7 @@ export function ChatInbox({ session }: { session: Session }) {
   const [text, setText] = useState('');
   const [pending, setPending] = useState<Reply | null>(null);
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [page, setPage] = useState(0);
@@ -32,7 +34,10 @@ export function ChatInbox({ session }: { session: Session }) {
   }, []);
   useEffect(() => {
     let active = true;
-    void adminRequest(`/api/admin/chat?page=${page}`).then(data => { if (active) { setThreads(data.conversations); setMore(data.hasMore); setError(''); } }).catch(failure => { if (active) setError(failure instanceof Error ? failure.message : 'Inbox belum dapat diakses.'); });
+    void adminRequest(`/api/admin/chat?page=${page}`)
+      .then(data => { if (active) { setThreads(data.conversations); setMore(data.hasMore); setError(''); } })
+      .catch(failure => { if (active) setError(failure instanceof Error ? failure.message : 'Inbox belum dapat diakses.'); })
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [session, page]);
   async function load(id?: string) {
@@ -69,12 +74,58 @@ export function ChatInbox({ session }: { session: Session }) {
     const blob = new Blob([JSON.stringify({ ...thread, exportedAt: new Date().toISOString(), instruction: 'Maya: tinjau seluruh konteks. Balasan wajib memakai conversationId, replyTo pesan visitor terakhir, expectedVersion, requestId baru dan body. Tidak ada outreach atau pengiriman kanal lain.' }, null, 2)], { type: 'application/json' });
     const href = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = href; a.download = `wuus-chat-${thread.conversation.id}.json`; a.click(); URL.revokeObjectURL(href);
   }
+  function changePage(next: number) {
+    setLoading(true);
+    setThreads([]);
+    setPage(next);
+  }
+
   const last = thread?.messages.at(-1);
+  const locked = busy || loading || Boolean(pending);
   return <section className={`${s.admin} ${s.embedded}`} aria-label="Inbox pelanggan">
-    {error && <p role="alert" className={`${s.notice} ${s.error}`}>{error}</p>}{notice && <p role="status" className={s.notice}>{notice}</p>}
+    {error && <p role="alert" className={`${s.notice} ${s.error}`}>{error}</p>}
+    {notice && <p role="status" className={s.notice}>{notice}</p>}
     <div className={s.inbox}>
-      <aside className={s.threads} aria-label="Daftar percakapan"><button disabled={busy || Boolean(pending)} onClick={() => void load()}>Perbarui inbox</button>{!threads.length && <p className={s.secondary}>Belum ada percakapan pada halaman ini.</p>}{threads.map((item, index) => <button key={item.id} disabled={busy || Boolean(pending)} className={thread?.conversation.id === item.id ? s.selected : ''} onClick={() => void load(item.id)}>Percakapan {page * 50 + index + 1} · {item.status === 'waiting' ? 'Menunggu balasan' : 'Sudah dibalas'}<span>{new Date(item.updated_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', timeZoneName: 'short' })}</span></button>)}<div className={s.actions}><button disabled={!page || busy || Boolean(pending)} onClick={() => setPage(value => value - 1)}>Sebelumnya</button><button disabled={!more || busy || Boolean(pending)} onClick={() => setPage(value => value + 1)}>Berikutnya</button></div></aside>
-      <section className={s.detail} aria-label="Isi percakapan">{thread ? <><h2>Pembahasan pelanggan</h2><details className={s.guidance}><summary>Panduan balasan</summary><p>Baca seluruh percakapan. Ikuti harga dan cakupan WUUS; jangan menjanjikan hal yang belum disepakati. Maya menyiapkan jawaban saat sesi Codex aktif.</p></details><div className={s.actions}><button disabled={busy || Boolean(pending)} onClick={() => void load(thread.conversation.id)}>Perbarui percakapan</button><button onClick={exportThread}>Unduh percakapan</button></div><div className={s.messages}>{thread.messages.map(item => <article key={item.id} className={item.role === 'team' ? s.mine : s.theirs}><span>{item.role === 'visitor' ? 'Pelanggan' : 'Tim WUUS'}</span><p>{item.body}</p><time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', timeZoneName: 'short' })}</time></article>)}</div><form onSubmit={send}><label htmlFor="chat-admin-reply">Balasan tim</label><textarea id="chat-admin-reply" maxLength={2000} value={text} onChange={event => setText(event.target.value)} readOnly={Boolean(pending)} disabled={!pending && last?.role !== 'visitor'} /><p className={s.secondary}>Balasan terikat pada pesan terakhir dan versi percakapan {thread.conversation.version}. Jika ada pesan baru, periksa ulang konteksnya.</p><div className={s.actions}><span className={s.secondary}>Balasan tersimpan di website, tanpa mengirim email atau WhatsApp.</span><button disabled={busy || !text.trim() || (!pending && last?.role !== 'visitor')}>{busy ? 'Menyimpan…' : pending ? 'Periksa kiriman yang sama' : 'Kirim balasan'}</button></div></form></> : <p>Pilih percakapan untuk melihat kebutuhan pelanggan dan menyiapkan balasan.</p>}</section>
+      <aside className={s.threads} aria-label="Daftar percakapan">
+        <div className={s.inboxToolbar}>
+          <h2>Percakapan</h2>
+          <button type="button" aria-label="Perbarui inbox" title="Perbarui inbox" disabled={locked} onClick={() => void load()}><RefreshCw size={16} aria-hidden="true" /></button>
+        </div>
+        {loading && <p className={s.secondary} role="status">Memuat percakapan…</p>}
+        {!loading && !threads.length && !error && <p className={s.secondary}>Belum ada percakapan pada halaman ini.</p>}
+        {threads.map((item, index) => <button key={item.id} type="button" disabled={locked} aria-pressed={thread?.conversation.id === item.id}
+          className={thread?.conversation.id === item.id ? s.selected : ''} onClick={() => void load(item.id)}>
+          <strong>Percakapan {page * 50 + index + 1}</strong>
+          <span>{item.status === 'waiting' ? 'Menunggu balasan' : 'Sudah dibalas'}</span>
+          <span>{new Date(item.updated_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', timeZoneName: 'short' })}</span>
+        </button>)}
+        {(page > 0 || more) && <div className={s.actions}>
+          <button type="button" disabled={!page || locked} onClick={() => changePage(page - 1)}>Sebelumnya</button>
+          <button type="button" disabled={!more || locked} onClick={() => changePage(page + 1)}>Berikutnya</button>
+        </div>}
+      </aside>
+      <section className={s.detail} aria-label="Isi percakapan">{thread ? <>
+        <div className={s.inboxToolbar}>
+          <h2>Isi percakapan</h2>
+          <div className={s.inboxControls}>
+            <button type="button" aria-label="Perbarui percakapan" title="Perbarui percakapan" disabled={locked} onClick={() => void load(thread.conversation.id)}><RefreshCw size={16} aria-hidden="true" /></button>
+            <button type="button" aria-label="Unduh percakapan" title="Unduh percakapan" onClick={exportThread}><Download size={16} aria-hidden="true" /></button>
+          </div>
+        </div>
+        <div className={s.messages}>{thread.messages.map(item => <article key={item.id} className={item.role === 'team' ? s.mine : s.theirs}>
+          <span>{item.role === 'visitor' ? 'Pelanggan' : 'Tim WUUS'}</span>
+          <p>{item.body}</p>
+          <time dateTime={item.created_at}>{new Date(item.created_at).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', timeZoneName: 'short' })}</time>
+        </article>)}</div>
+        <form onSubmit={send}>
+          <label htmlFor="chat-admin-reply">Balasan tim</label>
+          <textarea id="chat-admin-reply" maxLength={2000} value={text} onChange={event => setText(event.target.value)} readOnly={Boolean(pending)} disabled={!pending && last?.role !== 'visitor'} />
+          <div className={s.actions}>
+            <span className={s.secondary}>{last?.role === 'visitor' || pending ? 'Balasan tampil di chat website.' : 'Menunggu pesan berikutnya dari pelanggan.'}</span>
+            <button disabled={busy || !text.trim() || (!pending && last?.role !== 'visitor')}>{busy ? 'Menyimpan…' : pending ? 'Periksa kiriman yang sama' : 'Kirim balasan'}</button>
+          </div>
+        </form>
+      </> : <div className={s.inboxEmpty}><MessagesSquare size={28} aria-hidden="true" /><p>{threads.length ? 'Pilih percakapan untuk membaca dan membalas pesan.' : 'Pesan dari chat website akan tampil di sini.'}</p></div>}</section>
     </div>
   </section>;
 }

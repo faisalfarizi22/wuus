@@ -1,0 +1,298 @@
+'use client';
+
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowDown, ArrowUpRight, Download, Mail, Plus, RefreshCw, Send } from 'lucide-react';
+import type { Session } from '@supabase/supabase-js';
+import { campaignLengths, renderCampaign, starterCampaign, type Campaign, type CampaignAudience, type CampaignContent } from '@/lib/email-campaign';
+import type { CampaignCsv } from '@/lib/campaign-csv';
+import s from './clients.module.css';
+
+const states = {
+  draft: 'Draf',
+  creating: 'Menyiapkan draf di Resend',
+  prepared: 'Siap ditinjau',
+  sending: 'Menunggu konfirmasi Resend',
+  submitted: 'Diterima Resend',
+  uncertain: 'Perlu diperiksa',
+} as const;
+
+const labels = {
+  name: 'Nama kampanye',
+  subject: 'Subjek',
+  preview: 'Teks pratinjau',
+  title: 'Judul email',
+  body: 'Isi email',
+  button: 'Teks tombol',
+  destination: 'Tautan tombol',
+} as const;
+
+type Setup = { connected: boolean; testReady: boolean; enabled: boolean; address: string | null; from: string | null };
+type Overview = { campaigns: Campaign[]; setup: Setup };
+const api = '/api/admin/campaigns';
+
+async function request<T>(session: Session, query = '', body?: object): Promise<T> {
+  const response = await fetch(api + query, {
+    method: body ? 'POST' : 'GET',
+    headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+    cache: 'no-store', signal: AbortSignal.timeout(65_000),
+  });
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result) throw new Error(result?.error || 'Hasil belum terkonfirmasi. Perbarui riwayat kampanye.');
+  return result as T;
+}
+
+function showStatus(campaign: Campaign) {
+  if (campaign.provider_status === 'importing') return 'Mengimpor CSV ke Resend';
+  if (campaign.provider_status === 'sent') return 'Dikirim oleh Resend';
+  if (campaign.provider_status === 'failed') return 'Gagal di Resend';
+  if (campaign.provider_status === 'canceled' || campaign.provider_status === 'cancelled') return 'Dibatalkan di Resend';
+  return states[campaign.status];
+}
+
+export function EmailCampaignPanel({ session }: { session: Session }) {
+  const [overview, setOverview] = useState<Overview>();
+  const [selected, setSelected] = useState<Campaign>();
+  const [content, setContent] = useState<CampaignContent>(starterCampaign);
+  const [csv, setCsv] = useState<{ name: string; raw: string; parsed: CampaignCsv }>();
+  const [savedRecipients, setSavedRecipients] = useState<string[]>();
+  const [consent, setConsent] = useState(false);
+  const [audience, setAudience] = useState<CampaignAudience>();
+  const [review, setReview] = useState(false);
+  const [approved, setApproved] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const draftId = useRef('');
+  const running = useRef(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const reviewButton = useRef<HTMLButtonElement>(null);
+  const composerHeading = useRef<HTMLHeadingElement>(null);
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+  const setup = overview?.setup;
+  const savedContent = selected?.content ?? starterCampaign;
+  const changed = Boolean(csv) || JSON.stringify(content) !== JSON.stringify(savedContent);
+  const locked = Boolean(selected && selected.status !== 'draft');
+  const reviewing = review && Boolean(audience) && selected?.status === 'prepared';
+
+  useEffect(() => {
+    if (reviewing && dialog.current && !dialog.current.open) dialog.current.showModal();
+  }, [reviewing]);
+
+  useEffect(() => {
+    let active = true;
+    request<Overview>(session).then(result => { if (active) setOverview(result); })
+      .catch(cause => { if (active) setError(cause.message); });
+    return () => { active = false; };
+  }, [session]);
+
+  function select(campaign?: Campaign) {
+    setSelected(campaign);
+    setContent(campaign?.content ?? { ...starterCampaign });
+    setCsv(undefined);
+    setSavedRecipients(undefined);
+    setConsent(false);
+    draftId.current = '';
+    setReview(false);
+    setApproved(false);
+    setError('');
+    setNotice('');
+    composerHeading.current?.focus();
+  }
+
+  function dismissReview() {
+    dialog.current?.close();
+    setReview(false);
+    setApproved(false);
+    reviewButton.current?.focus();
+  }
+
+  function track(campaign: Campaign) {
+    setSelected(campaign);
+    setContent(campaign.content);
+    setOverview(previous => previous && ({
+      ...previous, campaigns: [campaign, ...previous.campaigns.filter(row => row.id !== campaign.id)],
+    }));
+  }
+
+  async function perform(task: () => Promise<void>) {
+    if (running.current) return;
+    running.current = true;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try { await task(); }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Kampanye belum dapat diproses.'); }
+    finally { running.current = false; setBusy(false); }
+  }
+
+  async function reload() {
+    const result = await request<Overview>(session);
+    setOverview(result);
+    const latest = result.campaigns.find(row => row.id === (selected?.id ?? draftId.current));
+    if (latest && (!changed || latest.status !== 'draft' || !selected)) {
+      setSelected(latest);
+      setContent(latest.content);
+    }
+  }
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    await perform(async () => {
+      draftId.current ||= crypto.randomUUID();
+      const saved = await request<{ campaign: Campaign }>(session, '', {
+        action: 'save', id: selected?.id ?? draftId.current, version: selected?.version ?? 0, content,
+        ...(csv ? { csv: csv.raw } : {}),
+      });
+      track(saved.campaign);
+      if (csv) setSavedRecipients(csv.parsed.recipients);
+      setCsv(undefined);
+      setConsent(false);
+      setNotice('Draf tersimpan.');
+    });
+  }
+
+  async function chooseCsv(file: File) {
+    setCsv(undefined);
+    setConsent(false);
+    await perform(async () => {
+      if (file.size > 256 * 1024) throw new Error('Ukuran CSV maksimal 256 KB.');
+      const bytes = await file.arrayBuffer();
+      let raw: string;
+      try { raw = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+      catch { throw new Error('File harus menggunakan format CSV UTF-8. Simpan ulang dari Excel atau Google Sheets.'); }
+      const checked = await request<{ csv: CampaignCsv }>(session, '', { action: 'inspectCsv', csv: raw });
+      setCsv({ name: file.name, raw, parsed: checked.csv });
+    });
+  }
+
+  async function action(name: 'test' | 'prepare' | 'finishImport' | 'send' | 'refresh') {
+    if (!selected) return;
+    await perform(async () => {
+      const result = await request<{ campaign?: Campaign; tested?: boolean; importing?: boolean; refreshing?: boolean }>(session, '', {
+        id: selected.id, version: selected.version, action: name,
+        ...(name === 'prepare' ? { consent } : {}),
+        ...(name === 'send' && audience && approved ? {
+          confirmation: 'SEND_WUUS_SUBSCRIBERS', count: audience.count, audienceFingerprint: audience.fingerprint,
+        } : {}),
+      });
+      if (result.campaign) track(result.campaign);
+      if (result.tested) setNotice('Uji diterima Resend. Periksa inbox internal Owner.');
+      if (name === 'prepare' || result.importing) setNotice('Resend sedang mengimpor daftar. Pilih Periksa impor untuk melanjutkan.');
+      if (name === 'finishImport' && result.campaign) setNotice('Daftar berhasil diperiksa. Anda bisa meninjau penerima sebelum mengirim.');
+      if (result.refreshing) setNotice('Resend masih memproses pengiriman.');
+      if (name === 'send') {
+        setReview(false);
+        setNotice('Resend menerima permintaan kirim. Perbarui status untuk melihat perkembangan.');
+        requestAnimationFrame(() => composerHeading.current?.focus());
+      }
+    });
+  }
+
+  async function checkAudience() {
+    if (!selected) return;
+    await perform(async () => {
+      setApproved(false);
+      setAudience(undefined);
+      const result = await request<{ audience: CampaignAudience }>(session, '?view=audience&id=' + selected.id);
+      setAudience(result.audience);
+      setReview(true);
+    });
+  }
+
+  return <div className={s.campaignPanel}>
+    <div className={s.campaignTools}>
+      {setup && <p className={s.campaignSetup}>
+        {!setup.connected ? 'Lengkapi API, pengirim, dan alamat usaha untuk mengirim kampanye.'
+          : setup.enabled ? <>Pengirim <strong>{setup.from}</strong></>
+          : 'Pengiriman kampanye dijeda.'}
+      </p>}
+      <div className={s.docActions}>
+        <button type="button" disabled={busy} onClick={() => void perform(reload)}><RefreshCw size={16} aria-hidden="true" /> Perbarui</button>
+        <button type="button" disabled={busy} onClick={() => { if (!changed || window.confirm('Tinggalkan perubahan draf yang belum disimpan?')) select(); }}><Plus size={16} aria-hidden="true" /> Draf baru</button>
+        <button className={s.previewJump} type="button" onClick={() => previewHeading.current?.focus()}><ArrowDown size={16} aria-hidden="true" /> Pratinjau</button>
+      </div>
+    </div>
+    {!overview && !error && <p role="status">Memuat kampanye…</p>}
+    {error && !reviewing && <p className={s.error} role="alert">{error}</p>}
+    {notice && <p className={s.notice} role="status">{notice}</p>}
+    <div className={s.campaignLayout}>
+      <section className={s.campaignComposer} aria-labelledby="composer-title">
+        <div className={s.toolbar}>
+          <h2 id="composer-title" ref={composerHeading} tabIndex={-1}>{locked ? 'Isi kampanye' : 'Susun email'}</h2>
+          <span className={s.badge} data-state={selected?.status}>{selected ? showStatus(selected) : 'Draf baru'}</span>
+        </div>
+        <form onSubmit={save}>
+          <fieldset disabled={busy || locked}>
+            <div className={s.fields}>{(Object.keys(labels) as (keyof typeof labels)[]).map(key => (
+              <label key={key} className={key === 'button' || key === 'destination' ? undefined : s.campaignWide}>{labels[key]}
+                {key === 'body'
+                  ? <textarea rows={7} maxLength={campaignLengths[key]} value={content[key]} required onChange={event => setContent({ ...content, [key]: event.target.value })} />
+                  : <input type={key === 'destination' ? 'url' : 'text'} maxLength={campaignLengths[key]} value={content[key]} required={key !== 'preview'} onChange={event => setContent({ ...content, [key]: event.target.value })} />}
+              </label>
+            ))}</div>
+            <label className={s.campaignCheck}><input type="checkbox" checked={content.showExample} onChange={event => setContent({ ...content, showExample: event.target.checked })} /> Tampilkan pratinjau Dapur Saji</label>
+            {!locked && <label>Unggah CSV penerima<input type="file" accept=".csv,text/csv" aria-describedby="campaign-csv-help" onChange={event => {
+              const file = event.target.files?.[0];
+              event.target.value = '';
+              if (file) void chooseCsv(file);
+            }} /></label>}
+            {!locked && <div id="campaign-csv-help" className={s.campaignSetup}>
+              <p>Gunakan kolom Email. Maksimal 1.000 alamat unik per kampanye.</p>
+              <a className={s.csvTemplate} href="/templates/penerima-wuus.csv" download><Download size={16} aria-hidden="true" /> Unduh template CSV</a>
+            </div>}
+            {csv && <p className={s.campaignSetup} role="status">{csv.name} · {csv.parsed.recipients.length} alamat siap disimpan · {csv.parsed.duplicates} duplikat · {csv.parsed.invalid} baris tidak valid · {csv.parsed.unsubscribed} berhenti berlangganan</p>}
+            {!csv && selected?.csv_count != null && <p className={s.campaignSetup}>{selected.csv_count} alamat dari CSV</p>}
+            {(csv?.parsed.recipients ?? savedRecipients)?.length ? <details>
+              <summary>Lihat alamat dari CSV</summary>
+              <ul className={s.campaignRecipients}>{(csv?.parsed.recipients ?? savedRecipients)?.map(email => <li key={email}>{email}</li>)}</ul>
+            </details> : !locked && selected?.csv_count && !csv && <button type="button" className={s.control} onClick={() => void perform(async () => {
+              const result = await request<{ recipients: string[] }>(session, '?view=csv&id=' + selected.id);
+              setSavedRecipients(result.recipients);
+            })}>Lihat CSV tersimpan</button>}
+            {!locked && <button type="submit" className={s.primary} disabled={busy || !overview || Boolean(csv && !csv.parsed.recipients.length)}>{busy ? 'Memproses…' : 'Simpan draf'}</button>}
+          </fieldset>
+        </form>
+        {selected?.status === 'draft' && selected.csv_count != null && <label className={s.campaignCheck}>
+          <input type="checkbox" checked={consent} disabled={busy || changed} onChange={event => setConsent(event.target.checked)} />
+          Semua alamat ini telah setuju menerima email pemasaran WUUS.
+        </label>}
+        {selected && <div className={s.docActions}>
+          {selected.status === 'draft' && <button type="button" disabled={busy || changed || !setup?.testReady} onClick={() => void action('test')}>Kirim uji ke Owner</button>}
+          {selected.status === 'draft' && <button type="button" disabled={busy || changed || !selected.csv_count || !consent || !setup?.enabled || !setup.connected} onClick={() => void action('prepare')}>Impor CSV ke Resend</button>}
+          {selected.status === 'creating' && selected.provider_status === 'importing' && <button type="button" className={s.primary} disabled={busy || !setup?.enabled} onClick={() => void action('finishImport')}>Periksa impor</button>}
+          {selected.status === 'prepared' && <button ref={reviewButton} className={s.primary} type="button" disabled={busy || !setup?.enabled || !setup.connected} onClick={() => void checkAudience()}>Tinjau penerima</button>}
+          {selected.provider_id && <button type="button" disabled={busy} onClick={() => void action('refresh')}>Periksa status Resend</button>}
+        </div>}
+        {selected?.recipient_count != null && <p className={s.campaignSetup}>{selected.recipient_count} kontak dalam tinjauan terakhir</p>}
+        {selected?.provider_id && <a className={s.control} href={`https://resend.com/broadcasts/${selected.provider_id}`} target="_blank" rel="noreferrer">Buka di Resend <ArrowUpRight size={15} aria-hidden="true" /></a>}
+        {selected && !selected.provider_id && (selected.status === 'uncertain' || selected.status === 'creating' && selected.provider_status !== 'importing') &&
+          <p>Periksa segmen, impor, atau draf di Resend dengan referensi <code>{selected.id}</code> sebelum membuat pengganti.</p>}
+      </section>
+      <section className={s.campaignPreview} aria-labelledby="preview-title">
+        <h2 id="preview-title" ref={previewHeading} tabIndex={-1}>Pratinjau email</h2>
+        <iframe title="Pratinjau email kampanye" sandbox="" srcDoc={renderCampaign(content, setup?.address ?? '', 'preview')} />
+      </section>
+    </div>
+    {reviewing && audience && <dialog ref={dialog} className={s.campaignReview} role="alertdialog" aria-labelledby="campaign-review" aria-describedby="campaign-count" onCancel={event => { event.preventDefault(); if (!busy) dismissReview(); }}>
+      <h2 id="campaign-review">Konfirmasi pengiriman</h2>
+      <p id="campaign-count"><strong>{audience.count} kontak aktif</strong> untuk kampanye ini. {audience.excluded > 0 && <>{audience.excluded} alamat yang berhenti berlangganan sudah dikeluarkan. </>}Resend akan mengecualikan alamat yang diblokir.</p>
+      {audience.recipients.length > 0 && <details><summary>Lihat daftar alamat</summary><ul className={s.campaignRecipients}>{audience.recipients.map(email => <li key={email}>{email}</li>)}</ul></details>}
+      <label className={s.campaignCheck}><input type="checkbox" checked={approved} onChange={event => setApproved(event.target.checked)} disabled={busy || !audience.count} /> Saya sudah memeriksa isi dan daftar pelanggan yang setuju menerima email WUUS.</label>
+      {error && <p className={s.error} role="alert">{error}</p>}
+      <div className={s.docActions}>
+        <button type="button" autoFocus disabled={busy} onClick={dismissReview}>Kembali</button>
+        <button type="button" className={s.primary} disabled={busy || !approved || !audience.count || !setup?.enabled || Boolean(error)} onClick={() => void action('send')}><Send size={16} aria-hidden="true" /> {busy ? 'Memproses…' : 'Kirim sekarang'}</button>
+      </div>
+    </dialog>}
+    <section className={s.campaignComposer} aria-labelledby="history-title">
+      <div className={s.toolbar}><h2 id="history-title">Riwayat kampanye</h2></div>
+      {overview?.campaigns.length === 0 && <div className={s.empty}><Mail size={24} aria-hidden="true" /><p>Belum ada kampanye tersimpan.</p></div>}
+      {overview?.campaigns.map(campaign => <button className={s.campaignHistory} key={campaign.id} type="button"
+        aria-pressed={selected?.id === campaign.id} disabled={busy}
+        onClick={() => { if (!changed || window.confirm('Tinggalkan perubahan draf yang belum disimpan?')) select(campaign); }}>
+        <span>{campaign.content.name}</span><span className={s.badge} data-state={campaign.status}>{showStatus(campaign)}</span>
+      </button>)}
+    </section>
+  </div>;
+}

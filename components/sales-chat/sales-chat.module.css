@@ -30,6 +30,20 @@
 .admin{min-height:100vh;background:var(--cream);padding:clamp(20px,4vw,48px)}
 .admin.embedded{min-height:0;padding:0;background:transparent}
 .embedded .inbox{border:1px solid var(--line)}
+.embedded .inbox{max-width:none;grid-template-columns:minmax(220px,30%) minmax(0,1fr)}
+.embedded .threads{background:#f8fafb}
+.embedded .threads > button{min-height:44px;border:1px solid var(--line);overflow-wrap:anywhere}
+.embedded .threads > button:hover:not(:disabled){background:#edf3f8}
+.inboxToolbar,.inboxControls{display:flex;align-items:center;gap:8px}
+.inboxToolbar{justify-content:space-between;flex-wrap:wrap}
+.inboxToolbar h2{font:600 19px/1.2 var(--font-outfit),sans-serif;margin:0}
+.embedded .inboxToolbar button{display:grid;place-items:center;width:44px;height:44px;padding:0}
+.embedded .detail{display:flex;flex-direction:column;gap:16px}
+.embedded .detail form{margin-top:auto}
+.embedded .detail label{font-weight:650;font-size:14px}
+.embedded .detail .actions{flex-wrap:wrap}
+.inboxEmpty{flex:1;min-height:180px;display:grid;align-content:center;justify-items:center;text-align:center;gap:10px;color:var(--muted)}
+@media(max-width:680px){.embedded .inbox{grid-template-columns:1fr}}
 .adminHeader{display:flex;gap:16px;justify-content:space-between;align-items:center;max-width:1200px;margin:0 auto 28px}.adminHeader h1{font-size:28px;margin:5px 0}.adminHeader p{margin:0;color:var(--muted);font-size:14px}.admin button{border:1px solid #aab7c4;border-radius:8px;padding:10px 14px;background:white;color:var(--ink)}
 .login{width:min(420px,100%);margin:10vh auto;background:white;padding:28px;border-radius:16px}.login label{display:block;margin:16px 0}.login input{margin-top:6px}.login h1{font-size:24px;margin:16px 0}.login p{font-size:14px;color:var(--muted)}
 .inbox{display:grid;grid-template-columns:280px 1fr;max-width:1200px;margin:auto;background:white;border-radius:16px;overflow:hidden;min-height:500px}.threads{border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:8px}.threads button{text-align:left;font-size:13px;border-color:transparent}.threads .selected{background:#e9f0f7;border-color:#aab7c4}.threads span{display:block;font-size:12px;color:var(--muted);margin-top:4px}.detail{padding:24px;min-width:0}.detail h2{font-size:20px;margin:0 0 8px}.detail form{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}.detail textarea{min-height:130px;margin-top:8px}.detail .messages{padding:8px 0;max-height:50vh}.detail .actions button{background:var(--ink);color:white}.notice{max-width:1200px;margin:0 auto 16px;font-size:14px}

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { ClipboardList, Plus, Users } from 'lucide-react';
+import { Check, ChevronDown, ClipboardList, Plus, RefreshCw, Users } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
 import { blankRecord, clientStage, documentFields, noteFields, stages, type Client, type RecordField, type Stage } from '@/lib/client-workspace';
 import { hasLegacyMilestones, type DocumentAction } from '@/lib/client-documents';
@@ -12,8 +12,13 @@ type ClientList = { clients: Client[]; totals: Partial<Record<Stage, number>>; c
 const emptyList: ClientList = { clients: [], totals: {}, count: 0, hasMore: false };
 const dateFormat = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium' });
 
-async function request(session: Session, method = 'GET', page = 0, body?: object) {
-  const response = await fetch('/api/admin/clients?page=' + page, {
+async function request(session: Session, method = 'GET', page = 0, body?: object, inquiryStatus?: string) {
+  const params = new URLSearchParams({ page: String(page) });
+  if (inquiryStatus) {
+    params.set('view', 'inquiries');
+    params.set('status', inquiryStatus);
+  }
+  const response = await fetch('/api/admin/clients?' + params, {
     method, cache: 'no-store', signal: AbortSignal.timeout(45_000),
     headers: { Authorization: 'Bearer ' + session.access_token, 'Content-Type': 'application/json' },
     body: body ? JSON.stringify(body) : undefined,
@@ -118,15 +123,16 @@ function ManualClient({ busy, onSave }: { busy: boolean; onSave: (body: object) 
   </details>;
 }
 
-export function ClientDashboard({ session }: { session: Session }) {
+export function ClientDashboard({ session, inquiries = false, active = true }: { session: Session; inquiries?: boolean; active?: boolean }) {
   const [list, setList] = useState<ClientList>(emptyList);
   const [selected, setSelected] = useState<string>();
   const [page, setPage] = useState(0);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Stage | ''>('');
+  const [inquiryStatus, setInquiryStatus] = useState('open');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const requestVersion = useRef(0);
   const writing = useRef(false);
@@ -142,19 +148,20 @@ export function ClientDashboard({ session }: { session: Session }) {
     setError('');
     if (!keepNotice) setNotice('');
     try {
-      const result: ClientList = await request(current, 'GET', target);
+      const result: ClientList = await request(current, 'GET', target, undefined, inquiries ? inquiryStatus : undefined);
       if (mounted.current && version === requestVersion.current) setList(result);
     } catch (failure) {
       if (mounted.current && version === requestVersion.current) setError(errorMessage(failure));
     } finally {
       if (mounted.current && version === requestVersion.current) setLoading(false);
     }
-  }, []);
+  }, [inquiries, inquiryStatus]);
 
   useEffect(() => {
+    if (!active) return;
     const scheduled = window.setTimeout(() => { void load(session, page); }, 0);
     return () => window.clearTimeout(scheduled);
-  }, [session, page, load]);
+  }, [session, page, load, active]);
 
   async function write(method: 'POST' | 'PATCH', body: object) {
     if (writing.current) return;
@@ -170,7 +177,7 @@ export function ClientDashboard({ session }: { session: Session }) {
           client.id === result.client.id ? result.client : client,
         ) }));
       }
-      setNotice(method === 'POST' ? 'Kontak tersimpan.' : 'Catatan tersimpan.');
+      setNotice('action' in body && body.action === 'reviewInquiry' ? 'Permintaan masuk tahap diskusi SPIN. Buka tab Klien dan proyek untuk melanjutkan.' : method === 'POST' ? 'Kontak tersimpan.' : 'Catatan tersimpan.');
       if (method === 'POST' && page !== 0) setPage(0);
       else await load(session, page, true);
       return result.client;
@@ -189,30 +196,43 @@ export function ClientDashboard({ session }: { session: Session }) {
     ['Selesai', list.totals.completed ?? 0],
   ] as const;
 
-  return <section className={s.clientPanel} aria-label="Klien dan proyek">
-      <dl className={s.stats}>{cards.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{loading || error && list.count === 0 ? '—' : value}</dd></div>)}</dl>
-      <section className={s.workspace} aria-labelledby="client-list-title">
-        <div className={s.toolbar}><h2 id="client-list-title"><Users size={22} aria-hidden="true" /> Kontak</h2><button type="button" disabled={busy || loading} onClick={() => load(session, page)}>Perbarui daftar</button></div>
-        <ManualClient busy={busy || loading} onSave={async body => Boolean(await write('POST', body))}/>
+  const heading = inquiries ? 'Antrean permintaan' : 'Daftar kontak';
+  const headingId = inquiries ? 'incoming-list-title' : 'client-list-title';
+  return <section className={s.clientPanel} aria-label={inquiries ? heading : 'Klien dan proyek'}>
+      {!inquiries && <dl className={s.stats}>{cards.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{loading || error && list.count === 0 ? '—' : value}</dd></div>)}</dl>}
+      <section className={s.workspace} aria-labelledby={headingId}>
+        <div className={s.toolbar}>
+          <h2 id={headingId}>{heading}</h2>
+          <button className={s.control} type="button" disabled={busy || loading} onClick={() => load(session, page)}><RefreshCw size={16} aria-hidden="true" /> Perbarui</button>
+        </div>
+        {!inquiries && <ManualClient busy={busy || loading} onSave={async body => Boolean(await write('POST', body))}/>}
         <div className={s.filters}>
           <label>Cari di halaman ini<input value={query} onChange={event => setQuery(event.target.value)} placeholder="Bisnis, kontak, atau nomor referensi" /></label>
-          <label>Tahap<select value={filter} onChange={event => setFilter(event.target.value as Stage | '')}>
+          {inquiries ? <label>Status tinjauan<select value={inquiryStatus} disabled={busy || loading}
+            onChange={event => { setInquiryStatus(event.target.value); setPage(0); setSelected(undefined); }}>
+            <option value="open">Menunggu tinjauan</option><option value="handled">Sudah ditangani</option><option value="all">Semua permintaan</option>
+          </select></label> : <label>Tahap<select value={filter} onChange={event => setFilter(event.target.value as Stage | '')}>
             <option value="">Semua tahap</option>{Object.entries(stages).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-          </select></label>
+          </select></label>}
         </div>
         {error && <p className={s.error} role="alert">{error}</p>}
         {notice && <p className={s.notice} role="status">{notice}</p>}
-        {loading && <p role="status">Memuat daftar…</p>}
-        {!loading && !error && !displayed.length && <p>{query || filter ? 'Tidak ada kontak yang cocok di halaman ini.' : 'Belum ada kontak di halaman ini.'}</p>}
+        {loading && <p className={s.empty} role="status">Memuat daftar…</p>}
+        {!loading && !error && !displayed.length && <div className={s.empty}>
+          {inquiries ? <ClipboardList size={24} aria-hidden="true" /> : <Users size={24} aria-hidden="true" />}
+          <h3>{query || filter ? 'Tidak ada hasil di halaman ini' : inquiries ? 'Belum ada permintaan di antrean ini' : 'Belum ada kontak di halaman ini'}</h3>
+          {(query || filter) && <p>Coba kata kunci atau tahap lain.</p>}
+        </div>}
+        <div className={s.clientList} aria-busy={loading}>
         {displayed.map(client => {
           const id = String(client.id);
           const open = id === selected;
           return <article key={id} className={s.client}>
             <div className={s.row}>
               <div><h3>{client.hotel_name}</h3><p>{client.contact_name} · {dateFormat.format(new Date(client.created_at))}</p></div>
-              <span>{stages[clientStage(client)]}</span>
-              <button type="button" aria-expanded={open} onClick={() => { setSelected(open ? undefined : id); setError(''); setNotice(''); }} disabled={busy}>
-                <ClipboardList size={17} aria-hidden="true" /> {open ? 'Tutup' : 'Buka catatan'}
+              <span className={s.badge} data-state={clientStage(client)}>{stages[clientStage(client)]}</span>
+              <button className={s.control} type="button" aria-expanded={open} onClick={() => { setSelected(open ? undefined : id); setError(''); setNotice(''); }} disabled={busy}>
+                {open ? 'Tutup' : inquiries ? 'Tinjau' : 'Buka catatan'} <ChevronDown size={16} aria-hidden="true" />
               </button>
             </div>
             {open && <div className={s.clientDetails}>
@@ -221,10 +241,16 @@ export function ClientDashboard({ session }: { session: Session }) {
               </p>
               {client.intake && client.request_id && <p>Nomor referensi <code>{client.request_id}</code></p>}
               {client.notes && <p className={s.original}>{client.notes}</p>}
-              <ClientEditor key={id} client={client} busy={busy} onSave={body => write('PATCH', body)} />
+              {inquiries ? <>
+                {clientStage(client) === 'intake' && !client.sales_record.workflow && <div className={s.docActions}>
+                  <button type="button" className={s.primary} disabled={busy || loading}
+                    onClick={() => void write('PATCH', { id, version: client.sales_version, action: 'reviewInquiry' })}><Check size={16} aria-hidden="true" /> Mulai diskusi SPIN</button>
+                </div>}
+              </> : <ClientEditor key={id} client={client} busy={busy} onSave={body => write('PATCH', body)} />}
             </div>}
           </article>;
         })}
+        </div>
         <div className={s.pagination}>
           <button type="button" disabled={!page || loading || busy} onClick={() => { setSelected(undefined); setPage(page - 1); }}>Sebelumnya</button>
           <span>Halaman {page + 1}</span>

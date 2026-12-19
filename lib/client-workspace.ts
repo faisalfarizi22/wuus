@@ -59,6 +59,21 @@ export function clientStage(client: Client): Stage {
   return client.sales_stage ?? (client.status === 'archived' ? 'closed' : 'intake');
 }
 
+export function startInquiryReview(client: Client) {
+  if (client.source === 'manual' || client.sales_record.workflow || clientStage(client) !== 'intake') {
+    throw new RequestError('Permintaan ini sudah ditinjau.', 409);
+  }
+  const intake = client.intake?.mode === 'solution' ? client.intake : undefined;
+  const sales = { ...client.sales_record };
+  if (intake) {
+    sales.situation ||= intake.situation;
+    sales.problem ||= intake.problem;
+    sales.implication ||= intake.impact;
+    sales.need ||= intake.goal;
+  }
+  return { stage: 'discovery' as const, sales };
+}
+
 export function record(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new RequestError('Data tidak valid.');
   return value as Record<string, unknown>;

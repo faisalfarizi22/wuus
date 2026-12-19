@@ -1,6 +1,6 @@
 import { jsonResponse, readJson, RequestError } from '@/lib/inquiry';
 import { requireOwner, serviceClient } from '@/lib/inquiry-server';
-import { record, validateClient, validateClientVersion, validateSalesNotes, validateSalesUpdate, type Client } from '@/lib/client-workspace';
+import { record, startInquiryReview, validateClient, validateClientVersion, validateSalesNotes, validateSalesUpdate, type Client } from '@/lib/client-workspace';
 import { applyDocumentCommand, hasLegacyMilestones, validateDocumentCommand } from '@/lib/client-documents';
 
 const fields = 'id,request_id,hotel_name,contact_name,email,website_url,source,notes,status,created_at,sales_record,sales_version,sales_stage,intake:request_payload->intake';
@@ -13,10 +13,23 @@ function failed(error: unknown) {
 export async function GET(request: Request) {
   try {
     await requireOwner(request);
-    const raw = new URL(request.url).searchParams.get('page') ?? '0';
+    const params = new URL(request.url).searchParams;
+    const raw = params.get('page') ?? '0';
     if (!/^\d{1,5}$/.test(raw)) throw new RequestError('Halaman tidak valid.');
     const page = Number(raw);
     const db = serviceClient();
+    if (params.get('view') === 'inquiries') {
+      const status = params.get('status') ?? 'open';
+      if (!['open', 'handled', 'all'].includes(status)) throw new RequestError('Filter inquiry tidak valid.');
+      const webSource = 'or(source.is.null,source.neq.manual)';
+      const stage = status === 'open' ? 'or(sales_stage.eq.intake,and(sales_stage.is.null,status.neq.archived))'
+        : status === 'handled' ? 'or(sales_stage.neq.intake,and(sales_stage.is.null,status.eq.archived))' : undefined;
+      const query = db.from('hospitality_inquiries').select(fields, { count: 'exact' })
+        .or(stage ? `and(${webSource},${stage})` : 'source.is.null,source.neq.manual');
+      const { data, error, count } = await query.order('created_at', { ascending: false }).order('id', { ascending: false }).range(page * 50, page * 50 + 49);
+      if (error || count === null) throw new Error('Inquiry list unavailable');
+      return jsonResponse({ clients: data, totals: {}, count, hasMore: (page + 1) * 50 < count });
+    }
     const [list, summary] = await Promise.all([
       db.from('hospitality_inquiries').select(fields)
         .order('created_at', { ascending: false }).order('id', { ascending: false })
@@ -59,7 +72,9 @@ export async function PATCH(request: Request) {
     if (readError) throw new Error('Read failed');
     if (!current) throw new RequestError('Catatan telah berubah. Salin perubahan Anda sebelum memuat ulang.', 409);
     const client = current as unknown as Client;
-    const { stage, sales } = body.action !== undefined
+    const { stage, sales } = body.action === 'reviewInquiry'
+      ? startInquiryReview(client)
+      : body.action !== undefined
       ? applyDocumentCommand(client, validateDocumentCommand(body), ownerId)
       : client.sales_record.workflow
         ? { stage: client.sales_stage, sales: { ...client.sales_record, ...validateSalesNotes(body.sales) } }
