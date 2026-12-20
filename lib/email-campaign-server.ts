@@ -1,7 +1,7 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
 import { RequestError } from './inquiry';
-import { campaignIdPattern, renderCampaign, renderCampaignText, validateCampaignContent, type CampaignContent } from './email-campaign';
+import { campaignIdPattern, renderCampaign, renderCampaignText, validateCampaignContent, type CampaignContent, type CampaignCopy } from './email-campaign';
 
 const addressPattern = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 const senderPattern = /^[a-z0-9._+-]+@(?:[a-z0-9-]+\.)*webuntukusaha\.com$/i;
@@ -94,14 +94,14 @@ export async function loadCampaignAudience(key: string, segment: string, expecte
   throw new RequestError('Segmen melebihi kapasitas pemeriksaan kampanye ini. Pilih segmen WUUS dengan maksimal 1.000 kontak.', 422);
 }
 
-export function buildProviderDraft(content: CampaignContent, address: string, segment: string, from: string, id: string) {
+export function buildProviderDraft(content: CampaignContent, address: string, segment: string, from: string, id: string, copy: CampaignCopy = 'current') {
   const validated = validateCampaignContent(content);
   return {
     name: `${validated.name} [WUUS ${id}]`, segment_id: segment,
     from, reply_to: ['hallo@webuntukusaha.com'],
     subject: validated.subject, preview_text: validated.preview,
-    html: renderCampaign(validated, address),
-    ...(validated.layout ? { text: renderCampaignText(validated, address) } : {}),
+    html: renderCampaign(validated, address, 'send', copy),
+    ...(validated.layout ? { text: renderCampaignText(validated, address, 'send', copy) } : {}),
   };
 }
 

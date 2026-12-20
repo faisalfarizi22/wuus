@@ -18,6 +18,17 @@ type Stored = Campaign & {
   csv_recipients: string[] | null;
 };
 
+function hasApprovedBroadcastContent(current: Stored, config: ReturnType<typeof campaignConfig>, id: string) {
+  const { address, from } = config;
+  const { provider_content: stored, provider_segment_id: segment } = current;
+  if (!address || !from || !segment || !stored || current.provider_from !== from) return false;
+  // Match already approved email content exactly, including the previous sign-off.
+  return (['current', 'previous'] as const).some(copy => {
+    const draft = buildProviderDraft(current.content, address, segment, from, id, copy);
+    return stored.html === draft.html && stored.text === draft.text;
+  });
+}
+
 function fail(error: unknown) {
   if (error instanceof RequestError) return jsonResponse({ error: error.message }, error.status);
   return jsonResponse({ error: 'Kampanye belum dapat diproses. Periksa sambungan dashboard dan SQL 07-email-campaigns.sql.' }, 503);
@@ -188,7 +199,8 @@ export async function POST(request: Request) {
         }
         const stored = current.provider_content as DirectCampaignPayload;
         if (!matchesDirectPayload(stored, payload) &&
-            !matchesDirectPayload(stored, directCampaignPayload(current.content, config.from, config.address))) {
+            !matchesDirectPayload(stored, directCampaignPayload(current.content, config.from, config.address, id, 'previous')) &&
+            !matchesDirectPayload(stored, directCampaignPayload(current.content, config.from, config.address, undefined, 'previous'))) {
           throw new RequestError('Isi email atau konfigurasi pengirim berubah sejak disetujui. Periksa kampanye.', 409);
         }
         payload = stored;
@@ -238,8 +250,8 @@ export async function POST(request: Request) {
       }
       if (job.status === 'queued' || job.status === 'in_progress') return jsonResponse({ importing: true });
       if (job.status === 'failed' || (job.counts?.failed ?? 0) > 0) throw new RequestError('Resend melaporkan alamat gagal diimpor. Periksa hasil impor dan buat draf baru dengan CSV yang sudah diperbaiki.', 409);
-      const payload = buildProviderDraft(current.content, config.address, current.provider_segment_id, config.from, id);
-      if (current.provider_from !== config.from || current.provider_content.html !== payload.html || current.provider_content.text !== payload.text) {
+      const payload = current.provider_content;
+      if (!('segment_id' in payload) || !hasApprovedBroadcastContent(current, config, id)) {
         throw new RequestError('Konfigurasi pengirim berubah. Buat draf baru.', 409);
       }
       const audience = await loadCampaignAudience(key, current.provider_segment_id, current.csv_recipients);
@@ -259,9 +271,7 @@ export async function POST(request: Request) {
     if (action !== 'send') throw new RequestError('Tindakan kampanye tidak dikenal.');
     if (!config.enabled || !config.from || !config.address) throw new RequestError('Pengiriman kampanye belum aktif.', 503);
     if (current.status !== 'prepared' || !current.provider_id || !current.provider_content || !current.provider_segment_id) throw new RequestError('Siapkan draf Resend sebelum mengirim.', 409);
-    const approvedDraft = buildProviderDraft(current.content, config.address, current.provider_segment_id, config.from, id);
-    if (current.provider_from !== config.from || current.provider_content.html !== approvedDraft.html
-      || current.provider_content.text !== approvedDraft.text) throw new RequestError('Konfigurasi kampanye berubah. Buat draf baru.', 409);
+    if (!hasApprovedBroadcastContent(current, config, id)) throw new RequestError('Konfigurasi kampanye berubah. Buat draf baru.', 409);
     if (input.confirmation !== 'SEND_WUUS_SUBSCRIBERS') throw new RequestError('Konfirmasi izin penerima sebelum mengirim.');
     const provider = await resend<ProviderBroadcast>('/broadcasts/' + current.provider_id, key);
     if (provider?.id !== current.provider_id || !('segment_id' in current.provider_content) || !matchesProviderDraft(provider, current.provider_content)) {

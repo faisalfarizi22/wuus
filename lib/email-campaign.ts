@@ -123,6 +123,10 @@ const entities: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;
 const escape = (value: string) => value.replace(/[&<>"'{}]/g, char => entities[char]);
 
 type CampaignMode = 'send' | 'preview' | 'test';
+export type CampaignCopy = 'current' | 'previous';
+const previousBrand = 'Web Untuk Usaha';
+const signOff = 'Hormat kami,';
+const senderName = 'Tim WUUS';
 export const unsubscribePlaceholder = '{{{RESEND_UNSUBSCRIBE_URL}}}';
 const subscriberNote = 'Anda menerima email ini karena telah berlangganan informasi dari WUUS.';
 const highlights = [
@@ -136,23 +140,23 @@ const visuals = {
 } as const;
 const site = 'https://webuntukusaha.com';
 
-export function renderCampaign(content: CampaignContent, address: string, mode: CampaignMode = 'send') {
-  return content.layout ? renderEditorialCampaign(content, address, mode) : renderLegacyCampaign(content, address, mode);
+export function renderCampaign(content: CampaignContent, address: string, mode: CampaignMode = 'send', copy: CampaignCopy = 'current') {
+  return content.layout ? renderEditorialCampaign(content, address, mode, copy) : renderLegacyCampaign(content, address, mode, copy);
 }
 
-export function renderCampaignText(content: CampaignContent, address: string, mode: 'send' | 'test' = 'send') {
+export function renderCampaignText(content: CampaignContent, address: string, mode: 'send' | 'test' = 'send', copy: CampaignCopy = 'current') {
   const benefits = content.layout === 'introduction-v1' ? highlights.map(([label, description]) => `${label} — ${description}`) : [];
   const price = content.offer ? [`Biaya pembuatan mulai ${content.offer.price}`, content.offer.details] : [];
   return [
     content.title, content.lead, content.body, ...benefits, ...price,
-    `${content.button}: ${content.destination}`, ...(content.showcaseLink ? ['Lihat contoh desain: ' + site + '/contoh'] : []), 'Salam,\nWUUS — Web Untuk Usaha',
+    `${content.button}: ${content.destination}`, ...(content.showcaseLink ? ['Lihat contoh desain: ' + site + '/contoh'] : []), copy === 'previous' ? `Salam,\nWUUS — ${previousBrand}` : `${signOff}\n${senderName}`,
     address, site, subscriberNote,
   ].flatMap(line => line ? [line.replace(/[{}]/g, '')] : []).concat(mode === 'send'
     ? `Berhenti berlangganan: ${unsubscribePlaceholder}`
     : 'Tautan berhenti berlangganan tersedia pada email kampanye.').join('\n\n');
 }
 
-function renderEditorialCampaign(content: CampaignContent, address: string, mode: CampaignMode) {
+function renderEditorialCampaign(content: CampaignContent, address: string, mode: CampaignMode, copy: CampaignCopy) {
   const introduction = content.layout === 'introduction-v1';
   const visual = visuals[introduction ? 'introduction-v1' : 'showcase-v1'];
   const destination = mode === 'preview' ? '#footer' : escape(content.destination);
@@ -187,7 +191,7 @@ function renderEditorialCampaign(content: CampaignContent, address: string, mode
         <tr><td class="inset" style="padding:17px 32px">
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0"><tr>
             <td style="font-size:22px;font-weight:bold;letter-spacing:-0.6px">WUUS<span style="color:#997035">.</span></td>
-            <td align="right" style="color:#465864;font-size:12px;line-height:18px">Web Untuk Usaha</td>
+            ${copy === 'previous' ? `<td align="right" style="color:#465864;font-size:12px;line-height:18px">${previousBrand}</td>` : ''}
           </tr></table>
         </td></tr>
         <tr><td class="inset" bgcolor="#172C3D" style="padding:31px 32px ${content.showExample ? 22 : 31}px;color:#ffffff">
@@ -211,7 +215,7 @@ function renderEditorialCampaign(content: CampaignContent, address: string, mode
           </td></tr></table>` : cta}${content.showcaseLink ? `
           <p align="center" style="margin:13px 0 0;font-size:14px;line-height:21px"><a href="${mode === 'preview' ? '#footer' : site + '/contoh'}" style="color:#172c3d;text-decoration:underline">Lihat contoh desain</a></p>` : ''}
         </td></tr>
-        <tr><td class="inset" style="padding:0 32px 24px;font-size:15px;line-height:22px">Salam,<br><strong>WUUS — Web Untuk Usaha</strong></td></tr>
+        <tr><td class="inset" style="padding:0 32px 24px;font-size:15px;line-height:22px">${copy === 'previous' ? `Salam,<br><strong>WUUS — ${previousBrand}</strong>` : `${signOff}<br><strong>${senderName}</strong>`}</td></tr>
         <tr><td id="footer" class="inset" bgcolor="#F7F5EF" align="center" style="padding:18px 32px;border-top:1px solid #dfd9ce;color:#465864;font-size:12px;line-height:19px;overflow-wrap:anywhere">
           <strong style="color:#172c3d">WUUS · Website &amp; Sistem Bisnis</strong><br>
           ${escape(address || 'Alamat usaha akan tampil di sini.')}<br>
@@ -224,8 +228,7 @@ function renderEditorialCampaign(content: CampaignContent, address: string, mode
   </body></html>`;
 }
 
-// Existing prepared broadcasts compare their HTML with this exact rendering.
-function renderLegacyCampaign(content: CampaignContent, address: string, mode: CampaignMode) {
+function renderLegacyCampaign(content: CampaignContent, address: string, mode: CampaignMode, copy: CampaignCopy) {
   const paragraphs = content.body.split(/\n\s*\n/).map(p =>
     `<p style="margin:0 0 14px;font-size:16px;line-height:26px">${escape(p).replace(/\r?\n/g, '<br>')}</p>`).join('');
   const unsubscribe = mode === 'send' ? '{{{RESEND_UNSUBSCRIBE_URL}}}' : '#footer';
@@ -239,16 +242,16 @@ function renderLegacyCampaign(content: CampaignContent, address: string, mode: C
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="table-layout:fixed;background:#f5efe6"><tr><td style="padding:16px 8px" align="center">
     <!--[if mso]><table role="presentation" width="600"><tr><td><![endif]-->
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="table-layout:fixed;max-width:600px;background:#fffcf6;border:1px solid #dfd4c3;border-radius:14px;overflow:hidden">
-      <tr><td style="padding:18px 22px;font-size:15px"><strong>WUUS</strong> · Web Untuk Usaha</td></tr>
+      <tr><td style="padding:18px 22px;font-size:15px"><strong>WUUS</strong>${copy === 'previous' ? ` · ${previousBrand}` : ''}</td></tr>
       <tr><td bgcolor="#1C2E43" style="padding:27px 22px 30px;color:#fffaf2">
         <h1 style="margin:0 0 12px;font-size:32px;line-height:38px;overflow-wrap:anywhere">${escape(content.title)}</h1>
         ${content.preview ? `<p style="margin:0 0 18px;color:#eee8e0;line-height:24px">${escape(content.preview)}</p>` : ''}
         <a href="${destination}" style="display:inline-block;padding:12px 16px;border-radius:7px;background:#f6cf83;color:#1c2e43;font-size:15px;line-height:20px;font-weight:bold;text-decoration:none">${escape(content.button)} &rarr;</a>
       </td></tr>
       ${example}
-      <tr><td style="padding:23px 22px;color:#34485d;overflow-wrap:anywhere">${paragraphs}<strong style="font-size:15px">Tim WUUS</strong></td></tr>
+      <tr><td style="padding:23px 22px;color:#34485d;overflow-wrap:anywhere">${paragraphs}${copy === 'current' ? `${signOff}<br>` : ''}<strong style="font-size:15px">${senderName}</strong></td></tr>
       <tr><td id="footer" bgcolor="#F5EFE6" style="padding:17px 22px;border-top:1px solid #dfd4c3;color:#645848;font-size:13px;line-height:21px">
-        <strong>WUUS · Web Untuk Usaha</strong><br>${escape(address || 'Alamat usaha akan tampil di sini.')}<br>
+        <strong>WUUS${copy === 'previous' ? ` · ${previousBrand}` : ''}</strong><br>${escape(address || 'Alamat usaha akan tampil di sini.')}<br>
         Anda menerima email ini karena berlangganan kabar dari WUUS.<br>
         ${mode === 'test' ? 'Contoh tautan berhenti langganan · email uji' : `<a href="${unsubscribe}" style="color:#1c2e43;text-decoration:underline">Berhenti langganan</a>`}
       </td></tr>

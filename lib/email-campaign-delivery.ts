@@ -1,7 +1,7 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
 import { RequestError } from './inquiry';
-import { campaignIdPattern, renderCampaign, renderCampaignText, unsubscribePlaceholder, validateCampaignContent, type CampaignContent, type CampaignDeliverySummary } from './email-campaign';
+import { campaignIdPattern, renderCampaign, renderCampaignText, unsubscribePlaceholder, validateCampaignContent, type CampaignContent, type CampaignCopy, type CampaignDeliverySummary } from './email-campaign';
 import { ProviderError, resend } from './email-campaign-server';
 import type { serviceClient } from './inquiry-server';
 
@@ -9,7 +9,7 @@ type Db = ReturnType<typeof serviceClient>;
 type Delivery = { id: string; email: string; unsubscribe_token: string };
 type ProviderPage = { data: { id: string; email: string; unsubscribed?: boolean }[]; has_more: boolean };
 
-export function directCampaignPayload(content: CampaignContent, from: string, address: string, id?: string) {
+export function directCampaignPayload(content: CampaignContent, from: string, address: string, id?: string, copy: CampaignCopy = 'current') {
   const validated = validateCampaignContent(content);
   const destination = new URL(validated.destination);
   if (id && destination.pathname.replace(/\/$/, '') === '/inquiries') {
@@ -22,8 +22,8 @@ export function directCampaignPayload(content: CampaignContent, from: string, ad
     from,
     reply_to: ['hallo@webuntukusaha.com'],
     subject: validated.subject,
-    html: renderCampaign(validated, address),
-    text: renderCampaignText(validated, address),
+    html: renderCampaign(validated, address, 'send', copy),
+    text: renderCampaignText(validated, address, 'send', copy),
   };
 }
 
