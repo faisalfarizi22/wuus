@@ -24,6 +24,12 @@ Simpan draf, catat sumber izin penerima, lalu pilih **Tinjau penerima**. Dashboa
 
 Tab **Permintaan masuk** menampilkan inquiry website dengan filter tinjauan. **Mulai diskusi SPIN** memindahkan inquiry ke tahap diskusi dan mengisi catatan kosong dari jawaban formulir. Lanjutkan SPIN dan dokumen yang sama di tab **Klien dan proyek**. Pencatatan ini menggunakan skema Sales Workspace yang sudah ada.
 
+## Meninjau hasil penjualan
+
+Jalankan [SQL 10-campaign-sales-tracking.sql](../../supabase/manual/10-campaign-sales-tracking.sql) setelah SQL 08 dan 09. Template **Perkenalan WUUS** mengarahkan pembaca ke formulir konsultasi. Untuk kampanye baru dengan tujuan formulir, tautan membawa ID kampanye tanpa alamat email penerima.
+
+Pilih kampanye di **Riwayat kampanye** untuk melihat jumlah email diterima Resend, respons tercatat, klien sepakat, dan DP dibayar. Respons dihitung dari catatan kontak yang terhubung ke kampanye. Formulir dari tautan tersebut terhubung melalui penanda kampanye. Untuk balasan email atau WhatsApp, pilih kampanye saat menambah atau mengedit kontak. Catat persetujuan tertulis dan pembayaran DP di dokumen proyek. Data uji dikecualikan dari laporan penjualan. Tanda **—** pada riwayat Broadcast lama berarti jumlah penerimaan per alamat tidak tersedia di antrean WUUS.
+
 ## Prioritas
 
 | Tahap | Yang tersedia bagi Owner | Mulai dikirim ketika |

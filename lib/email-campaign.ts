@@ -13,9 +13,10 @@ export const introductionCampaign: CampaignContent = {
   title: 'Bantu pelanggan menemukan usaha Anda.',
   lead: 'Hadirkan profil, produk atau layanan, dan kontak usaha Anda dalam satu website.',
   body: 'Halo, Bapak/Ibu.\n\nSebelum menghubungi sebuah usaha, pelanggan sering ingin tahu dulu layanan yang tersedia, lokasi, atau cara memesan. Website membantu mereka menemukan informasi itu dengan mudah.\n\nWUUS membantu membuat dan mengelola website sesuai kebutuhan usaha Anda.',
-  button: 'Lihat contoh desain',
-  destination: 'https://webuntukusaha.com/contoh',
+  button: 'Diskusikan kebutuhan website',
+  destination: 'https://webuntukusaha.com/inquiries?jenis=solution',
   showExample: true,
+  showcaseLink: true,
   layout: 'introduction-v1',
   offer: { price: offerPrice, details: offerDetails },
 };
@@ -44,6 +45,7 @@ export const campaignDesignLengths = { lead: 260, price: 50, details: 320 } as c
 type CampaignLayout = 'introduction-v1' | 'showcase-v1';
 export type CampaignContent = Record<keyof typeof lengths, string> & {
   showExample: boolean;
+  showcaseLink?: boolean;
   layout?: CampaignLayout;
   lead?: string;
   offer?: { price: string; details: string };
@@ -79,6 +81,8 @@ export const campaignDeliveryLabels: Record<keyof CampaignDeliverySummary, strin
   failed: 'Ditolak Resend', blocked: 'Dikecualikan', uncertain: 'Perlu diperiksa',
 };
 export type CampaignDeliveryReceipt = { email: string; status: keyof CampaignDeliverySummary };
+export type CampaignFunnel = { accepted: number | null; responses: number; closed: number; depositPaid: number };
+export type CampaignOption = { id: string; name: string };
 
 export function validateCampaignContent(raw: unknown): CampaignContent {
   const input = record(raw);
@@ -100,12 +104,13 @@ export function validateCampaignContent(raw: unknown): CampaignContent {
   if (layout === undefined) return base;
   if (layout !== 'introduction-v1' && layout !== 'showcase-v1') throw new RequestError('Pilih desain email yang tersedia.');
   const lead = str(input.lead ?? '', campaignDesignLengths.lead, 'pengantar');
-  if (input.offer === undefined) return { ...base, layout, lead };
+  const design = { ...base, layout, lead, ...(layout === 'introduction-v1' && input.showcaseLink === true ? { showcaseLink: true } : {}) } as const;
+  if (input.offer === undefined) return design;
   const offer = record(input.offer);
   const price = str(offer.price, campaignDesignLengths.price, 'biaya pembuatan');
   const details = str(offer.details, campaignDesignLengths.details, 'rincian biaya');
   if (!price || !details || /[\r\n]/.test(price)) throw new RequestError('Lengkapi harga dalam satu baris dan rincian biaya.');
-  return { ...base, layout, lead, offer: { price, details } };
+  return { ...design, offer: { price, details } };
 }
 
 export const campaignIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -140,7 +145,7 @@ export function renderCampaignText(content: CampaignContent, address: string, mo
   const price = content.offer ? [`Biaya pembuatan mulai ${content.offer.price}`, content.offer.details] : [];
   return [
     content.title, content.lead, content.body, ...benefits, ...price,
-    `${content.button}: ${content.destination}`, 'Salam,\nWUUS — Web Untuk Usaha',
+    `${content.button}: ${content.destination}`, ...(content.showcaseLink ? ['Lihat contoh desain: ' + site + '/contoh'] : []), 'Salam,\nWUUS — Web Untuk Usaha',
     address, site, subscriberNote,
   ].flatMap(line => line ? [line.replace(/[{}]/g, '')] : []).concat(mode === 'send'
     ? `Berhenti berlangganan: ${unsubscribePlaceholder}`
@@ -203,7 +208,8 @@ function renderEditorialCampaign(content: CampaignContent, address: string, mode
             <p align="center" style="margin:3px 0 6px;font-size:28px;line-height:34px;font-weight:bold;overflow-wrap:anywhere">${escape(content.offer.price)}</p>
             <p align="center" style="margin:0 0 15px;color:#465864;font-size:13px;line-height:21px;overflow-wrap:anywhere">${escape(content.offer.details).replace(/\r?\n/g, '<br>')}</p>
             ${cta}
-          </td></tr></table>` : cta}
+          </td></tr></table>` : cta}${content.showcaseLink ? `
+          <p align="center" style="margin:13px 0 0;font-size:14px;line-height:21px"><a href="${mode === 'preview' ? '#footer' : site + '/contoh'}" style="color:#172c3d;text-decoration:underline">Lihat contoh desain</a></p>` : ''}
         </td></tr>
         <tr><td class="inset" style="padding:0 32px 24px;font-size:15px;line-height:22px">Salam,<br><strong>WUUS — Web Untuk Usaha</strong></td></tr>
         <tr><td id="footer" class="inset" bgcolor="#F7F5EF" align="center" style="padding:18px 32px;border-top:1px solid #dfd9ce;color:#465864;font-size:12px;line-height:19px;overflow-wrap:anywhere">

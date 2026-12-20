@@ -175,6 +175,10 @@ const mock = createServer(async (request, response) => {
         const { rows: [row] } = await database.query('SELECT public.wuus_campaign_delivery_summary($1) AS value', [input.p_id]);
         return reply(response, row.value);
       }
+      if (name === 'wuus_campaign_sales_summary') {
+        const { rows: [row] } = await database.query('SELECT public.wuus_campaign_sales_summary($1) AS value', [input.p_id]);
+        return reply(response, row.value);
+      }
       if (name === 'wuus_campaign_unsubscribe') {
         const { rows: [row] } = await database.query('SELECT public.wuus_campaign_unsubscribe($1,$2) AS value', [input.p_token, input.p_apply]);
         return reply(response, row.value);
@@ -226,7 +230,7 @@ const mock = createServer(async (request, response) => {
       tableRequests++;
       const predicates = [];
       const values = [];
-      for (const field of ['is_test', 'is_website', 'pipeline_stage', 'search_text', 'created_at', 'follow_up_on', 'review_on', 'status']) {
+      for (const field of ['is_test', 'is_website', 'pipeline_stage', 'search_text', 'created_at', 'follow_up_on', 'review_on', 'status', 'email_campaign_id']) {
         for (const filter of url.searchParams.getAll(field)) {
           if (filter === 'not.in.(closed,completed)' && field === 'pipeline_stage') {
             predicates.push("pipeline_stage NOT IN ('closed','completed')");
@@ -332,10 +336,14 @@ try {
   const directMigration = await readFile(new URL('../supabase/manual/09-email-campaign-delivery.sql', import.meta.url), 'utf8');
   await database.exec(directMigration);
   await database.exec(directMigration);
+  const trackingMigration = await readFile(new URL('../supabase/manual/10-campaign-sales-tracking.sql', import.meta.url), 'utf8');
+  await database.exec(trackingMigration);
+  await database.exec(trackingMigration);
   await database.exec('SET ROLE authenticated');
   await assert.rejects(database.query('SELECT id FROM public.wuus_email_campaigns'), /permission denied/);
   await assert.rejects(database.query('SELECT id FROM public.wuus_campaign_deliveries'), /permission denied/);
   await assert.rejects(database.query("SELECT public.wuus_campaign_unsubscribe(gen_random_uuid(), true)"), /permission denied/);
+  await assert.rejects(database.query("SELECT public.wuus_campaign_sales_summary(gen_random_uuid())"), /permission denied/);
   await assert.rejects(database.query('SELECT id FROM public.wuus_dashboard_contacts'), /permission denied/);
   await assert.rejects(database.query("SELECT public.wuus_dashboard_summary('2026-12-20')"), /permission denied/);
   await database.exec('RESET ROLE');
@@ -595,6 +603,7 @@ try {
   });
   const editorialContent = {
     ...campaignContent, layout: 'introduction-v1', lead: 'Bantu pelanggan menemukan usaha Anda.', showExample: true,
+    button: 'Diskusikan kebutuhan website', destination: 'https://webuntukusaha.com/inquiries?jenis=solution', showcaseLink: true,
     offer: { price: 'Rp1.199.000', details: 'DP 50%. Pemeliharaan bulan pertama sudah termasuk.' },
   };
   const directCsv = csv + 'Blocked;bounced@example.com;\r\nUnknown;unknown@example.com;\r\n';
@@ -638,6 +647,10 @@ try {
   assert.match(directMessage.html, /&lt;b&gt;aman&lt;\/b&gt;/);
   assert.match(directMessage.html, /Rp1\.199\.000/);
   assert.match(directMessage.text, /DP 50%/);
+  assert.ok(directMessage.html.includes('https://webuntukusaha.com/inquiries?jenis=solution&amp;utm_source=wuus&amp;utm_medium=email&amp;utm_campaign=' + campaign.id));
+  assert.match(directMessage.html, /href="https:\/\/webuntukusaha\.com\/contoh"/);
+  assert.ok(directMessage.text.includes('utm_campaign=' + campaign.id));
+  const trackingCampaignId = campaign.id;
   assert.ok(directMessage.text.includes('Alamat usaha sintetis, Jakarta'));
   const unsubscribeURL = new URL(directMessage.headers['List-Unsubscribe'].slice(1, -1));
   assert.equal((await fetch(base + unsubscribeURL.pathname)).status, 200);
@@ -713,6 +726,42 @@ try {
   const manual = { name: 'Manual QA', contact: 'Kontak QA', email: 'manual@example.com', notes: '', requestId: randomUUID() };
   await call('/api/admin/clients', 'POST', manual, 'qa-owner-token', 201);
   await call('/api/admin/clients', 'POST', { ...manual, requestId: randomUUID() }, 'qa-owner-token', 409);
+  const campaignReportPath = campaignApi + '?view=sales&id=' + trackingCampaignId;
+  const reportSales = async () => (await call(campaignReportPath, 'GET', undefined, 'qa-owner-token', 200)).sales;
+  assert.deepEqual(await reportSales(), { accepted: 1, responses: 0, closed: 0, depositPaid: 0 });
+  const websiteResponse = randomUUID();
+  await database.exec("UPDATE wuus_private.inquiry_rate_limits SET window_start = now() - interval '16 minutes'");
+  await call('/api/inquiries', 'POST', { ...contact, requestId: websiteResponse, email: 'campaign-form@example.com',
+    intake: { mode: 'general', message: 'Tertarik membahas website usaha.', whatsapp: '',
+      attribution: { source: 'wuus', medium: 'email', campaign: trackingCampaignId } },
+  }, null, 201);
+  let responseContact = (await call('/api/admin/clients', 'POST', { ...manual, email: 'campaign-reply@example.com', requestId: randomUUID(), campaignId: trackingCampaignId }, 'qa-owner-token', 201)).client;
+  assert.equal(responseContact.sales_record.campaignId, trackingCampaignId);
+  const campaignClients = await call('/api/admin/clients?campaign=' + trackingCampaignId, 'GET', undefined, 'qa-owner-token', 200);
+  assert.equal(campaignClients.count, 2);
+  assert.ok(campaignClients.clients.some(item => item.request_id === websiteResponse));
+  const campaignMilestone = async (action, data = {}) => {
+    responseContact = (await call('/api/admin/clients', 'PATCH',
+      { action, id: String(responseContact.id), version: responseContact.sales_version, data }, 'qa-owner-token', 200)).client;
+  };
+  await campaignMilestone('saveProposal', { ref: 'PROP-CAMPAIGN', title: 'Website contoh', context: 'Kebutuhan website', scope: 'Website profil', exclusions: '', schedule: 'Dua minggu', currency: 'IDR', total: '1200000' });
+  await campaignMilestone('approveProposal');
+  assert.deepEqual(await reportSales(), { accepted: 1, responses: 2, closed: 0, depositPaid: 0 });
+  await campaignMilestone('acceptProposal', docEntry);
+  assert.deepEqual(await reportSales(), { accepted: 1, responses: 2, closed: 1, depositPaid: 0 });
+  await campaignMilestone('signSkp', docEntry);
+  await campaignMilestone('issueDeposit', { ...docEntry, due: docEntry.on });
+  await campaignMilestone('payDeposit', docEntry);
+  assert.deepEqual(await reportSales(), { accepted: 1, responses: 2, closed: 1, depositPaid: 1 });
+  const formContact = campaignClients.clients.find(item => item.request_id === websiteResponse);
+  const emptyNotes = Object.fromEntries(['situation','problem','implication','need','strategy','nextStep','proposalRef','skpSignedOn','dpInvoiceRef','dpPaidOn','bapSignedOn','finalInvoiceRef','finalPaidOn'].map(key => [key, '']));
+  await call('/api/admin/clients', 'PATCH', { id: String(formContact.id), version: formContact.sales_version, stage: 'intake', sales: emptyNotes, campaignId: '' }, 'qa-owner-token', 200);
+  assert.equal((await reportSales()).responses, 1);
+  await database.query("UPDATE public.hospitality_inquiries SET sales_record=sales_record || '{\"isTest\":true}'::jsonb WHERE id=$1", [responseContact.id]);
+  assert.deepEqual(await reportSales(), { accepted: 1, responses: 0, closed: 0, depositPaid: 0 });
+  const trackedPage = await fetch(base + '/inquiries?jenis=solution&utm_source=wuus&utm_medium=email&utm_campaign=' + trackingCampaignId);
+  assert.match(await trackedPage.text(), new RegExp('href="[^"]*utm_campaign=' + trackingCampaignId + '[^"]*jenis=quote'));
+  results.push('Campaign sales → tracked form and manual reply, written acceptance, paid deposit, test exclusion and manual override');
   for (const [path, label] of [
     ['/inquiries', 'Apa kendala utamanya?'],
     ['/inquiries?paket=tumbuh', '2.749.000'],
@@ -732,7 +781,7 @@ try {
     assert.ok(pricingPage.includes(detail), `Missing pricing detail ${detail}`);
   }
   results.push('GET /paket → 200, first-year totals, deposit and domain estimate rendered');
-  const report={checkedAt:new Date().toISOString(),passed:results.length,checks:results,storedSyntheticLeads:5,pagingFixtures:501,queuedNotifications:0,limitation:'Local Postgres with simulated Auth/PostgREST and no live email sender.'};
+  const report={checkedAt:new Date().toISOString(),passed:results.length,checks:results,storedSyntheticLeads:6,pagingFixtures:501,queuedNotifications:0,limitation:'Local Postgres with simulated Auth/PostgREST and no live email sender.'};
   if (process.argv.includes('--write-report')) {
     await mkdir(new URL('../docs/client-readiness/qa/',import.meta.url),{recursive:true});
     await writeFile(new URL('../docs/client-readiness/qa/integration-report.json',import.meta.url),JSON.stringify(report,null,2)+'\n');

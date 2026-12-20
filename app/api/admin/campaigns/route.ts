@@ -4,7 +4,7 @@ import { record, str } from '@/lib/client-workspace';
 import { inspectCampaignCsv, maxCampaignCsvBytes } from '@/lib/campaign-csv';
 import { campaignId, campaignIdPattern, campaignReportLabels, renderCampaign, renderCampaignText, validateCampaignContent, type Campaign } from '@/lib/email-campaign';
 import { buildProviderDraft, campaignConfig, loadCampaignAudience, matchesProviderDraft, ProviderError, resend, successfulBroadcastStates, type ProviderBroadcast } from '@/lib/email-campaign-server';
-import { directCampaignPayload, directCampaignSummary, loadCampaignOptouts, processDirectCampaign, reviewDirectCampaign, type DirectCampaignPayload } from '@/lib/email-campaign-delivery';
+import { directCampaignPayload, directCampaignSummary, loadCampaignOptouts, matchesDirectPayload, processDirectCampaign, reviewDirectCampaign, type DirectCampaignPayload } from '@/lib/email-campaign-delivery';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -30,6 +30,13 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     const action = params.get('view');
     const db = serviceClient();
+    if (action === 'sales') {
+      const id = campaignId(params.get('id'));
+      const { data, error } = await db.rpc('wuus_campaign_sales_summary', { p_id: id });
+      if (error) throw new RequestError('Laporan kampanye belum tersedia. Periksa SQL 10 di Supabase WUUS.', 503);
+      if (!data) throw new RequestError('Kampanye tidak ditemukan.', 404);
+      return jsonResponse({ sales: data });
+    }
     if (action === 'report') {
       if (!config.key) throw new RequestError('Sambungkan API Resend WUUS terlebih dahulu.', 503);
       const event = params.get('event') ?? '';
@@ -59,7 +66,7 @@ export async function GET(request: Request) {
       if (error) throw new Error('Audience unavailable');
       if (data?.status === 'draft' && !data.provider_segment_id && data.csv_recipients?.length) {
         if (!config.enabled || !config.from || !config.address) throw new RequestError('Pengiriman kampanye belum aktif.', 503);
-        const payload = directCampaignPayload(data.content, config.from, config.address);
+        const payload = directCampaignPayload(data.content, config.from, config.address, id);
         return jsonResponse({ audience: await reviewDirectCampaign(db, config.key, id, data.version, data.csv_recipients, payload) });
       }
       if (!data?.provider_segment_id || data.status !== 'prepared') throw new RequestError('Siapkan kampanye di Resend terlebih dahulu.', 409);
@@ -154,7 +161,7 @@ export async function POST(request: Request) {
     const key = config.key;
     if (action === 'sendDirect' || action === 'processDirect') {
       if (!config.enabled || !config.from || !config.address) throw new RequestError('Pengiriman kampanye belum aktif.', 503);
-      const payload = directCampaignPayload(current.content, config.from, config.address);
+      let payload = directCampaignPayload(current.content, config.from, config.address, id);
 
       if (action === 'sendDirect') {
         if (current.status !== 'draft' || current.provider_segment_id || !current.csv_recipients?.length) {
@@ -180,10 +187,11 @@ export async function POST(request: Request) {
           throw new RequestError('Antrean ini tidak dapat diproses.', 409);
         }
         const stored = current.provider_content as DirectCampaignPayload;
-        if (stored.from !== payload.from || stored.subject !== payload.subject || stored.html !== payload.html || stored.text !== payload.text ||
-            stored.reply_to?.[0] !== payload.reply_to[0]) {
+        if (!matchesDirectPayload(stored, payload) &&
+            !matchesDirectPayload(stored, directCampaignPayload(current.content, config.from, config.address))) {
           throw new RequestError('Isi email atau konfigurasi pengirim berubah sejak disetujui. Periksa kampanye.', 409);
         }
+        payload = stored;
       }
 
       let delivery;

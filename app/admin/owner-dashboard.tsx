@@ -22,7 +22,7 @@ const sections = {
 };
 type Section = keyof typeof sections;
 
-export function OwnerDashboard({ tab, clientId, followUp = false }: { tab?: string | string[]; clientId?: string; followUp?: boolean }) {
+export function OwnerDashboard({ tab, clientId, campaignId, followUp = false }: { tab?: string | string[]; clientId?: string; campaignId?: string; followUp?: boolean }) {
   const initialSection = clientId || followUp ? 'clients'
     : typeof tab === 'string' && Object.hasOwn(sections, tab) ? tab as Section : 'summary';
   const [session, setSession] = useState<Session | null>();
@@ -136,7 +136,7 @@ export function OwnerDashboard({ tab, clientId, followUp = false }: { tab?: stri
   if (session === undefined) return <main className={s.login} role="status">Memeriksa sesi…</main>;
   const verified = Boolean(session && session.user.id === verifiedUser);
   if (session && verified && screen !== 'recovery') {
-    return <DashboardPanels key={session.user.id + ':' + (clientId ?? '') + ':' + followUp} {...{ session, initialSection, clientId, followUp, busy, error, notice, logout }} />;
+    return <DashboardPanels key={session.user.id + ':' + (clientId ?? '') + ':' + (campaignId ?? '') + ':' + followUp} {...{ session, initialSection, clientId, campaignId, followUp, busy, error, notice, logout }} />;
   }
 
   if (session && !verified) return <main className={s.login}>
@@ -172,8 +172,8 @@ export function OwnerDashboard({ tab, clientId, followUp = false }: { tab?: stri
 
 type Summary = { contacts: number; inquiries: number; followUps: number; waitingChat: number | null; pipeline: Record<string, number> };
 
-function DashboardPanels({ session, initialSection, clientId, followUp, busy, error, notice, logout }: {
-  session: Session; initialSection: Section; clientId?: string; followUp: boolean; busy: boolean; error: string; notice: string; logout: () => Promise<void>;
+function DashboardPanels({ session, initialSection, clientId, campaignId, followUp, busy, error, notice, logout }: {
+  session: Session; initialSection: Section; clientId?: string; campaignId?: string; followUp: boolean; busy: boolean; error: string; notice: string; logout: () => Promise<void>;
 }) {
   const [section, setSection] = useState(initialSection);
   const [visited, setVisited] = useState<Partial<Record<Section, boolean>>>({ [initialSection]: true });
@@ -183,6 +183,7 @@ function DashboardPanels({ session, initialSection, clientId, followUp, busy, er
   const [revision, setRevision] = useState(0);
   const [target, setTarget] = useState(clientId);
   const [due, setDue] = useState(followUp);
+  const [campaignFilter, setCampaignFilter] = useState(initialSection === 'clients' ? campaignId : undefined);
   const refresh = () => setRevision(previous => previous + 1);
   useEffect(() => {
     const controller = new AbortController();
@@ -203,7 +204,8 @@ function DashboardPanels({ session, initialSection, clientId, followUp, busy, er
   }, [session, revision, section]);
 
   function show(next: Section, id?: string, dueOnly = false) {
-    if (next === section && !id && !dueOnly && !target && !due) return;
+    if (next === section && !id && !dueOnly && !target && !due && !campaignFilter) return;
+    setCampaignFilter(undefined);
     setTarget(id);
     setDue(dueOnly);
     setSection(next);
@@ -256,7 +258,7 @@ function DashboardPanels({ session, initialSection, clientId, followUp, busy, er
           {summary && <p>{Object.entries(summary.pipeline).map(([currency, amount]) =>
             new Intl.NumberFormat('id-ID', { style: 'currency', currency }).format(amount)).join(' · ') || 'Belum ada proposal atau proyek aktif.'}</p>}
         </section>}
-        <div hidden={section !== 'clients'}>{visited.clients && <ClientDashboard key={target ?? (due ? 'due' : 'list')} session={session} active={section === 'clients'} clientId={target} due={due} onChanged={refresh} onContact={id => show('clients', id)} />}</div>
+        <div hidden={section !== 'clients'}>{visited.clients && <ClientDashboard key={target ?? (due ? 'due' : campaignFilter ?? 'list')} session={session} active={section === 'clients'} clientId={target} campaignId={campaignFilter} due={due} onChanged={refresh} onContact={id => show('clients', id)} />}</div>
         <div hidden={section !== 'inquiries'}>{visited.inquiries && <ClientDashboard session={session} inquiries active={section === 'inquiries'} onChanged={refresh} onContact={id => show('clients', id)} />}</div>
         <div hidden={section !== 'inbox'}>{visited.inbox && <ChatInbox session={session} onChanged={refresh} onContact={id => show('clients', id)} />}</div>
         <div hidden={section !== 'campaigns'}>{visited.campaigns && <EmailCampaignPanel session={session} />}</div>

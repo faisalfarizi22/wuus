@@ -1,9 +1,10 @@
 'use client';
 
 import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { ArrowDown, ArrowUpRight, Download, Mail, Monitor, Plus, RefreshCw, Send, Smartphone } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
-import { campaignDeliveryLabels, campaignDesignLengths, campaignLengths, campaignPresets, campaignReportLabels, renderCampaign, type Campaign, type CampaignAudience, type CampaignContent, type CampaignDeliveryReceipt, type CampaignDeliverySummary, type CampaignReportEvent, type CampaignReportPage } from '@/lib/email-campaign';
+import { campaignDeliveryLabels, campaignDesignLengths, campaignLengths, campaignPresets, campaignReportLabels, renderCampaign, type Campaign, type CampaignAudience, type CampaignContent, type CampaignDeliveryReceipt, type CampaignDeliverySummary, type CampaignFunnel, type CampaignReportEvent, type CampaignReportPage } from '@/lib/email-campaign';
 import type { CampaignCsv } from '@/lib/campaign-csv';
 import s from './clients.module.css';
 
@@ -67,6 +68,8 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
   const [report, setReport] = useState<{ count: number; remaining: boolean }>();
   const [delivery, setDelivery] = useState<CampaignDeliverySummary>();
   const [receipts, setReceipts] = useState<CampaignDeliveryReceipt[]>();
+  const [sales, setSales] = useState<{ id: string; data?: CampaignFunnel; error?: string }>();
+  const [salesRevision, setSalesRevision] = useState(0);
   const [audience, setAudience] = useState<CampaignAudience>();
   const [review, setReview] = useState(false);
   const [approved, setApproved] = useState(false);
@@ -85,6 +88,18 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
   const locked = Boolean(selected && selected.status !== 'draft');
   const direct = selected?.provider_status === 'direct';
   const reviewing = review && Boolean(audience) && (selected?.status === 'prepared' || selected?.status === 'draft');
+  const selectedId = selected?.id;
+  const selectedVersion = selected?.version;
+  const selectedStatus = selected?.status;
+
+  useEffect(() => {
+    if (!selectedId) return;
+    let current = true;
+    void request<{ sales: CampaignFunnel }>(session, '?view=sales&id=' + selectedId)
+      .then(result => { if (current) setSales({ id: selectedId, data: result.sales }); })
+      .catch(cause => { if (current) setSales({ id: selectedId, error: cause.message }); });
+    return () => { current = false; };
+  }, [session, selectedId, selectedVersion, selectedStatus, salesRevision]);
 
   useEffect(() => {
     if (reviewing && dialog.current && !dialog.current.open) dialog.current.showModal();
@@ -215,6 +230,7 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
           if (result.campaign) track(result.campaign);
           if (result.delivery) setDelivery(result.delivery);
         }
+        setSalesRevision(previous => previous + 1);
         setNotice(result.deferred || result.campaign?.status === 'sending'
           ? 'Sebagian antrean tertunda. Periksa status sebelum melanjutkan.'
           : 'Pemrosesan antrean selesai. Lihat ringkasan pengiriman.');
@@ -315,6 +331,7 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
               </label>
             </div>}
             <label className={s.campaignCheck}><input type="checkbox" checked={content.showExample} onChange={event => setContent({ ...content, showExample: event.target.checked })} /> Tampilkan gambar contoh desain</label>
+            {content.layout === 'introduction-v1' && <label className={s.campaignCheck}><input type="checkbox" checked={Boolean(content.showcaseLink)} onChange={event => setContent({ ...content, showcaseLink: event.target.checked || undefined })} /> Tampilkan tautan tambahan ke contoh desain</label>}
             {!locked && <div className={s.csvPicker}><input id="campaign-upload" type="file" accept=".csv,text/csv" aria-describedby="campaign-csv-help" onChange={event => {
               const file = event.target.files?.[0];
               event.target.value = '';
@@ -394,6 +411,21 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
         <iframe title="Pratinjau email kampanye" sandbox="" data-mobile={mobilePreview} srcDoc={renderCampaign(content, setup?.address ?? '', 'preview')} />
       </section>
     </div>
+    {selectedId && <section className={s.campaignComposer} aria-labelledby="campaign-sales-title">
+      <div className={s.toolbar}><h2 id="campaign-sales-title">Hasil kampanye</h2><button type="button" onClick={() => setSalesRevision(previous => previous + 1)}>Perbarui hasil</button></div>
+      {sales?.id === selectedId && sales.error && <p className={s.error} role="alert">{sales.error}</p>}
+      {sales?.id === selectedId && sales.data && <>
+        <dl className={s.campaignFunnel}>
+          <div><dt>Diterima Resend</dt><dd>{sales.data.accepted ?? '—'}</dd></div>
+          <div><dt>Respons tercatat</dt><dd>{sales.data.responses}</dd></div>
+          <div><dt>Klien sepakat</dt><dd>{sales.data.closed}</dd></div>
+          <div><dt>DP dibayar</dt><dd>{sales.data.depositPaid}</dd></div>
+        </dl>
+        <p className={s.campaignSetup}>Formulir dari tautan kampanye tercatat langsung. Untuk balasan email atau WhatsApp, pilih kampanyenya di catatan kontak.</p>
+        <Link className={s.textButton} href={'/admin?tab=clients&campaign=' + selectedId}>Lihat kontak kampanye <ArrowUpRight size={15} aria-hidden="true" /></Link>
+      </>}
+      {sales?.id !== selectedId && <p role="status">Memuat hasil kampanye…</p>}
+    </section>}
     {reviewing && audience && <dialog ref={dialog} className={s.campaignReview} role="alertdialog" aria-labelledby="campaign-review" aria-describedby="campaign-count" onCancel={event => { event.preventDefault(); if (!busy) dismissReview(); }}>
       <h2 id="campaign-review">Konfirmasi pengiriman</h2>
       <p id="campaign-count"><strong>{audience.count} penerima</strong> untuk kampanye ini. {audience.excluded > 0 && <>{audience.excluded} alamat yang diblokir atau berhenti berlangganan sudah dikeluarkan.</>}</p>

@@ -9,8 +9,15 @@ type Db = ReturnType<typeof serviceClient>;
 type Delivery = { id: string; email: string; unsubscribe_token: string };
 type ProviderPage = { data: { id: string; email: string; unsubscribed?: boolean }[]; has_more: boolean };
 
-export function directCampaignPayload(content: CampaignContent, from: string, address: string) {
+export function directCampaignPayload(content: CampaignContent, from: string, address: string, id?: string) {
   const validated = validateCampaignContent(content);
+  const destination = new URL(validated.destination);
+  if (id && destination.pathname.replace(/\/$/, '') === '/inquiries') {
+    destination.searchParams.set('utm_source', 'wuus');
+    destination.searchParams.set('utm_medium', 'email');
+    destination.searchParams.set('utm_campaign', id);
+    validated.destination = destination.href;
+  }
   return {
     from,
     reply_to: ['hallo@webuntukusaha.com'],
@@ -21,6 +28,11 @@ export function directCampaignPayload(content: CampaignContent, from: string, ad
 }
 
 export type DirectCampaignPayload = ReturnType<typeof directCampaignPayload>;
+
+export function matchesDirectPayload(stored: DirectCampaignPayload, current: DirectCampaignPayload) {
+  return stored.from === current.from && stored.subject === current.subject && stored.html === current.html
+    && stored.text === current.text && stored.reply_to?.[0] === current.reply_to[0];
+}
 
 async function providerBlocks(key: string, recipients?: ReadonlySet<string>) {
   const blocked = new Set<string>();

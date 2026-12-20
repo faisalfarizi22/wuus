@@ -3,6 +3,7 @@ import { requireOwner, serviceClient } from '@/lib/inquiry-server';
 import { clientStage, dashboardDate, record, stages, startInquiryReview, validateClient, validateClientVersion, validateContact, validateContactIdentity, validateSalesNotes, validateSalesUpdate, type Client } from '@/lib/client-workspace';
 import { applyDocumentCommand, DOCUMENT_ACTIONS, hasLegacyMilestones, jakartaDate, validateDocumentCommand, type DocumentAction } from '@/lib/client-documents';
 import { adminListParams, contactSearchPattern, escapeLike } from '@/lib/admin-list';
+import { campaignId } from '@/lib/email-campaign';
 
 const writeFields = 'id,request_id,hotel_name,contact_name,email,website_url,source,notes,status,created_at,sales_record,sales_version,sales_stage,request_type,intake:request_payload->intake';
 const readFields = 'id,request_id,hotel_name,contact_name,email,website_url,source,notes,status,created_at,sales_record,sales_version,sales_stage,request_type,intake:dashboard_intake';
@@ -10,6 +11,15 @@ const readFields = 'id,request_id,hotel_name,contact_name,email,website_url,sour
 function failed(error: unknown) {
   if (error instanceof RequestError) return jsonResponse({ error: error.message }, error.status);
   return jsonResponse({ error: 'Dashboard belum dapat digunakan. Periksa koneksi dan SQL 08-dashboard-review.sql.' }, 503);
+}
+
+async function selectedCampaign(db: ReturnType<typeof serviceClient>, value: unknown) {
+  if (value === '') return '';
+  const id = campaignId(value);
+  const { data, error } = await db.from('wuus_email_campaigns').select('id').eq('id', id).maybeSingle();
+  if (error) throw new Error('Campaign lookup unavailable');
+  if (!data) throw new RequestError('Pilih kampanye email yang tersedia.');
+  return id;
 }
 
 export async function GET(request: Request) {
@@ -27,9 +37,16 @@ export async function GET(request: Request) {
       return jsonResponse({ client: data });
     }
     const view = params.get('view') ?? 'clients';
+    if (view === 'campaign-options') {
+      const { data, error } = await db.from('wuus_email_campaigns').select('id,content').order('updated_at', { ascending: false }).limit(100);
+      if (error) throw new Error('Campaign list unavailable');
+      return jsonResponse({ campaigns: data.map(row => ({ id: row.id, name: row.content.name })) });
+    }
     const status = params.get('status') ?? (view === 'inquiries' ? 'open' : 'all');
     const stage = params.get('stage');
     const query = db.from('wuus_dashboard_contacts').select(readFields, { count: 'exact' }).eq('is_test', params.get('test') === 'true');
+    const campaign = params.get('campaign');
+    if (campaign) query.eq('email_campaign_id', campaignId(campaign));
     if (view === 'inquiries') {
       if (!['open', 'scheduled', 'handled', 'all'].includes(status)) throw new RequestError('Filter permintaan tidak valid.');
       query.eq('is_website', true);
@@ -56,8 +73,10 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     await requireOwner(request);
-    const input = validateClient(await readJson(request));
+    const body = record(await readJson(request));
+    const input = validateClient(body);
     const db = serviceClient();
+    const campaign = body.campaignId === undefined ? undefined : await selectedCampaign(db, body.campaignId);
     if (input.email) {
       const duplicate = await db.from('hospitality_inquiries').select('id,request_id')
         .ilike('email', escapeLike(input.email)).eq('hotel_name', input.hotel_name).limit(2);
@@ -66,13 +85,15 @@ export async function POST(request: Request) {
         throw new RequestError('Nama bisnis dan email ini sudah ada. Cari kontak tersebut sebelum menambahnya lagi.', 409);
       }
     }
-    const { data, error } = await db.from('hospitality_inquiries').insert(input).select(writeFields).single();
+    const row = campaign === undefined ? input : { ...input, sales_record: { ...input.sales_record, campaignId: campaign } };
+    const { data, error } = await db.from('hospitality_inquiries').insert(row).select(writeFields).single();
     if (!error) return jsonResponse({ client: data }, 201);
     if (error.code !== '23505') throw new Error('Insert failed');
     const { data: saved, error: lookupError } = await db.from('hospitality_inquiries').select(writeFields)
       .eq('request_id', input.request_id).eq('source', 'manual').maybeSingle();
     if (lookupError) throw new Error('Lookup failed');
     if (saved && saved.hotel_name === input.hotel_name && saved.contact_name === input.contact_name && saved.email === input.email && saved.notes === input.notes &&
+      (saved.sales_record?.campaignId ?? '') === (campaign ?? '') &&
       Object.entries(input.sales_record.contact).every(([key, value]) => (saved.sales_record?.contact?.[key] ?? '') === value)) {
       return jsonResponse({ client: saved });
     }
@@ -119,6 +140,7 @@ export async function PATCH(request: Request) {
       ...(body.contact === undefined ? {} : { contact: validateContact(record(body.contact)) }),
       ...(body.followUpOn === undefined ? {} : { followUpOn: dashboardDate(body.followUpOn) }),
       ...(typeof body.isTest === 'boolean' ? { isTest: body.isTest } : {}),
+      ...(body.campaignId === undefined ? {} : { campaignId: await selectedCampaign(db, body.campaignId) }),
     } : {};
     const identity = body.action === undefined && body.identity !== undefined ? validateContactIdentity(record(body.identity)) : {};
     const action = body.action === 'closeInquiry' ? 'Permintaan ditutup'

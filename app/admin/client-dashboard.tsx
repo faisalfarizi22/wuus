@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Check, ChevronDown, ClipboardList, Plus, RefreshCw, Users } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
-import { blankRecord, clientStage, contactHref, documentFields, noteFields, stages, type Client, type RecordField, type Stage } from '@/lib/client-workspace';
+import { blankRecord, clientEmailCampaign, clientStage, contactHref, documentFields, noteFields, stages, type Client, type RecordField, type Stage } from '@/lib/client-workspace';
+import type { CampaignOption } from '@/lib/email-campaign';
 import { INTAKE_LABELS } from '@/lib/inquiry';
 import { umkmOffers } from '@/lib/umkm-offers';
 import { hasLegacyMilestones, type DocumentAction } from '@/lib/client-documents';
@@ -38,8 +39,20 @@ const prompts = {
   nextStep: 'Catat tindak lanjut beserta target waktunya.',
 };
 
-function ClientEditor({ client, busy, onSave }: {
-  client: Client; busy: boolean; onSave: (body: object) => Promise<Client | undefined>;
+function CampaignSelect({ campaigns, value, onChange }: {
+  campaigns: CampaignOption[]; value?: string; onChange?: (value: string) => void;
+}) {
+  return <label>Kampanye email
+    <select name="campaignId" value={value} onChange={onChange ? event => onChange(event.target.value) : undefined}>
+      <option value="">Tanpa kampanye</option>
+      {value && !campaigns.some(campaign => campaign.id === value) && <option value={value}>Kampanye dari catatan kontak</option>}
+      {campaigns.map(campaign => <option key={campaign.id} value={campaign.id}>{campaign.name}</option>)}
+    </select>
+  </label>;
+}
+
+function ClientEditor({ client, busy, onSave, campaigns }: {
+  client: Client; busy: boolean; onSave: (body: object) => Promise<Client | undefined>; campaigns: CampaignOption[];
 }) {
   const [version, setVersion] = useState(client.sales_version);
   const [stage, setStage] = useState(clientStage(client));
@@ -53,6 +66,7 @@ function ClientEditor({ client, busy, onSave }: {
   });
   const [followUpOn, setFollowUpOn] = useState(client.sales_record.followUpOn ?? '');
   const [isTest, setIsTest] = useState(Boolean(client.sales_record.isTest));
+  const [emailCampaign, setEmailCampaign] = useState(() => clientEmailCampaign(client));
   const workflow = client.sales_record.workflow;
   const legacy = !workflow && hasLegacyMilestones(client.sales_record);
   const update = (key: RecordField, value: string) => setSales(previous => ({ ...previous, [key]: value }));
@@ -62,6 +76,7 @@ function ClientEditor({ client, busy, onSave }: {
     if (!workflow && stage === 'closed' && clientStage(client) !== 'closed' &&
       !window.confirm('Tutup kontak ini? Catatan dan dokumen tetap tersimpan.')) return;
     const saved = await onSave({ id: String(client.id), version, stage, sales, contact, followUpOn, isTest,
+      ...(emailCampaign !== clientEmailCampaign(client) ? { campaignId: emailCampaign } : {}),
       ...(identity.name !== client.hotel_name || identity.contact !== client.contact_name || identity.email !== client.email ? { identity } : {}),
     });
     if (saved) setVersion(saved.sales_version);
@@ -100,6 +115,7 @@ function ClientEditor({ client, busy, onSave }: {
             <input value={value} maxLength={key === 'whatsapp' ? 32 : key === 'service' ? 160 : 100} onChange={event => setContact({ ...contact, [key]: event.target.value })} />
           </label>)}
         </div>
+        <CampaignSelect campaigns={campaigns} value={emailCampaign} onChange={setEmailCampaign} />
         <label className={s.campaignCheck}><input type="checkbox" checked={isTest} onChange={event => setIsTest(event.target.checked)} /> Tandai sebagai data uji dan keluarkan dari ringkasan</label>
         {legacy && <details className={s.documents}>
           <summary>Riwayat dokumen sebelumnya</summary>
@@ -126,7 +142,7 @@ function ClientEditor({ client, busy, onSave }: {
 
 const contactLabels = { whatsapp: 'WhatsApp', channel: 'Asal kontak', service: 'Layanan yang diminati', budget: 'Kisaran anggaran' };
 
-export function ManualClient({ busy, onSave, source }: { busy: boolean; onSave: (body: object) => Promise<boolean>; source?: string }) {
+export function ManualClient({ busy, onSave, source, campaigns }: { busy: boolean; onSave: (body: object) => Promise<boolean>; source?: string; campaigns?: CampaignOption[] }) {
   const submission = useRef<{ signature: string; requestId: string } | null>(null);
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -150,6 +166,7 @@ export function ManualClient({ busy, onSave, source }: { busy: boolean; onSave: 
           <input name={key} type={key === 'whatsapp' ? 'tel' : 'text'} maxLength={key === 'whatsapp' ? 32 : key === 'service' ? 160 : 100} />
         </label>)}
         <label>Catatan kontak<textarea name="notes" rows={2} maxLength={2500} placeholder="Kebutuhan awal atau konteks percakapan" /></label>
+        {campaigns && <CampaignSelect campaigns={campaigns} />}
       </div>
       <button type="submit" className={s.primary}>Simpan kontak</button>
     </fieldset></form>
@@ -170,8 +187,8 @@ function ReviewDate({ busy, reviewOn, onSave }: { busy: boolean; reviewOn: strin
   </details>;
 }
 
-export function ClientDashboard({ session, inquiries = false, active = true, clientId, due = false, onChanged, onContact }: {
-  session: Session; inquiries?: boolean; active?: boolean; clientId?: string; due?: boolean; onChanged: () => void; onContact: (id: string) => void;
+export function ClientDashboard({ session, inquiries = false, active = true, clientId, due = false, campaignId, onChanged, onContact }: {
+  session: Session; inquiries?: boolean; active?: boolean; clientId?: string; due?: boolean; campaignId?: string; onChanged: () => void; onContact: (id: string) => void;
 }) {
   const [list, setList] = useState<ClientList>(emptyList);
   const [selected, setSelected] = useState<string>();
@@ -187,6 +204,8 @@ export function ClientDashboard({ session, inquiries = false, active = true, cli
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [campaigns, setCampaigns] = useState<CampaignOption[]>([]);
+  const [campaignError, setCampaignError] = useState(false);
   const requestVersion = useRef(0);
   const writing = useRef(false);
   const mounted = useRef(false);
@@ -194,6 +213,14 @@ export function ClientDashboard({ session, inquiries = false, active = true, cli
     mounted.current = true;
     return () => { mounted.current = false; };
   }, []);
+  useEffect(() => {
+    if (!active || inquiries) return;
+    let current = true;
+    void requestClient(session, 'GET', undefined, new URLSearchParams({ view: 'campaign-options' }))
+      .then(result => { if (current) { setCampaigns(result.campaigns); setCampaignError(false); } })
+      .catch(() => { if (current) setCampaignError(true); });
+    return () => { current = false; };
+  }, [session, active, inquiries]);
 
   const load = useCallback(async (current: Session, target: number, keepNotice = false) => {
     const version = ++requestVersion.current;
@@ -208,6 +235,7 @@ export function ClientDashboard({ session, inquiries = false, active = true, cli
         params.set('status', inquiryStatus);
       }
       if (due) params.set('followUp', 'due');
+      if (campaignId) params.set('campaign', campaignId);
       if (testOnly) params.set('test', 'true');
       const result = await requestClient(current, 'GET', undefined, params);
       const next: ClientList = clientId ? { clients: [result.client], count: 1, hasMore: false } : result;
@@ -220,7 +248,7 @@ export function ClientDashboard({ session, inquiries = false, active = true, cli
     } finally {
       if (mounted.current && version === requestVersion.current) setLoading(false);
     }
-  }, [clientId, inquiries, inquiryStatus, query, from, to, sort, filter, due, testOnly]);
+  }, [campaignId, clientId, inquiries, inquiryStatus, query, from, to, sort, filter, due, testOnly]);
 
   useEffect(() => {
     if (!active) return;
@@ -269,7 +297,9 @@ export function ClientDashboard({ session, inquiries = false, active = true, cli
           <button className={s.control} type="button" disabled={busy || loading} onClick={() => load(session, page)}><RefreshCw size={16} aria-hidden="true" /> Perbarui</button>
         </div>
         {clientId && <a className={s.textButton} href="/admin?tab=clients">Kembali ke daftar kontak</a>}
-        {!inquiries && !clientId && !due && <ManualClient busy={busy || loading} onSave={async body => Boolean(await write('POST', body))}/>}
+        {campaignId && <p>Kontak dari {campaigns.find(item => item.id === campaignId)?.name ?? 'kampanye email terpilih'} · <a href="/admin?tab=clients">Lihat semua kontak</a></p>}
+        {campaignError && <p className={s.error} role="status">Pilihan kampanye email belum bisa dimuat.</p>}
+        {!inquiries && !clientId && !due && <ManualClient campaigns={campaigns} busy={busy || loading} onSave={async body => Boolean(await write('POST', body))}/>}
         {!clientId && <div className={s.filters}>
           <label>Cari semua kontak<input value={query} maxLength={160} onChange={event => { setQuery(event.target.value); setPage(0); }} placeholder="Bisnis, kontak, atau nomor referensi" /></label>
           {inquiries ? <label>Status tinjauan<select value={inquiryStatus} disabled={busy || loading}
@@ -333,7 +363,7 @@ export function ClientDashboard({ session, inquiries = false, active = true, cli
                 {clientStage(client) === 'intake' && !client.sales_record.workflow && <ReviewDate key={client.sales_record.reviewOn ?? ''} busy={busy || loading} reviewOn={client.sales_record.reviewOn ?? ''} onSave={reviewOn => {
                   void write('PATCH', { id, version: client.sales_version, action: 'deferInquiry', reviewOn });
                 }} />}
-              </> : <ClientEditor key={id} client={client} busy={busy} onSave={body => write('PATCH', body)} />}
+              </> : <ClientEditor key={id} client={client} campaigns={campaigns} busy={busy} onSave={body => write('PATCH', body)} />}
             </div>}
           </article>;
         })}

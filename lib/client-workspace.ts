@@ -52,7 +52,7 @@ export type Client = {
   status: string;
   created_at: string;
   sales_record: Partial<SalesRecord> & {
-    workflow?: ProjectDocuments; contact?: ContactDetails; followUpOn?: string; reviewOn?: string; isTest?: boolean; activity?: ContactActivity[];
+    workflow?: ProjectDocuments; contact?: ContactDetails; followUpOn?: string; reviewOn?: string; isTest?: boolean; activity?: ContactActivity[]; campaignId?: string;
   };
   sales_version: number;
   sales_stage: Stage | null;
@@ -62,6 +62,12 @@ export type Client = {
 
 export function clientStage(client: Client): Stage {
   return client.sales_stage ?? (client.status === 'archived' ? 'closed' : 'intake');
+}
+
+export function clientEmailCampaign(client: Client) {
+  if (client.sales_record.campaignId !== undefined) return client.sales_record.campaignId;
+  const attribution = client.intake?.attribution;
+  return attribution?.source === 'wuus' && attribution.medium === 'email' ? attribution.campaign ?? '' : '';
 }
 
 export function startInquiryReview(client: Client) {
