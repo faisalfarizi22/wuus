@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { MarketingShell } from "@/components/marketing/shell";
 import { UmkmInquiryForm } from "@/components/marketing/umkm-inquiry-form";
-import { INTAKE_LABELS, type IntakeMode } from "@/lib/inquiry";
+import type { IntakeMode } from "@/lib/inquiry";
 import { umkmOffers } from "@/lib/umkm-offers";
 import s from "@/components/marketing/marketing.module.css";
 import form from "@/components/marketing/umkm-inquiry-form.module.css";
 
-const paths: { mode: IntakeMode; description: string }[] = [
-  { mode: "solution", description: "Ceritakan bagaimana usaha Anda berjalan dan apa yang ingin diperbaiki." },
-  { mode: "quote", description: "Ajukan penawaran untuk paket yang Anda minati." },
-  { mode: "general", description: "Tanyakan layanan, biaya, atau hal lain kepada kami." },
+const paths: { mode: IntakeMode; label: string; description: string }[] = [
+  { mode: "solution", label: "Konsultasi kebutuhan", description: "Ceritakan apa yang ingin Anda buat atau perbaiki." },
+  { mode: "quote", label: "Minta penawaran", description: "Untuk Anda yang sudah punya paket pilihan." },
+  { mode: "general", label: "Ajukan pertanyaan", description: "Tanyakan layanan, biaya, atau hal lain." },
 ];
 
 export default async function UmkmInquiryPage({ searchParams }: {
@@ -30,7 +30,7 @@ export default async function UmkmInquiryPage({ searchParams }: {
               {paths.map(path => (
                 <Link key={path.mode} href={{ pathname: "/inquiries", query: { ...attribution, jenis: path.mode, ...(path.mode === "quote" && initialPackage ? { paket: initialPackage } : {}) } }}
                   aria-current={mode === path.mode ? "page" : undefined}>
-                  <strong>{INTAKE_LABELS[path.mode]}</strong>
+                  <strong>{path.label}</strong>
                   <span>{path.description}</span>
                 </Link>
               ))}

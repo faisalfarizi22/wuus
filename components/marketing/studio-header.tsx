@@ -5,13 +5,14 @@ import Link from "next/link";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { BrandArtwork } from "./brand-artwork";
 import { StudioSound } from "./studio-sound";
+import { umkmConsultationPath } from "@/lib/umkm-offers";
 import s from "./studio-header.module.css";
 
 const links = [
   { label: "Layanan", id: "services" },
   { label: "Contoh desain", id: "examples" },
   { label: "Cara kerja", id: "process" },
-  { label: "Harga", id: "pricing" },
+  { label: "Paket dan harga", id: "pricing" },
 ] as const;
 const englishLinks = [{label:"Examples",id:"examples"},{label:"Services",id:"build"},{label:"Pricing",id:"pricing"},{label:"Process",id:"process"}];
 
@@ -99,7 +100,8 @@ export function StudioHeader({ night, onToggleNight, language = "id" }: { night:
       <a href={en ? "/" : "#main"} className={s.brand} aria-label="WUUS — beranda"><BrandArtwork className={s.brandArtwork} /></a>
       <nav className={s.nav} aria-label="Navigasi utama">
         <ul>{pageLinks.map(link => <li key={link.id}><a href={`#${link.id}`} aria-current={active === link.id ? "location" : undefined} onClick={() => followSection(link.id)}>{link.label}</a></li>)}</ul>
-        <a href={en ? "#review" : "#contact"} className={s.consult} onClick={() => followSection(en ? "review" : "contact")}>{en ? "Let’s talk" : "Konsultasi"} <ArrowUpRight size={16} aria-hidden="true" /></a>
+        {en ? <a href="#review" className={s.consult} onClick={() => followSection("review")}>Let’s talk <ArrowUpRight size={16} aria-hidden="true" /></a>
+          : <Link href={umkmConsultationPath} className={s.consult}>Mulai konsultasi <ArrowUpRight size={16} aria-hidden="true" /></Link>}
       </nav>
       <div className={s.actions}>{en ? <Link className={s.audienceLink} href="/" lang="id">Indonesia<ArrowUpRight size={12} aria-hidden="true" /></Link> : null}
         <div className={s.tools} aria-label="Suasana tampilan">
@@ -116,7 +118,8 @@ export function StudioHeader({ night, onToggleNight, language = "id" }: { night:
     </div>
     {menu ? <div id="studio-mobile-menu" className={s.mobileMenu}>
       <nav aria-label="Navigasi utama di ponsel"><ul>{(en ? [...pageLinks,{label:"FAQ",id:"faq"}] : [...links,{label:"Tanya jawab",id:"faq"}]).map(link => <li key={link.id}><a href={`#${link.id}`} aria-current={active === link.id ? "location" : undefined} onClick={() => followSection(link.id)}>{link.label}<ArrowUpRight size={16} aria-hidden="true" /></a></li>)}</ul></nav>
-      <a href={consultation} className={s.mobileConsult} onClick={() => setMenu(false)}>Konsultasi lewat WhatsApp <ArrowUpRight size={17} aria-hidden="true" /></a>
+      {en ? <a href={consultation} className={s.mobileConsult} onClick={() => setMenu(false)}>Chat on WhatsApp <ArrowUpRight size={17} aria-hidden="true" /></a>
+        : <Link href={umkmConsultationPath} className={s.mobileConsult} onClick={() => setMenu(false)}>Mulai konsultasi <ArrowUpRight size={17} aria-hidden="true" /></Link>}
       <div className={s.mobileAudience}>
         <span>{en ? "WUUS · International hospitality (paused)" : "WUUS · Buat & Kelola Website UMKM"}</span>
         {en ? <Link href="/" lang="id" onClick={() => setMenu(false)}>Beranda · Indonesia <ArrowUpRight size={14} aria-hidden="true" /></Link> : <Link href="/syarat-ketentuan" onClick={() => setMenu(false)}>Syarat &amp; Ketentuan <ArrowUpRight size={14} aria-hidden="true" /></Link>}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { umkmConsultationPath } from "@/lib/umkm-offers";
 import { BrandArtwork } from "./brand-artwork";
 import { StudioSound } from "./studio-sound";
 import { StudioClosing, StudioExperience } from "./studio-experience";
@@ -37,8 +38,8 @@ export function MarketingHeader({
         ["Blog", "/blog"],
       ]
     : [
-        ["Contoh desain", "/#examples"],
-        ["Paket & harga", "/paket"],
+        ["Contoh desain", "/contoh"],
+        ["Paket dan harga", "/paket"],
         ["Cara kerja", "/#process"],
         ["FAQ", "/#faq"],
         ["Artikel", "/blog"],
@@ -74,10 +75,10 @@ export function MarketingHeader({
           <Link
             className={s.button}
             href={
-              review ? "/hospitality#examples" : en ? "/review" : "/#contact"
+              review ? "/hospitality#examples" : en ? "/review" : umkmConsultationPath
             }
           >
-            {review ? "View examples" : en ? "Free review" : "Konsultasi"}
+            {review ? "View examples" : en ? "Free review" : "Mulai konsultasi"}
           </Link>
           <details className={s.mobileNav}>
             <summary>Menu</summary>

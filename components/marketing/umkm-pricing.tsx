@@ -58,7 +58,7 @@ function PackageCard({ offer, detailed }: { offer: UmkmOffer; detailed: boolean 
         )}
       </div>
       <div className={p.actions}>
-        <Link href={{ pathname: "/inquiries", query: { paket: offer.id } }} className={p.choose}>
+        <Link href={{ pathname: "/inquiries", query: { jenis: "quote", paket: offer.id } }} className={p.choose}>
           {offer.action}<ArrowUpRight size={17} aria-hidden="true" />
         </Link>
       </div>
@@ -77,7 +77,7 @@ export function UmkmPricing({ detailed = false }: { detailed?: boolean }) {
     <section id="pricing" className={p.pricing} aria-labelledby="pricing-title">
       <div className={p.heading}>
         <Heading id="pricing-title">{detailed ? "Rincian paket dan harga" : "Paket dan harga"}</Heading>
-        <p>Bandingkan biaya pembuatan dan pemeliharaan sesuai kebutuhan usaha Anda.</p>
+        <p>Bandingkan paket, lalu minta penawaran untuk paket yang Anda minati.</p>
       </div>
       <div className={p.offers}>
         {umkmOffers.map(offer => <PackageCard key={offer.id} offer={offer} detailed={detailed} />)}

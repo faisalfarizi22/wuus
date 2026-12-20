@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ArrowUpRight, ChartNoAxesColumnIncreasing, LayoutPanelTop, PanelsTopLeft } from "lucide-react";
 import { BrandArtwork } from "./brand-artwork";
 import { StudioHeader } from "./studio-header";
-import { offerBuildPrice, umkmGeneralInquiry, umkmOffers } from "@/lib/umkm-offers";
+import { offerBuildPrice, umkmConsultationPath, umkmGeneralInquiry, umkmOffers } from "@/lib/umkm-offers";
 import base from "./marketing.module.css";
 import s from "./studio-experience.module.css";
 import h from "./studio-hero.module.css";
@@ -55,7 +55,7 @@ export function StudioHero() {
         <h1 id="studio-hero-title">Website untuk usaha Anda,<br /><span>kami buat dan kelola.</span></h1>
         <p>Website profesional untuk usaha Anda, lengkap dengan dukungan teknis dan pembaruan konten.</p>
         <div className={h.actions}>
-          <a href="#pricing" className={h.primary}>Lihat paket dan harga <span><ArrowUpRight size={22} aria-hidden="true" /></span></a>
+          <Link href={umkmConsultationPath} className={h.primary}>Mulai konsultasi <span><ArrowUpRight size={22} aria-hidden="true" /></span></Link>
           <a href="#examples" className={h.price}><span><strong>Lihat contoh desain</strong></span><ArrowUpRight size={19} aria-hidden="true" /></a>
         </div>
         <p className={h.note}><strong>Mulai {offerBuildPrice(umkmOffers[0])}</strong> · Termasuk pemeliharaan bulan pertama.</p>
@@ -89,7 +89,8 @@ export function StudioClosing() {
         <h2 id="studio-contact-title">Mari diskusikan kebutuhan usaha Anda.</h2>
       </div>
       <div className={f.actions}>
-        <a href={umkmGeneralInquiry()} target="_blank" rel="noreferrer" className={f.primary}>Konsultasi via WhatsApp <ArrowUpRight size={18} aria-hidden="true" /></a>
+        <Link href={umkmConsultationPath} className={f.primary}>Mulai konsultasi <ArrowUpRight size={18} aria-hidden="true" /></Link>
+        <a href={umkmGeneralInquiry()} target="_blank" rel="noreferrer" className={f.secondary}>Tanya via WhatsApp <ArrowUpRight size={16} aria-hidden="true" /></a>
       </div>
     </div>
     <div className={f.directory}>
@@ -99,7 +100,7 @@ export function StudioClosing() {
         <a href="mailto:hallo@webuntukusaha.com">hallo@webuntukusaha.com</a>
       </div>
       <nav aria-label="Jelajahi WUUS">
-        <a href="#examples">Contoh desain</a><a href="#pricing">Harga</a><Link href="/paket">Rincian layanan</Link><a href="#process">Cara kerja</a>
+        <a href="#examples">Contoh desain</a><a href="#pricing">Paket dan harga</a><Link href="/paket">Rincian layanan</Link><a href="#process">Cara kerja</a>
       </nav>
       <nav aria-label="Informasi">
         <a href="#faq">Tanya jawab</a><Link href="/inquiries">Formulir konsultasi</Link><Link href="/blog">Artikel</Link><Link href="/syarat-ketentuan">Syarat layanan</Link><Link href="/kebijakan-privasi">Kebijakan privasi</Link>

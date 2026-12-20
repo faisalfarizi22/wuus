@@ -27,7 +27,7 @@ export const umkmOffers = [
     revisionRounds: 2,
     timeline: '3–5 hari kerja setelah materi lengkap dan desain disepakati',
     monthOneIncluded: true,
-    action: 'Pilih Plus',
+    action: 'Minta penawaran Plus',
   },
   {
     id: 'tumbuh',
@@ -40,7 +40,7 @@ export const umkmOffers = [
     revisionRounds: 3,
     timeline: '7–14 hari kerja setelah materi lengkap dan desain disepakati',
     monthOneIncluded: true,
-    action: 'Pilih Pro',
+    action: 'Minta penawaran Pro',
   },
   {
     id: 'alur',
@@ -53,7 +53,7 @@ export const umkmOffers = [
     revisionRounds: 3,
     timeline: '14–30 hari kerja setelah kebutuhan disepakati',
     monthOneIncluded: true,
-    action: 'Konsultasikan Ultra',
+    action: 'Minta penawaran Ultra',
   },
   {
     id: 'custom',
@@ -64,7 +64,7 @@ export const umkmOffers = [
     monthlyPrice: null,
     description: 'Untuk kebutuhan di luar paket standar. Fitur, integrasi, jadwal, dan revisi dirinci dalam penawaran tertulis.',
     features: [],
-    action: 'Diskusikan proyek',
+    action: 'Minta penawaran Custom',
   },
   {
     id: 'enterprise',
@@ -75,7 +75,7 @@ export const umkmOffers = [
     monthlyFrom: true,
     description: 'Untuk kebutuhan multi-cabang, banyak pengguna, integrasi pihak ketiga, atau infrastruktur dan dukungan khusus.',
     features: [],
-    action: 'Hubungi tim kami',
+    action: 'Diskusikan kebutuhan Enterprise',
   },
 ] as const satisfies readonly UmkmOffer[];
 
@@ -86,6 +86,8 @@ export const offerExclusions = [
   'Migrasi data kompleks dan pengisian konten melebihi batas paket',
   'Fitur atau modul baru di luar penawaran',
 ] as const;
+
+export const umkmConsultationPath = '/inquiries?jenis=solution';
 
 const WA = 'https://wa.me/6281383521750';
 export const rupiah = (amount: number) => `Rp${amount.toLocaleString('id-ID')}`;

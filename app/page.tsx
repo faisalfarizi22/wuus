@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
+import { umkmConsultationPath } from "@/lib/umkm-offers";
 import { ArrowUpRight, Globe, LayoutGrid, ListChecks, Plus } from "lucide-react";
 import { MarketingShell } from "@/components/marketing/shell";
 import { KineticGallery } from "@/components/marketing/kinetic-gallery";
@@ -60,7 +62,7 @@ export default function Home() {
       <section className={`${panel.panel} ${a.process}`} id="process" aria-labelledby="process-title">
         <div className={a.processIntro}>
           <h2 id="process-title">Dari konsultasi hingga website siap digunakan</h2>
-          <a href="#contact">Bicarakan proyek Anda <ArrowUpRight size={17} aria-hidden="true" /></a>
+          <Link href={umkmConsultationPath}>Mulai konsultasi <ArrowUpRight size={17} aria-hidden="true" /></Link>
         </div>
         <ol className={a.steps}>{steps.map(([title, body], index) => (
           <li key={title}>

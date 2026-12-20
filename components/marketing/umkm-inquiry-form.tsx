@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { INTAKE_LABELS, type IntakeDetails, type IntakeMode } from "@/lib/inquiry";
+import { type IntakeDetails, type IntakeMode } from "@/lib/inquiry";
 import { requestIdentity, submitInquiry } from "@/lib/inquiry-client";
 import { offerBuildPrice, umkmGeneralInquiry, umkmOffers } from "@/lib/umkm-offers";
 import s from "./umkm-inquiry-form.module.css";
@@ -100,7 +100,7 @@ export function UmkmInquiryForm({ mode, initialPackage }: {
       ) : (
         <form onSubmit={handleSubmit} aria-busy={pending}>
           <div className={s.formHeader}>
-            <h2>{INTAKE_LABELS[mode]}</h2>
+            <h2>{mode === "solution" ? "Ceritakan kebutuhan Anda" : mode === "quote" ? "Ajukan penawaran paket" : "Apa yang ingin Anda tanyakan?"}</h2>
             <p>{description[mode]}</p>
           </div>
           <fieldset disabled={pending} className={s.fields}>
@@ -169,7 +169,7 @@ export function UmkmInquiryForm({ mode, initialPackage }: {
             </label>
             <div className={s.actions}>
               <button type="submit" className={s.submitBtn}>
-                {pending ? "Mengirim…" : mode === "quote" ? "Ajukan penawaran" : mode === "general" ? "Kirim pertanyaan" : "Kirim kebutuhan"}
+                {pending ? "Mengirim…" : mode === "quote" ? "Ajukan penawaran" : mode === "general" ? "Kirim pertanyaan" : "Kirim permintaan konsultasi"}
               </button>
               <a href={umkmGeneralInquiry()} className={s.waAlt} target="_blank" rel="noreferrer">Tanya lewat WhatsApp <ArrowUpRight size={16} aria-hidden="true" /></a>
             </div>
