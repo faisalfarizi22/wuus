@@ -8,7 +8,7 @@ import { KineticGallery } from "@/components/marketing/kinetic-gallery";
 import { SalesHero } from "@/components/marketing/sales-hero";
 import { UmkmPricing } from "@/components/marketing/umkm-pricing";
 import panel from "@/components/marketing/studio-panels.module.css";
-import { propertyBridge, featuredHome, collectionCover, tourUrl } from "@/components/property/collection";
+import { propertyBridge, featuredHome, tourUrl } from "@/components/property/collection";
 import a from "@/components/marketing/studio-audit.module.css";
 
 const title = "Jasa Pembuatan Website dan Sistem Usaha | WUUS";
@@ -61,18 +61,21 @@ export default function Home() {
           <div className={a.previewFront}><Image src="/images/concepts/bersih-laundry/preview-v2.webp" alt="" fill sizes="(max-width: 760px) 64vw, (max-width: 1600px) 30vw, 510px" /></div>
         </div>
       </section>
-      <section className={`${panel.panel} ${a.estate}`} aria-labelledby="estate-title">
-        <figure>
-          <Image src={collectionCover(featuredHome)} fill sizes="(max-width: 800px) 94vw, 52vw" alt="Fasad dua lantai Rumah Aksara dengan aksen kayu dan taman depan" />
-          <figcaption>Rumah Aksara · Contoh desain</figcaption>
+      <section id="properti" className={`${panel.panel} ${a.estate}`} aria-labelledby="estate-title">
+        <figure className={a.estateView}>
+          <picture>
+            <source media="(max-width: 760px)" srcSet="/images/studio/aksara-narrow-sore.webp" />
+            <Image src="/images/studio/aksara-wide-sore.webp" alt="Fasad dua lantai Rumah Aksara dengan kisi kayu dan taman depan" width={2000} height={960} unoptimized loading="eager" fetchPriority="low" />
+          </picture>
+          <figcaption>{featuredHome.name} <span>Contoh desain</span></figcaption>
         </figure>
-        <div>
-          <span>WUUS Properti 3D</span>
-          <h2 id="estate-title">Dari denah jadi tur rumah 3D.</h2>
+        <div className={a.estateCopy}>
+          <span className={a.estateLabel}>WUUS Properti 3D</span>
+          <h2 id="estate-title">Dari denah ke <em>tur virtual.</em></h2>
           <p>{propertyBridge}</p>
           <div className={a.estateLinks}>
-            <Link prefetch={false} href={tourUrl(featuredHome)}>Jelajahi rumah dalam 3D</Link>
-            <Link prefetch={false} href="/properti-3d">Lihat halaman Properti <ArrowUpRight size={16} aria-hidden /></Link>
+            <Link prefetch={false} href={tourUrl(featuredHome)}>Jelajahi rumah dalam 3D <ArrowUpRight size={18} aria-hidden /></Link>
+            <Link prefetch={false} href="/properti-3d">Lihat halaman Properti</Link>
           </div>
         </div>
       </section>

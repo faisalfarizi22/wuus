@@ -133,26 +133,157 @@
   .steps li {gap:12px}
   .serviceList article {padding-block:12px}
 }
-.estate.estate {
-  display:grid; grid-template-columns: 1.15fr 1fr; padding:0; overflow:hidden;
-  margin-block:clamp(24px,4vw,72px); background:#102437; color:#fff9ee;
+@font-face {
+  font-family: "Newsreader";
+  src: url("/tours/newsreader.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
 }
-.estate figure {position:relative;margin:0;min-height:100%}
-.estate img {object-fit:cover;object-position:center}
-.estate figcaption {position:absolute;inset:auto 0 0;padding:64px 9% 32px;color:white;font-size:14px;background:linear-gradient(transparent,#071829dc)}
-.estate > div {align-self:center;padding:clamp(32px,5vw,84px)}
-.estate span {color:#f5d699;text-transform:uppercase;letter-spacing:.15em;font-size:12px;font-weight:600}
-.estate h2 {font:500 clamp(32px,3.5vw,60px)/1.06 var(--font-outfit),sans-serif;letter-spacing:-.025em;margin:22px 0;text-wrap:balance}
-.estate p {color:#e2e6e9;line-height:1.6;max-width:44ch;font-size:clamp(16px,1.2vw,20px)}
-.estateLinks {display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:30px}
-.estateLinks a {display:inline-flex;gap:6px;align-items:center;justify-content:center;min-height:48px;font-size:15px;font-weight:600;text-align:center;color:inherit}
-.estateLinks a:first-child {color:#102437;background:#ffe0a1;border-radius:32px;padding:12px 20px;text-decoration:none}
-.estateLinks a:hover {text-decoration:underline;text-underline-offset:4px}
-.estateLinks a:focus-visible {outline:3px solid white;outline-offset:4px}
-@media(max-width:800px){
-  .estate.estate {grid-template-columns:1fr}
-  .estate figure {aspect-ratio:1.55;min-height:0}
-  .estate figcaption {padding:38px 22px 14px}
-  .estate > div {padding:30px 22px}
-  .estateLinks a {width:100%;font-size:14px}
+
+.page .estate {
+  --navy: #0c1d2b;
+  --gold: #f0d5a4;
+  --inset: clamp(42px, 6vw, 108px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-items: center;
+  margin-block: clamp(24px, 3.125vw, 60px) 0;
+  padding: 0;
+  min-height: clamp(516px, 45vw, 800px);
+  background: var(--navy);
+  color: #fffaf1;
+}
+.estateView, .estateView picture, .estateView img,
+.estateView picture::after, .estateView::after {
+  position: absolute;
+  inset: 0;
+}
+.estateView { margin: 0; z-index: -1; }
+.estateView img { height: 100%; width: 100%; object-fit: cover; object-position: 67% 36%; }
+.estateView picture::after {
+  background: 67% 36% / cover no-repeat;
+}
+:global([data-wuus-tone=night]) .estateView picture::after {
+  content: "";
+  background-image: url("/images/studio/aksara-wide-malam.webp");
+}
+.estateView::after {
+  content: "";
+  background:
+    linear-gradient(90deg, #081a29f5 0%, #0a1b2ae0 22%, #0a1b2ac7 39%, #0a1b2a38 57%, transparent 74%),
+    linear-gradient(0deg, #051321ed, #051321aa 9%, transparent 25%);
+}
+.estateView figcaption {
+  position: absolute;
+  z-index: 1;
+  right: var(--inset);
+  bottom: clamp(30px, 3vw, 56px);
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  color: white;
+}
+.estateView figcaption span {
+  border-left: 1px solid var(--gold);
+  padding-left: 15px;
+  font-weight: 400;
+}
+.estateCopy {
+  width: min(44%, 680px);
+  margin-left: var(--inset);
+  padding-block: clamp(64px, 6vw, 108px);
+}
+.estateLabel {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  color: var(--gold);
+  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .18em;
+}
+.estateLabel::before { content: ""; width: 42px; height: 1px; background: currentColor; }
+.estate h2 {
+  font: 400 clamp(54px, 5.7vw, 100px)/.99 "Newsreader", Georgia, serif;
+  letter-spacing: -.035em;
+  margin: clamp(26px, 2.45vw, 42px) 0 18px;
+}
+.estate h2 em { display: block; color: var(--gold); font-style: normal; }
+.estate p {
+  max-width: min(90%, 41ch);
+  font-size: clamp(16px, 1.2vw, 20px);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.estateLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px clamp(20px, 2.1vw, 36px);
+  margin-top: clamp(26px, 2.8vw, 46px);
+}
+.estateLinks a {
+  display: inline-flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #f0d5a499;
+  text-underline-offset: 7px;
+  scroll-margin-top: 106px;
+}
+.estateLinks a:first-child {
+  min-height: 54px;
+  color: var(--navy);
+  background: #fff4df;
+  border-radius: 6px;
+  padding: 12px 22px;
+  text-decoration: none;
+}
+.estateLinks a:hover { text-decoration-color: currentColor; }
+.estateLinks a:first-child:hover { background: var(--gold); }
+.estate .estateLinks a:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .estateLinks a { transition: background-color .2s, text-decoration-color .2s; }
+  .estateLinks svg { transition: transform .25s; }
+  .estateLinks a:hover svg { transform: translate(2px,-2px); }
+}
+@media (min-width: 761px) and (max-width: 1240px) {
+  .estateCopy { width: 46%; padding-block: 48px; }
+  .estateView img, .estateView picture::after { object-position: 52% 36%; background-position: 52% 36%; }
+  .estateView::after {
+    background: linear-gradient(90deg,#081a29f5,#081a29d4 42%,#081a29a8 51%,transparent 72%),
+      linear-gradient(0deg,#051321ed,#051321aa 9%,transparent 25%);
+  }
+}
+@media (max-width: 760px) {
+  .page .estate { --inset: clamp(22px, 6vw, 40px); min-height: 0; }
+  .estateView { position: relative; aspect-ratio: 1.52; max-height: 390px; width: 100%; }
+  .estateView img, .estateView picture::after { object-position: center 28%; background-position: center 28%; }
+  :global([data-wuus-tone=night]) .estateView picture::after { background-image: url("/images/studio/aksara-narrow-malam.webp"); }
+  .estateView::after { background: linear-gradient(0deg, var(--navy) 0%, #0c1d2bd9 15%, transparent 45%); }
+  .estateView figcaption { left: var(--inset); right: auto; bottom: 16px; font-size: 13px; gap: 12px; }
+  .estateView figcaption span { padding-left: 12px; }
+  .estateCopy { width: auto; margin-inline: var(--inset); padding-block: 22px 30px; }
+  .estateLabel { font-size: 11px; gap: 12px; }
+  .estateLabel::before { width: 30px; }
+  .estate h2 { font-size: clamp(39px, 11.4vw, 62px); margin: 22px 0 12px; }
+  .estate p { max-width: 45ch; }
+  .estateLinks { margin-top: 24px; }
+}
+@media (max-width: 515px) {
+  .estateLinks a { width: 100%; font-size: 14px; }
+  .estateLinks a:first-child { padding-inline: 10px; gap: 10px; }
+  .estateCopy { padding-bottom: 18px; }
 }
