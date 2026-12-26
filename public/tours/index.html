@@ -8,12 +8,19 @@
     <meta name="robots" content="noindex,nofollow" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="custom.css" />
+    <link rel="modulepreload" href="view.js" />
+    <link rel="modulepreload" href="ui.js" />
+    <link rel="modulepreload" href="finish.js" />
+    <link rel="modulepreload" href="lighting.js" />
+    <link rel="modulepreload" href="house-materials.js" />
+    <link rel="modulepreload" href="surface-layers.js" />
+    <link rel="modulepreload" href="linen.js" />
   </head>
   <body>
     <main id="app">
       <div id="world" aria-label="Pemandangan 3D rumah"></div>
       <div id="poster">
-        <img id="photo" alt="Tampilan 3D fasad rumah tipe 36/72" fetchpriority="high" />
+        <img id="photo" alt="Fasad rumah" fetchpriority="high" />
         <button id="enter" aria-label="Masuk rumah">
           <span class="halo"><i data-icon="door"></i></span><span class="caption">Masuk rumah</span>
         </button>
@@ -21,11 +28,11 @@
       <div id="veil"></div>
       <header>
         <div class="brand">
-          <div><strong id="residence">Rumah Sela</strong><span>Contoh desain</span></div>
+          <div><strong id="residence"></strong><span>Contoh desain</span></div>
         </div>
         <div class="types glass" aria-label="Pilih tipe rumah">
-          <button data-type="36" aria-pressed="true">Tipe 36/72</button
-          ><button data-type="30" aria-pressed="false">Tipe 30/60</button>
+          <button data-type="36">Tipe 36/72</button
+          ><button data-type="30">Tipe 30/60</button>
         </div>
         <div class="utility">
           <button
@@ -46,6 +53,23 @@
           </button>
         </div>
       </header>
+      <script>
+        // Paint the requested house before the 3D engine and its dependencies arrive.
+        const params = new URLSearchParams(location.search);
+        const requested = params.get("type");
+        const initialType = ["30", "36", "72"].includes(requested) ? requested : "36";
+        const isStory = initialType === "72" && params.get("mode") === "story";
+        document.body.classList.toggle("story", isStory);
+        document.body.classList.toggle("nara", initialType === "72");
+        document.getElementById("app").dataset.initialType = initialType;
+        const selected = document.querySelector('[data-type="' + initialType + '"]');
+        if (selected) selected.setAttribute("aria-pressed", "true");
+        document.getElementById("residence").textContent = selected ? selected.textContent : "Tipe 72 · 72 m²";
+        const portrait = innerWidth / innerHeight < 0.984;
+        document.getElementById("photo").src = isStory
+          ? (portrait ? "fasad-malam-ponsel.webp" : "fasad-malam.webp")
+          : (portrait ? "m" : "") + initialType + ".webp";
+      </script>
       <section id="settings" class="glass" aria-label="Suasana rumah" hidden>
         <div class="scenehead">
           Suasana rumah<button id="fold" aria-label="Tutup pengaturan"><i data-icon="close"></i></button>

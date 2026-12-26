@@ -331,7 +331,13 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
               </label>
             </div>}
             <label className={s.campaignCheck}><input type="checkbox" checked={content.showExample} onChange={event => setContent({ ...content, showExample: event.target.checked })} /> Tampilkan gambar contoh desain</label>
-            {content.layout === 'introduction-v1' && <label className={s.campaignCheck}><input type="checkbox" checked={Boolean(content.showcaseLink)} onChange={event => setContent({ ...content, showcaseLink: event.target.checked || undefined })} /> Tampilkan tautan tambahan ke contoh desain</label>}
+            {(content.layout === 'introduction-v1' || content.layout === 'property-v1') && (
+              <label className={s.campaignCheck}>
+                <input type="checkbox" checked={Boolean(content.showcaseLink)}
+                  onChange={event => setContent({ ...content, showcaseLink: event.target.checked || undefined })} />
+                Tampilkan tautan tambahan ke {content.layout === 'property-v1' ? 'contoh tur 3D' : 'contoh desain'}
+              </label>
+            )}
             {!locked && <div className={s.csvPicker}><input id="campaign-upload" type="file" accept=".csv,text/csv" aria-describedby="campaign-csv-help" onChange={event => {
               const file = event.target.files?.[0];
               event.target.value = '';
@@ -408,7 +414,8 @@ export function EmailCampaignPanel({ session }: { session: Session }) {
             <button type="button" aria-label="Ponsel" title="Ponsel" aria-pressed={mobilePreview} onClick={() => setMobilePreview(true)}><Smartphone size={17} aria-hidden="true" /></button>
           </div>
         </div>
-        <iframe title="Pratinjau email kampanye" sandbox="" data-mobile={mobilePreview} srcDoc={renderCampaign(content, setup?.address ?? '', 'preview')} />
+        {/* Local campaign images need the page origin. Scripts, forms and top navigation stay disabled. */}
+        <iframe title="Pratinjau email kampanye" sandbox="allow-same-origin" data-mobile={mobilePreview} srcDoc={renderCampaign(content, setup?.address ?? '', 'preview')} />
       </section>
     </div>
     {selectedId && <section className={s.campaignComposer} aria-labelledby="campaign-sales-title">

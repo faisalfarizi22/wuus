@@ -7,6 +7,9 @@
     <meta name="robots" content="noindex,nofollow" />
     <title>Tur rumah 3D · WUUS</title>
     <link rel="stylesheet" href="koleksi.css" />
+    <link rel="modulepreload" href="engine.js" />
+    <link rel="modulepreload" href="walk.mjs" />
+    <link rel="modulepreload" href="../audio.js" />
   </head>
   <body>
     <main id="app" class="poster-mode">
@@ -20,7 +23,7 @@
           <p class="eyebrow" id="posterKicker"></p>
           <h1 id="posterName"></h1>
           <p id="posterSpecs"></p>
-          <div class="poster-actions">
+          <div class="poster-actions" inert>
             <button class="btn primary" id="enter" type="button">
               <i data-icon="walk"></i><span>Jelajahi rumah</span>
             </button>

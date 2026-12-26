@@ -376,7 +376,7 @@ for(const [floor,x,z,slide] of sliders){
 entry.count=S.vs.length-entry.first;
 const meta = {
   entry,
-  id: T, type: 72, name: "Rumah Aksara", kicker: "Rumah keluarga · Tipe 72/120",
+  id: T, type: 72, name: "Tipe 72/120", kicker: "Rumah keluarga · 2 lantai",
   category: "Rumah keluarga", badge: "72/120", area: 72, land: 120, beds: 2, baths: 2, floors: 2,
   style: "Modern tropis", interiorStyle: "Mid-Century Modern Tropis",
   tagline: "Rumah keluarga dengan sentuhan kayu walnut, travertin, dan warna hijau zaitun.",
@@ -404,7 +404,7 @@ const meta = {
     { id: "makan", name: "Ruang Makan", short: "Ruang Makan", kind: "Interior", floor: 0, x: .898, y: 1.385, z: 3.181, yaw: 2.554, pitch: -.255, fov: 69, blurb: "Empat kursi kayu mengelilingi meja di dekat jendela depan." },
   ],
   tour: ["fasad", "tamu", "makan", "dapur", "kamar-mandi", "kamar-utama", "kamar-anak", "kerja", "mandi-atas", "baca", "fasad"],
-  planTitle: "Denah Rumah Aksara",
+  planTitle: "Denah Tipe 72/120",
   plans: [
     {
       bounds: [-4.3, -5.2, 4.3, 10.4],

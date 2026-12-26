@@ -65,7 +65,7 @@ export default function Home() {
         <figure className={a.estateView}>
           <picture>
             <source media="(max-width: 760px)" srcSet="/images/studio/aksara-narrow-sore.webp" />
-            <Image src="/images/studio/aksara-wide-sore.webp" alt="Fasad dua lantai Rumah Aksara dengan kisi kayu dan taman depan" width={2000} height={960} unoptimized loading="eager" fetchPriority="low" />
+            <Image src="/images/studio/aksara-wide-sore.webp" alt="Fasad rumah dua lantai tipe 72/120 dengan kisi kayu dan taman depan" width={2000} height={960} unoptimized loading="eager" fetchPriority="low" />
           </picture>
           <figcaption>{featuredHome.name} <span>Contoh desain</span></figcaption>
         </figure>

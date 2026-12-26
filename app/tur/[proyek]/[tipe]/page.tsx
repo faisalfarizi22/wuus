@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { collection, collectionCover, propertyMeta, tourUrl } from "@/components/property/collection";
+import { collection, collectionCover, propertyMeta, tourTitle, tourUrl } from "@/components/property/collection";
 import { Viewer } from "@/components/property/actions";
 
 type Props = { params: Promise<{ proyek: string; tipe: string }> };
@@ -10,7 +10,7 @@ async function resolve({ params }: Props) {
 export async function generateMetadata(props: Props) {
   const home = await resolve(props);
   return propertyMeta(
-    home.name + " · " + home.label + (home.example ? " | Contoh desain" : ""),
+    tourTitle(home),
     home.note,
     tourUrl(home),
     home.type,

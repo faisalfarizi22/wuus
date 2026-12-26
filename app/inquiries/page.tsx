@@ -15,27 +15,35 @@ const paths: { mode: IntakeMode; label: string; description: string }[] = [
 export default async function UmkmInquiryPage({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const { paket, jenis, utm_source, utm_medium, utm_campaign } = await searchParams;
+  const { paket, jenis, layanan, utm_source, utm_medium, utm_campaign } = await searchParams;
   const attribution = Object.fromEntries(Object.entries({ utm_source, utm_medium, utm_campaign })
     .flatMap(([key, value]) => typeof value === 'string' && value ? [[key, value.slice(0, 100)]] : []));
-  const service = utm_source === "properti-3d" && typeof utm_campaign === "string" && ["tur","website","konsultasi"].includes(utm_campaign) ? utm_campaign : undefined;
+  // Email campaigns reserve utm_campaign for the campaign ID.
+  const requestedService = layanan ?? (utm_source === "properti-3d" ? utm_campaign : undefined);
+  const service = typeof requestedService === "string" && ["tur", "website", "konsultasi"].includes(requestedService)
+    ? requestedService : undefined;
   const initialPackage = umkmOffers.find(offer => offer.id === paket)?.id;
   const mode = paths.find(path => path.mode === jenis)?.mode ?? (initialPackage ? "quote" : "solution");
+  const tourInquiry = service === "tur" && mode === "general";
   return (
     <MarketingShell language="id">
       <main id="main" className={`${s.container} ${s.reviewMain}`}>
         <div className={s.reviewLayout}>
           <div className="space-y-6">
-            <h1 className="text-4xl font-bold tracking-tight">Hubungi WUUS</h1>
-            <nav className={form.modes} aria-label="Jenis permintaan">
+            <h1 className="text-4xl font-bold tracking-tight">
+              {tourInquiry ? "Konsultasi tur properti 3D" : "Hubungi WUUS"}
+            </h1>
+            {tourInquiry ? (
+              <p className={s.hint}>Sebutkan luas bangunan dan jumlah lantai agar kami bisa memperkirakan biaya tur.</p>
+            ) : <nav className={form.modes} aria-label="Jenis permintaan">
               {paths.map(path => (
-                <Link key={path.mode} href={{ pathname: "/inquiries", query: { ...attribution, jenis: path.mode, ...(path.mode === "quote" && initialPackage ? { paket: initialPackage } : {}) } }}
+                <Link key={path.mode} href={{ pathname: "/inquiries", query: { ...attribution, ...(service && { layanan: service }), jenis: path.mode, ...(path.mode === "quote" && initialPackage ? { paket: initialPackage } : {}) } }}
                   aria-current={mode === path.mode ? "page" : undefined}>
                   <strong>{path.label}</strong>
                   <span>{path.description}</span>
                 </Link>
               ))}
-            </nav>
+            </nav>}
             <p className={s.hint}>
               Atau email ke{" "}
               <a href="mailto:hallo@webuntukusaha.com">hallo@webuntukusaha.com</a> ·{" "}
@@ -43,7 +51,7 @@ export default async function UmkmInquiryPage({ searchParams }: {
             </p>
           </div>
           <UmkmInquiryForm
-            key={`${mode}-${initialPackage ?? ""}`}
+            key={`${mode}-${initialPackage ?? ""}-${service ?? ""}`}
             mode={mode}
             propertyService={service}
             initialPackage={initialPackage}

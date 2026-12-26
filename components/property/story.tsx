@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -31,7 +32,7 @@ const chapters = [
 const stills = [0, 0.135, 0.28, 0.418, 0.54, 0.64, 0.749];
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
 const time = ["Pagi", "Siang", "Sore", "Malam"];
-const home = collection.find((item) => item.project === "rumah-nara")!;
+const home = collection.find((item) => item.project === "rumah" && item.slug === "72")!;
 
 export function Story({ children }: { children: ReactNode }) {
   const frame = useRef<HTMLIFrameElement>(null),
@@ -47,6 +48,7 @@ export function Story({ children }: { children: ReactNode }) {
     [lamps, lit] = useState(true);
   const [second, bed] = useState(false);
   const [ready, loaded] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   const pending = useRef("");
   const anchor = useRef("");
   const climb = useRef(0);
@@ -56,6 +58,7 @@ export function Story({ children }: { children: ReactNode }) {
   function start(action: string) {
     anchor.current = document.activeElement?.textContent || "";
     if (!ready) {
+      setWaiting(true);
       pending.current = action;
       return;
     }
@@ -88,11 +91,13 @@ export function Story({ children }: { children: ReactNode }) {
       if (data.tour === "exit") close();
       if (data.tour === "error") {
         pending.current = "";
+        setWaiting(false);
         fail(true);
         enter(false);
         send("story");
       }
       if (data.tour === "ready") {
+        setWaiting(false);
         loaded(true);
         fail(false);
         resize();
@@ -262,13 +267,17 @@ export function Story({ children }: { children: ReactNode }) {
   }
   return (
     <main id="main" className={s.story}>
-      <section ref={story} aria-label="Perjalanan Rumah Nara" className={s.track}>
+      <section ref={story} aria-label={"Tur " + home.name} className={s.track}>
         <div ref={stage} className={s.stage} data-explore={explore}>
           <div className={s.lens}>
+            <picture className={s.poster} data-hidden={ready || failed}>
+              <source media="(max-aspect-ratio: 984/1000)" srcSet="/tours/fasad-malam-ponsel.webp" />
+              <Image src="/tours/fasad-malam.webp" alt="" fill unoptimized loading="eager" fetchPriority="high" />
+            </picture>
             <iframe
               ref={frame}
               inert={!explore}
-              title="Tur interaktif Rumah Nara"
+              title={"Tur interaktif " + home.name}
               allowFullScreen
               src="/tours/index.html?type=72&mode=story"
             />
@@ -314,14 +323,14 @@ export function Story({ children }: { children: ReactNode }) {
               {scene === 0 && (
                 <>
                   <div className={s.hero}>
-                    <p className={s.eyebrow}>Contoh desain · Properti 3D</p>
+                    <p className={s.eyebrow}>Contoh desain · {home.name}</p>
                     <h1>
                       Jelajahi <em>rumah</em>
                       <br />
                       dalam 3D
                     </h1>
-                    <p role="status">{!ready && !failed
-                      ? "Nara · 72 m², 2 lantai. Harga sesuai denah. Tur satu lantai hingga 36 m² mulai Rp999.000."
+                    <p role="status">{waiting ? "Menyiapkan tur 3D…" : !ready && !failed
+                      ? home.area + ", 2 lantai. Harga sesuai denah. Tur satu lantai hingga 36 m² mulai Rp999.000."
                       : "Ajak calon pembeli menjelajahi rumah lewat tur 3D, langsung dari ponsel."}</p>
                     {failed ? (
                       <a className={s.gold} href={tourUrl(home)}>
@@ -446,7 +455,7 @@ export function Story({ children }: { children: ReactNode }) {
               {scene === 6 && (
                 <div className={s.share}>
                   <p className={s.eyebrow}>Contoh desain</p>
-                  <h2>Bagikan tur Rumah Nara</h2>
+                  <h2>Bagikan tur {home.name}</h2>
                   <p>Salin tautannya untuk dikirim lewat WhatsApp.</p>
                   <div className={s.buttons}>
                     <CopyLink item={home} />
@@ -454,12 +463,12 @@ export function Story({ children }: { children: ReactNode }) {
                       Lihat katalog <ArrowUpRight size={16} />
                     </a>
                   </div>
-                  <a className={s.phone} aria-label="Buka tur Rumah Nara" href={tourUrl(home)} />
+                  <a className={s.phone} aria-label={"Buka tur " + home.name} href={tourUrl(home)} />
                 </div>
               )}
               {scene > 0 && scene !== 6 && (
                 <div className={s.tag}>
-                  <span>Contoh desain</span>Rumah Nara · 2 lantai
+                  <span>Contoh desain</span>{home.name} · {home.area} · 2 lantai
                 </div>
               )}
               {scene !== 0 && !ready && !failed && (

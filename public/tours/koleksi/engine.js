@@ -29,12 +29,12 @@ function imageBytes(url, w, h) {
   }
   return images.get(key);
 }
-export function fetchHouse(id) {
+export function fetchHouse(id, plan) {
   if (!houses.has(id)) {
     const base = "./";
     houses.set(id, Promise.all([
       file(base + "h" + id + ".bin").then((r) => new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()),
-      file(base + "p" + id + ".json").then((r) => r.json()),
+      plan ?? file(base + "p" + id + ".json").then((r) => r.json()),
       imageBytes(base + "l" + id + ".webp", 2048, 2048),
       imageBytes(base + "atlas-koleksi.webp", 256, 5376),
       imageBytes(base + "sky.webp", 2048, 1024),

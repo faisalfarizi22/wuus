@@ -27,6 +27,9 @@ export function UmkmInquiryForm({ mode, initialPackage, propertyService }: {
   propertyService?: string;
   initialPackage?: string;
 }) {
+  const tourInquiry = mode === "general" && propertyService === "tur";
+  const submitLabel = mode === "quote" ? "Ajukan penawaran"
+    : mode === "general" && !tourInquiry ? "Kirim pertanyaan" : "Kirim permintaan konsultasi";
   const [packageId, setPackageId] = useState(initialPackage ?? "");
   const [channel, setChannel] = useState<"email" | "whatsapp">("email");
   const [pending, setPending] = useState(false);
@@ -102,10 +105,10 @@ export function UmkmInquiryForm({ mode, initialPackage, propertyService }: {
         </div>
       ) : (
         <form onSubmit={handleSubmit} aria-busy={pending}>
-          <div className={s.formHeader}>
+          {!tourInquiry && <div className={s.formHeader}>
             <h2>{mode === "solution" ? "Ceritakan kebutuhan Anda" : mode === "quote" ? "Ajukan penawaran paket" : "Apa yang ingin Anda tanyakan?"}</h2>
             <p>{description[mode]}</p>
-          </div>
+          </div>}
           <fieldset disabled={pending} className={s.fields}>
             <div className={s.honeypot} aria-hidden="true">
               <label>Kosongkan kolom ini<input name="companyWebsite" tabIndex={-1} autoComplete="off" /></label>
@@ -135,7 +138,7 @@ export function UmkmInquiryForm({ mode, initialPackage, propertyService }: {
                 </div>
               )) : (
                 <div className={`${s.field} ${s.full}`}>
-                  <label htmlFor="intake-message">{mode === "quote" ? "Ringkasan kebutuhan" : "Pertanyaan Anda"}</label>
+                  <label htmlFor="intake-message">{tourInquiry ? "Ceritakan proyek Anda" : mode === "quote" ? "Ringkasan kebutuhan" : "Pertanyaan Anda"}</label>
                   <textarea id="intake-message" name="message"
                     defaultValue={propertyService && mode === "general" ? "Saya ingin berkonsultasi tentang " + (propertyService === "website" ? "website properti 3D" : "tur properti 3D") + ". " : undefined} rows={3} maxLength={1200} required />
                 </div>
@@ -173,7 +176,7 @@ export function UmkmInquiryForm({ mode, initialPackage, propertyService }: {
             </label>
             <div className={s.actions}>
               <button type="submit" className={s.submitBtn}>
-                {pending ? "Mengirim…" : mode === "quote" ? "Ajukan penawaran" : mode === "general" ? "Kirim pertanyaan" : "Kirim permintaan konsultasi"}
+                {pending ? "Mengirim…" : submitLabel}
               </button>
               <a href={umkmGeneralInquiry()} className={s.waAlt} target="_blank" rel="noreferrer">Tanya lewat WhatsApp <ArrowUpRight size={16} aria-hidden="true" /></a>
             </div>

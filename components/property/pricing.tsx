@@ -68,7 +68,7 @@ export function Pricing() {
         <section aria-labelledby="paket" className={p.pricing}>
           <div className={p.heading}>
             <h2 id="paket">Paket dan harga</h2>
-            <p>Untuk rumah bertingkat seperti Rumah Nara, kami menghitung biaya setelah memeriksa denah.</p>
+            <p>Untuk rumah bertingkat, kami menghitung biaya setelah memeriksa denah.</p>
           </div>
           <div className={p.offers}>
             {offers.map(

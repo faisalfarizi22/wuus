@@ -27,11 +27,11 @@ export type Property = Home & ({ example: true } | { example: false; agent: `htt
 export const collection: Property[] = [
   {
     example: true,
-    project: "rumah-aksara",
+    project: "rumah",
     slug: "72-120",
-    name: "Rumah Aksara",
+    name: "Tipe 72/120",
     type: 72,
-    label: "Tipe 72/120 · 2 lantai",
+    label: "Bangunan 72 m² · Tanah 120 m² · 2 lantai",
     area: "72 m²",
     note: "Dua kamar tidur, ruang kerja terbuka, dan sudut baca di lantai atas.",
     view: "koleksi",
@@ -48,37 +48,39 @@ export const collection: Property[] = [
   },
   {
     example: true,
-    project: "rumah-nara",
-    slug: "dua-lantai",
-    name: "Rumah Nara",
+    project: "rumah",
+    slug: "72",
+    name: "Tipe 72",
     type: 72,
-    label: "Dua lantai",
+    label: "Bangunan 72 m² · 2 lantai · Balkon",
     area: "72 m²",
     note: "Dua kamar tidur di lantai atas dan balkon pribadi di kamar utama.",
   },
   {
     example: true,
-    project: "rumah-sela",
+    project: "rumah",
     slug: "36-72",
-    name: "Rumah Sela",
+    name: "Tipe 36/72",
     type: 36,
-    label: "Tipe 36/72",
+    label: "Bangunan 36 m² · Tanah 72 m² · 1 lantai",
     area: "36 m²",
     note: "Ruang tamu dengan jendela lebar dan dapur di sisi belakang.",
   },
   {
     example: true,
-    project: "rumah-sela",
+    project: "rumah",
     slug: "30-60",
-    name: "Rumah Sela",
+    name: "Tipe 30/60",
     type: 30,
-    label: "Tipe 30/60",
+    label: "Bangunan 30 m² · Tanah 60 m² · 1 lantai",
     area: "30 m²",
     note: "Dua kamar tidur dan area keluarga dalam denah yang ringkas.",
   },
 ];
 export const propertyBridge = "WUUS membantu usaha tampil dan menjual secara online, termasuk properti yang bisa dijelajahi sebelum dibangun.";
-export const featuredHome = collection.find(item => item.project === "rumah-aksara")!;
+export const featuredHome = collection.find(item => item.id === "aksara")!;
+export const tourTitle = (item: Property) =>
+  item.name + " · " + item.label + (item.example ? " | Contoh desain" : "");
 export const tourUrl = (item: Property) => `/tur/${item.project}/${item.slug}`;
 export const collectionCover = (item: Property) => item.cover ?? `/tours/${item.type}.webp`;
 export const consultation = (service: "tur" | "website" | "konsultasi") =>

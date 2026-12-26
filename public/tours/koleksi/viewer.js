@@ -162,13 +162,12 @@ function applyMeta() {
   document.title = `${meta.name} · ${meta.category} | WUUS`;
   cover.src = "./" + id + ".webp";
   cover.alt = "Fasad " + meta.name;
-  const type = "Contoh desain · Tipe " + meta.badge;
-  $("#posterKicker").textContent = type;
+  $("#posterKicker").textContent = "Contoh desain";
   $("#posterName").textContent = meta.name;
   const levels = meta.floorLabel ? "3 lantai + teras atap" : meta.floors.length + " lantai";
   $("#posterSpecs").textContent = [levels, meta.beds + " kamar tidur", meta.baths + " kamar mandi"].join(" · ");
   $("#liveName").textContent = meta.name;
-  $("#liveCategory").textContent = type;
+  $("#liveCategory").textContent = "Contoh desain";
   const floors = meta.floors || [];
   $("#floors").hidden = floors.length <= 1;
   $("#floors").innerHTML = floors.map((f, i) => `<button type="button" data-floor="${i}" aria-pressed="false">${esc(f.short || f.label)}</button>`).join("");
@@ -851,12 +850,13 @@ async function boot() {
     const preset=["pagi","siang","sore","malam"].indexOf(params.get("suasana"));
     if (preset>=0) setMood(preset);
     applyMeta();
+    app.classList.add("has-cover");
   } catch {
     $("#load").innerHTML = "<strong style='font-size:18px;font-family:var(--display);font-weight:500'>Rumah belum ditemukan</strong><span>Periksa tautan atau kembali ke katalog.</span>";
     return;
   }
   try {
-    const [h, v] = await Promise.all([fetchHouse(id), createRenderer({ scale, houseId:id, invalidate:()=>{dirty=true;} })]);
+    const [h, v] = await Promise.all([fetchHouse(id, meta), createRenderer({ scale, houseId:id, invalidate:()=>{dirty=true;} })]);
     house = h; view = v;
     if (house.plan && !meta.plans) meta.plans = [meta.plan];
     view.load(house, mood, lamps);
@@ -869,6 +869,7 @@ async function boot() {
     live = true;
   }
   loading = false;
+  $(".poster-actions").inert = false;
   app.classList.remove("loading");
   if (!failure) {
     const initial = meta.rooms.findIndex(r => r.id === params.get("room"));

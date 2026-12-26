@@ -4,7 +4,7 @@ import { QrCode } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, ChevronLeft, Copy, X } from "lucide-react";
-import { collection, consultation, tourUrl, type Property } from "./collection";
+import { collection, consultation, tourTitle, tourUrl, type Property } from "./collection";
 import { record } from "./events";
 import s from "./property.module.css";
 
@@ -100,7 +100,7 @@ export function TourQR({ item }: { item: Property }) {
       <button
         type="button"
         className={s.qr}
-        aria-label={"Kode QR " + item.label}
+        aria-label={"Kode QR " + item.name}
         onClick={() => {
           setUrl(location.origin + tourUrl(item));
           ref.current?.showModal();
@@ -132,11 +132,14 @@ export function Viewer({ home }: { home: Property }) {
   useEffect(() => {
     function update({ origin, source, data }: MessageEvent) {
       if (origin !== location.origin || source !== ref.current?.contentWindow || !data) return;
-      const selected = collection.find((p) => p.project === home.project && p.type === data.type);
+      const selected = collection.find((p) => p.project === home.project && p.view === home.view && p.id === home.id && p.type === data.type);
       if (!selected) return;
       if (data.tour === "change") {
         set(selected);
-        history.replaceState(history.state, "", tourUrl(selected));
+        const url = new URL(location.href);
+        url.pathname = tourUrl(selected);
+        history.replaceState(history.state, "", url);
+        document.title = tourTitle(selected);
         record("tipe_diganti", selected.project, selected.slug);
       }
       if (data.tour === "start") record("tur_dimulai", selected.project, selected.slug);

@@ -200,8 +200,11 @@ export function plan(t, small = false, here = 0) {
     "</svg>"
   );
 }
+export function typeLabel(t) {
+  return t === 72 ? "Tipe 72 · 72 m²" : "Tipe " + t + "/" + t * 2;
+}
 export function content(panel, t, r) {
-  let label = t === 72 ? "Rumah Nara · Dua lantai" : "Tipe " + t + "/" + t * 2;
+  const label = t === 72 ? "Tipe 72 · Dua lantai" : typeLabel(t);
   const list = (arr) =>
     "<dl>" + arr.map(([a, b]) => "<dt>" + a + "</dt><dd>" + b + "</dd>").join("") + "</dl>";
   let head = '<div class="kicker">Contoh desain</div>';

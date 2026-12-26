@@ -1,5 +1,5 @@
 import { fetchHouse, renderer } from "./view.js";
-import { icon, $, names as baseRooms, naraRooms, plan, content, ambience } from "./ui.js";
+import { icon, $, names as baseRooms, naraRooms, plan, content, ambience, typeLabel } from "./ui.js";
 const app = $("#app"),
   photo = $("#photo"),
   world = $("#world"),
@@ -10,7 +10,7 @@ const { sin, cos, hypot, min, max, PI, abs } = Math,
   clamp = (x, a, b) => min(b, max(a, x)),
   ease = (x) => x * x * (3 - 2 * x),
   angle = (x) => Math.atan2(sin(x), cos(x));
-let t = 36,
+let t = Number(app.dataset.initialType),
   pos = 0,
   live = false,
   auto = false,
@@ -70,9 +70,8 @@ studio.addEventListener("click", () => {
   dirty=true;
   if (view && model && !loading) render(false);
 });
-const initial = Number(query.get("type"));
-const offer = query.get("mode") === "story" && initial === 72;
-const names = initial === 72 ? naraRooms : baseRooms;
+const offer = document.body.classList.contains("story");
+const names = t === 72 ? naraRooms : baseRooms;
 $("#dots").innerHTML = names
   .map((n, i) => '<button data-spot="' + i + '" aria-label="' + n + '"></button>')
   .join("");
@@ -367,8 +366,8 @@ function setType(n) {
     .querySelectorAll("[data-type]")
     .forEach((e) => e.setAttribute("aria-pressed", String(Number(e.dataset.type) === t)));
   document.body.classList.toggle("nara", t === 72);
-  $("#residence").textContent = t === 72 ? "Rumah Nara" : "Rumah Sela";
-  photo.alt = t === 72 ? "Rumah Nara dua lantai" : "Tampilan 3D fasad rumah tipe " + t + "/" + t * 2;
+  $("#residence").textContent = typeLabel(t);
+  photo.alt = "Fasad " + typeLabel(t);
   mini.innerHTML = plan(t, true);
   marker();
   cover();
@@ -396,12 +395,13 @@ document.querySelectorAll("[data-type]").forEach(
     }),
 );
 function prepare() {
+  const data = fetchHouse(t);
   if (!engine)
     engine = renderer().catch((e) => {
       engine = null;
       throw e;
     });
-  return Promise.all([engine, fetchHouse(t)]);
+  return Promise.all([engine, data]);
 }
 async function start(kind, i = 0) {
   if (loading) {
@@ -1162,7 +1162,7 @@ addEventListener("message", ({ source, origin, data }) => {
   }
 });
 if (offer) document.querySelector('[data-time="3"]').click();
-setType([30, 36, 72].includes(initial) ? initial : 36);
+setType(t);
 place(0);
 sync();
 requestAnimationFrame(loop);

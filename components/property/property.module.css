@@ -84,7 +84,24 @@
 }
 .lens iframe {
   left: calc(var(--card) * 20%);
-  background: #111825 url(/tours/fasad-malam.webp) center/cover;
+}
+.poster {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.poster img {
+  object-fit: cover;
+}
+.poster[data-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .poster {
+    transition: opacity 300ms ease-out, visibility 0s linear 300ms;
+  }
 }
 .stage:after {
   content: "";
@@ -582,9 +599,6 @@
   .story,
   .catalog {
     --edge: clamp(18px, 5.3vw, 42px);
-  }
-  .lens iframe {
-    background-image: url(/tours/fasad-malam-ponsel.webp);
   }
   .stage:after,
   .stage[data-scene]:after {

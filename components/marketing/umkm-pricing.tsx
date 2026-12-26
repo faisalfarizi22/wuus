@@ -85,7 +85,7 @@ export function UmkmPricing({ detailed = false }: { detailed?: boolean }) {
       <aside id="scope" className={p.notes} aria-labelledby="pricing-notes-title">
         <h3 id="pricing-notes-title">Informasi harga</h3>
         <ul>
-          <li><strong>Uang muka 50%</strong> dari biaya pembuatan dibayar sebelum pengerjaan. Pelunasan setelah hasil uji coba disetujui dan sebelum tayang resmi.</li>
+          <li><strong>Uang muka (DP) 50%</strong> dari biaya pembuatan dibayar sebelum pengerjaan. Pelunasan setelah hasil uji coba disetujui dan sebelum tayang resmi.</li>
           <li><strong>Kelola tahunan</strong> untuk Plus, Pro, dan Ultra menutup bulan ke-2 hingga ke-12 dengan biaya setara {firstYearCareMonths.annual} bulan. Bulan pertama sudah termasuk biaya pembuatan.</li>
           <li><strong>Domain .com atau .id</strong> diperkirakan {domainPriceRange} untuk nama standar. Harga pendaftaran dan perpanjangan mengikuti penyedia dan tercantum dalam penawaran.</li>
           <li>Total tahun pertama mencakup pembuatan dan pemeliharaan. Domain dan layanan pihak ketiga dihitung terpisah. Total Custom dan Enterprise mengikuti penawaran tertulis.</li>
