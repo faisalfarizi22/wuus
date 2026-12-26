@@ -51,7 +51,10 @@ export default function Home() {
             <span className={a.serviceIcon}><Icon size={23} aria-hidden="true" /></span>
             <div><h3>{title}</h3><p>{body}</p></div>
           </article>)}</div>
-          <a className={a.serviceLink} href="#examples">Lihat contoh desain <ArrowUpRight size={17} aria-hidden="true" /></a>
+          <div className="flex flex-wrap gap-x-6">
+            <a className={a.serviceLink} href="#examples">Lihat contoh desain <ArrowUpRight size={17} aria-hidden="true" /></a>
+            <Link className={a.serviceLink} href="/properti-3d">Properti 3D <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          </div>
         </div>
         <div className={a.serviceArt} aria-hidden="true">
           <div className={a.previewBack}><Image src="/images/concepts/ruang-kayu/preview-v2.webp" alt="" fill sizes="(max-width: 760px) 68vw, (max-width: 1600px) 34vw, 560px" /></div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { record } from "@/components/property/events";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { type IntakeDetails, type IntakeMode } from "@/lib/inquiry";
@@ -21,8 +22,9 @@ const description: Record<IntakeMode, string> = {
   general: "Kirim pertanyaan Anda ke tim WUUS.",
 };
 
-export function UmkmInquiryForm({ mode, initialPackage }: {
+export function UmkmInquiryForm({ mode, initialPackage, propertyService }: {
   mode: IntakeMode;
+  propertyService?: string;
   initialPackage?: string;
 }) {
   const [packageId, setPackageId] = useState(initialPackage ?? "");
@@ -76,6 +78,7 @@ export function UmkmInquiryForm({ mode, initialPackage }: {
     try {
       submission.current = requestIdentity(payload, submission.current);
       setReference(await submitInquiry({ ...payload, requestId: submission.current.id }));
+      if (propertyService) record("formulir_berhasil", "properti-3d", propertyService);
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "Permintaan belum tersimpan. Silakan coba lagi.");
     } finally {
@@ -133,7 +136,8 @@ export function UmkmInquiryForm({ mode, initialPackage }: {
               )) : (
                 <div className={`${s.field} ${s.full}`}>
                   <label htmlFor="intake-message">{mode === "quote" ? "Ringkasan kebutuhan" : "Pertanyaan Anda"}</label>
-                  <textarea id="intake-message" name="message" rows={3} maxLength={1200} required />
+                  <textarea id="intake-message" name="message"
+                    defaultValue={propertyService && mode === "general" ? "Saya ingin berkonsultasi tentang " + (propertyService === "website" ? "website properti 3D" : "tur properti 3D") + ". " : undefined} rows={3} maxLength={1200} required />
                 </div>
               )}
               <div className={`${s.field} ${mode === "general" ? s.full : ""}`}>

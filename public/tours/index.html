@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#203329" />
+    <title>Tur rumah 3D · WUUS</title>
+    <meta name="robots" content="noindex,nofollow" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="custom.css" />
+  </head>
+  <body>
+    <main id="app">
+      <div id="world" aria-label="Pemandangan 3D rumah"></div>
+      <div id="poster">
+        <img id="photo" alt="Tampilan 3D fasad rumah tipe 36/72" fetchpriority="high" />
+        <button id="enter" aria-label="Masuk rumah">
+          <span class="halo"><i data-icon="door"></i></span><span class="caption">Masuk rumah</span>
+        </button>
+      </div>
+      <div id="veil"></div>
+      <header>
+        <div class="brand">
+          <div><strong id="residence">Rumah Sela</strong><span>Contoh desain</span></div>
+        </div>
+        <div class="types glass" aria-label="Pilih tipe rumah">
+          <button data-type="36" aria-pressed="true">Tipe 36/72</button
+          ><button data-type="30" aria-pressed="false">Tipe 30/60</button>
+        </div>
+        <div class="utility">
+          <button
+            class="glass round"
+            id="mood"
+            aria-controls="settings"
+            aria-expanded="false"
+            aria-label="Atur suasana"
+            title="Atur suasana"
+          >
+            <i data-icon="sunset"></i></button
+          ><button class="glass round" id="sound" aria-label="Aktifkan suara" title="Aktifkan suara">
+            <i data-icon="mute"></i></button
+          ><button class="glass round" id="help" title="Panduan kontrol" aria-label="Panduan kontrol">
+            <i data-icon="help"></i></button
+          ><button class="glass round" id="full" aria-label="Layar penuh" title="Layar penuh">
+            <i data-icon="full"></i>
+          </button>
+        </div>
+      </header>
+      <section id="settings" class="glass" aria-label="Suasana rumah" hidden>
+        <div class="scenehead">
+          Suasana rumah<button id="fold" aria-label="Tutup pengaturan"><i data-icon="close"></i></button>
+        </div>
+        <div class="times">
+          <button data-time="0" aria-pressed="false"><i data-icon="sunrise"></i>Pagi</button>
+          <button data-time="1" aria-pressed="false"><i data-icon="sun"></i>Siang</button>
+          <button data-time="2" aria-pressed="true"><i data-icon="sunset"></i>Sore</button>
+          <button data-time="3" aria-pressed="false"><i data-icon="moon"></i>Malam</button>
+        </div>
+        <button class="toggle" id="lights" role="switch" aria-checked="true">
+          <i data-icon="bulb"></i>Lampu rumah<span></span>
+        </button>
+        <button class="toggle" id="window" role="switch" aria-checked="false">
+          <i data-icon="window"></i>Buka jendela depan<span></span>
+        </button>
+        <button type="button" class="toggle" id="studio" role="switch" aria-checked="false" hidden>
+          <i data-icon="full"></i>Detail tinggi<span></span>
+        </button>
+      </section>
+      <div id="joy"><div></div></div>
+      <div id="where">
+        <div class="eyebrow"><span></span><b id="kind">Eksterior</b></div>
+        <h1 id="room">Tampak Depan</h1>
+        <div class="steps">
+          <button id="prev" aria-label="Ruang sebelumnya" class="round"><i data-icon="left"></i></button>
+          <div id="dots"></div>
+          <button id="next" class="round" aria-label="Ruang berikutnya"><i data-icon="right"></i></button>
+        </div>
+      </div>
+      <div id="dock" class="glass">
+        <button class="primary" id="explore" aria-label="Jelajahi 3D">
+          <i data-icon="walk"></i><span>Jelajahi 3D</span>
+        </button>
+        <button id="tour" aria-label="Tur Otomatis"><i data-icon="play"></i><span>Tur Otomatis</span></button>
+        <div class="divide"></div>
+        <button id="info" aria-label="Info Rumah"><i data-icon="info"></i><span>Info Rumah</span></button>
+        <button id="mapMobile" aria-label="Denah rumah"><i data-icon="map"></i></button>
+      </div>
+      <button id="map" aria-label="Buka denah rumah" title="Denah interaktif">
+        <div id="mini"></div>
+        <span><i data-icon="map"></i> Denah</span>
+      </button>
+      <button class="glass" id="back" aria-label="Kembali ke tampilan awal">
+        <i data-icon="home"></i><span>Tampilan awal</span>
+      </button>
+      <div id="progress"><div></div></div>
+      <button id="sit" class="glass" hidden aria-label="Duduk di sofa">
+        <i data-icon="sofa"></i><span>Duduk di sofa</span>
+      </button>
+      <div id="hint" class="glass" role="status"></div>
+      <div id="load">
+        <div class="spinner"></div>
+        Menyiapkan rumah 3D
+      </div>
+      <dialog id="modal">
+        <button class="round" id="close" aria-label="Tutup"><i data-icon="close"></i></button>
+        <div id="content"></div>
+      </dialog>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

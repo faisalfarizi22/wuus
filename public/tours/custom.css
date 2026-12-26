@@ -1,0 +1,345 @@
+:root {
+  --lime: #ffda92;
+  --navy: #172c41;
+  --paper: #faf6ee;
+}
+#where h1,
+#content h2 {
+  font-family: Manrope, Arial, sans-serif;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+#where .eyebrow {
+  letter-spacing: 0.03em;
+  text-transform: none;
+  font-size: 0.78rem;
+}
+#app .glass:not([aria-pressed="true"], [aria-expanded="true"]),
+#app #map span {
+  background: #0e2135db;
+  color: white;
+}
+#app #dock .primary {
+  color: var(--navy);
+}
+#app .halo::after {
+  animation: none;
+}
+#app #modal {
+  background: var(--paper);
+  color: var(--navy);
+}
+#modal #close,
+#modal .roomlist button {
+  background: #eee9dd;
+  color: var(--navy);
+}
+#modal .roomlist button.current,
+#modal .modalaction {
+  background: var(--navy);
+  color: white;
+}
+#modal .roomlist button:is(:hover, :focus-visible),
+#modal #close:is(:hover, :focus-visible) {
+  background: var(--lime);
+  color: var(--navy);
+}
+#content .kicker {
+  color: #465a68;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  font-size: 0.85rem;
+}
+#content p,
+#content .note {
+  color: #465a68;
+}
+.nara #content .roomlist button:last-child {
+  grid-column: 1 / -1;
+}
+@media (max-height: 550px) and (orientation: portrait) {
+  .nara #content .floors svg.plan {
+    max-height: 22dvh;
+  }
+  .nara #modal .roomlist button {
+    min-height: 36px;
+  }
+  .nara #content .floors {
+    margin-block: 6px;
+  }
+}
+@media (max-width: 520px) {
+  .nara #app #sit {
+    min-height: 40px;
+    top: calc(74px + env(safe-area-inset-top));
+  }
+  #app .utility .round,
+  #app .steps .round {
+    width: 40px;
+    height: 40px;
+  }
+}
+.story #app > :not(#world, #poster),
+.story #enter,
+.nara .types {
+  display: none !important;
+}
+.floors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  text-align: center;
+  font-size: 13px;
+  margin: 18px 0;
+}
+#content .floors svg.plan {
+  width: 100%;
+  max-height: 28dvh;
+  margin: 6px auto 0;
+}
+.nara #content h2 {
+  padding-right: 32px;
+  margin-bottom: 9px;
+}
+.nara #content .roomlist button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  text-align: left;
+}
+.nara .roomlist button span {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  width: 1.5em;
+  height: 1.5em;
+}
+.nara .roomlist button.current span {
+  color: #203329;
+  background: #ffce71;
+}
+#mini {
+  color: white;
+}
+.brand span {
+  display: flex;
+}
+@media (max-width: 520px) {
+  #map {
+    display: none;
+  }
+  #mapMobile {
+    display: flex;
+  }
+  #dock #info span,
+  #where #dots {
+    display: none;
+  }
+  #dock button#info,
+  #dock button#mapMobile {
+    width: 39px;
+    padding: 0;
+  }
+  #where {
+    max-width: calc(100% - 36px);
+  }
+  .playing #where {
+    max-width: calc(100% - 130px);
+  }
+  .brand strong {
+    display: block;
+    font-size: 13px;
+  }
+  .brand span {
+    font-size: 10px;
+  }
+  .utility .round {
+    width: 34px;
+    height: 34px;
+  }
+  #where h1,
+  .playing #where h1 {
+    font-size: clamp(20px, 6vw, 30px);
+  }
+  .playing #where .steps {
+    margin-top: 8px;
+  }
+}
+@media (max-width: 389px) {
+  :root {
+    --pad: 12px;
+    --bottom: 14px;
+  }
+  #dock button#tour span {
+    display: none;
+  }
+  #dock button#tour {
+    width: 39px;
+    padding: 0;
+  }
+  .playing #dock button.primary,
+  #dock button.primary {
+    padding: 0 10px;
+  }
+  #dock button.primary span {
+    display: inline;
+  }
+}
+
+@media (max-width: 375px), (max-height: 490px) {
+  #enter .caption {
+    display: none;
+  }
+  #enter {
+    translate: -50% -50%;
+    top: 52% !important;
+  }
+  #enter .halo {
+    width: 40px;
+    height: 40px;
+  }
+}
+@media (max-height: 355px) and (orientation: landscape) {
+  #enter {
+    top: 56% !important;
+  }
+  #where h1,
+  .playing #where h1 {
+    font-size: 22px;
+  }
+  .playing #where {
+    bottom: 12px;
+    left: 142px;
+    right: auto;
+    max-width: 150px;
+    text-align: left;
+  }
+  #where .steps {
+    gap: 8px;
+  }
+  .playing:not(.auto) #where {
+    bottom: 12px;
+    left: 130px;
+    right: auto;
+    max-width: 150px;
+    text-align: left;
+  }
+  #joy {
+    width: 76px;
+    height: 76px;
+    bottom: 15px;
+  }
+  #hint {
+    top: 63px;
+    bottom: auto;
+    font-size: 11px;
+    padding: 7px 11px;
+  }
+  #dock button#tour span,
+  #dock button#explore span {
+    display: none;
+  }
+  #dock button,
+  #dock button.primary,
+  .playing #dock button.primary {
+    padding: 0;
+    width: 38px;
+  }
+  #sit {
+    top: 60px;
+  }
+}
+@media (max-width: 375px) {
+  #modal {
+    padding: 18px;
+    max-height: calc(100dvh - 18px);
+  }
+  #modal .roomlist {
+    gap: 5px;
+    margin: 0;
+  }
+  #modal .roomlist button {
+    font-size: 12px;
+    padding: 7px;
+    min-height: 38px;
+  }
+  .floors {
+    margin: 8px 0;
+  }
+  .nara #modal .roomlist button {
+    font-size: 11.5px;
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  .nara #content .note {
+    margin-top: 8px;
+  }
+  .nara #content h2 {
+    font-size: 1.86rem;
+  }
+  .nara #content p {
+    font-size: 13px;
+    margin: 6px 0 8px;
+  }
+}
+
+#app.failure #tour,
+#app.failure #explore,
+#app.failure #enter,
+#app.failure #mood,
+#app.failure #sound,
+#app.failure #help,
+#app.failure #full,
+#app.failure #joy {
+  display: none;
+}
+.failure #dock {
+  width: max-content;
+}
+.failure #photo {
+  visibility: visible;
+}
+#app.failure #poster {
+  background: #142436;
+}
+.failure #hint {
+  display: none;
+}
+#app.failure:not(.playing) #photo {
+  object-fit: cover;
+}
+@media (min-width: 981px) {
+  .story #app > #map {
+    display: flex !important;
+    right: 5.6vw;
+    bottom: 15%;
+    pointer-events: none;
+  }
+  .story #map span,
+  .story .exterior #map {
+    visibility: hidden;
+  }
+  .story #mini {
+    width: 88px;
+  }
+}
+
+.story #app.failure > #map {
+  display: none !important;
+}
+.story #app.exterior > #map {
+  visibility: hidden;
+}
+.story #map {
+  bottom: 17%;
+}
+@media (max-width: 580px) {
+  .failure #where h1 {
+    font-size: 20px;
+  }
+}
+
+#app button, #modal button, #app .brand { font-weight: 600; }
+#app h1, #modal h2, #modal h3 { font-family: Newsreader, Georgia, serif; font-weight: 400; }

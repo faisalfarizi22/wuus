@@ -100,7 +100,7 @@ export function StudioClosing() {
         <a href="mailto:hallo@webuntukusaha.com">hallo@webuntukusaha.com</a>
       </div>
       <nav aria-label="Jelajahi WUUS">
-        <a href="#examples">Contoh desain</a><a href="#pricing">Paket dan harga</a><Link href="/paket">Rincian layanan</Link><a href="#process">Cara kerja</a>
+        <a href="#examples">Contoh desain</a><a href="#pricing">Paket dan harga</a><Link href="/paket">Rincian layanan</Link><Link href="/properti-3d">Properti 3D</Link><a href="#process">Cara kerja</a>
       </nav>
       <nav aria-label="Informasi">
         <a href="#faq">Tanya jawab</a><Link href="/inquiries">Formulir konsultasi</Link><Link href="/blog">Artikel</Link><Link href="/syarat-ketentuan">Syarat layanan</Link><Link href="/kebijakan-privasi">Kebijakan privasi</Link>

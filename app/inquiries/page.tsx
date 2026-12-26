@@ -18,6 +18,7 @@ export default async function UmkmInquiryPage({ searchParams }: {
   const { paket, jenis, utm_source, utm_medium, utm_campaign } = await searchParams;
   const attribution = Object.fromEntries(Object.entries({ utm_source, utm_medium, utm_campaign })
     .flatMap(([key, value]) => typeof value === 'string' && value ? [[key, value.slice(0, 100)]] : []));
+  const service = utm_source === "properti-3d" && typeof utm_campaign === "string" && ["tur","website","konsultasi"].includes(utm_campaign) ? utm_campaign : undefined;
   const initialPackage = umkmOffers.find(offer => offer.id === paket)?.id;
   const mode = paths.find(path => path.mode === jenis)?.mode ?? (initialPackage ? "quote" : "solution");
   return (
@@ -44,6 +45,7 @@ export default async function UmkmInquiryPage({ searchParams }: {
           <UmkmInquiryForm
             key={`${mode}-${initialPackage ?? ""}`}
             mode={mode}
+            propertyService={service}
             initialPackage={initialPackage}
           />
         </div>
