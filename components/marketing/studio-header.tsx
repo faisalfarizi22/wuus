@@ -99,7 +99,7 @@ export function StudioHeader({ night, onToggleNight, language = "id" }: { night:
     <div className={s.bar}>
       <a href={en ? "/" : "#main"} className={s.brand} aria-label="WUUS — beranda"><BrandArtwork className={s.brandArtwork} /></a>
       <nav className={s.nav} aria-label="Navigasi utama">
-        <ul>{pageLinks.map(link => <li key={link.id}><a href={`#${link.id}`} aria-current={active === link.id ? "location" : undefined} onClick={() => followSection(link.id)}>{link.label}</a></li>)}</ul>
+        <ul>{pageLinks.map(link => <li key={link.id}><a href={`#${link.id}`} aria-current={active === link.id ? "location" : undefined} onClick={() => followSection(link.id)}>{link.label}</a></li>)}{!en && <li><Link prefetch={false} href="/properti-3d" onClick={() => setMenu(false)}>Properti 3D</Link></li>}</ul>
         {en ? <a href="#review" className={s.consult} onClick={() => followSection("review")}>Let’s talk <ArrowUpRight size={16} aria-hidden="true" /></a>
           : <Link href={umkmConsultationPath} className={s.consult}>Mulai konsultasi <ArrowUpRight size={16} aria-hidden="true" /></Link>}
       </nav>
@@ -117,7 +117,7 @@ export function StudioHeader({ night, onToggleNight, language = "id" }: { night:
       </div>
     </div>
     {menu ? <div id="studio-mobile-menu" className={s.mobileMenu}>
-      <nav aria-label="Navigasi utama di ponsel"><ul>{(en ? [...pageLinks,{label:"FAQ",id:"faq"}] : [...links,{label:"Tanya jawab",id:"faq"}]).map(link => <li key={link.id}><a href={`#${link.id}`} aria-current={active === link.id ? "location" : undefined} onClick={() => followSection(link.id)}>{link.label}<ArrowUpRight size={16} aria-hidden="true" /></a></li>)}</ul></nav>
+      <nav aria-label="Navigasi utama di ponsel"><ul>{(en ? [...pageLinks,{label:"FAQ",id:"faq"}] : [...links,{label:"Tanya jawab",id:"faq"}]).map(link => <li key={link.id}><a href={`#${link.id}`} aria-current={active === link.id ? "location" : undefined} onClick={() => followSection(link.id)}>{link.label}<ArrowUpRight size={16} aria-hidden="true" /></a></li>)}{!en && <li><Link prefetch={false} href="/properti-3d" onClick={() => setMenu(false)}>Properti 3D</Link></li>}</ul></nav>
       {en ? <a href={consultation} className={s.mobileConsult} onClick={() => setMenu(false)}>Chat on WhatsApp <ArrowUpRight size={17} aria-hidden="true" /></a>
         : <Link href={umkmConsultationPath} className={s.mobileConsult} onClick={() => setMenu(false)}>Mulai konsultasi <ArrowUpRight size={17} aria-hidden="true" /></Link>}
       <div className={s.mobileAudience}>

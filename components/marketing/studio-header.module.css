@@ -39,3 +39,8 @@
 
 /* Unslop craft pass — WUUS, 4 November 2026. */
 .nav a{font-size:14px;font-weight:500}.audienceLink{font-size:12px}.mobileMenu nav a[aria-current=location]{font-weight:600}@media(max-width:1199px) and (min-width:1000px){.nav a{font-size:12px}.audienceLink{font-size:12px}}
+@media(min-width:1000px) and (max-width:1320px){
+  .bar .nav ul a {padding-inline:clamp(6px,calc(4vw - 34px),14px)}
+  .bar .nav .consult {padding-inline:14px}
+}
+@media(max-width:999px){.mobileMenu{max-height:calc(100dvh - 96px);overflow-y:auto}}

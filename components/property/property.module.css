@@ -1224,3 +1224,16 @@
   .stage:has(.hero) .header nav a { letter-spacing: .045em; }
   .stage:has(.hero) .header nav a:last-child { padding-inline: 7px; }
 }
+.brief {background:#122436;color:#fff9ee;padding:clamp(48px,7vw,108px) var(--edge);position:relative}
+.brief .inner {display:grid;grid-template-columns:1fr 1fr;gap:7vw}
+.brief h2 {font-size:clamp(38px,4.7vw,76px);line-height:1.05;letter-spacing:-.025em;text-wrap:balance}
+.brief p,.brief dd {max-width:46ch;line-height:1.65;color:#e2e7eb;font-size:clamp(16px,1.2vw,19px)}
+.brief p {margin-top:22px}
+.brief dt {font-weight:600;color:#f6d89e;margin-bottom:6px}
+.brief dd {margin:0}
+.brief dd + dt {margin-top:22px;border-top:1px solid #ffffff35;padding-top:22px}
+@media(max-width:760px){.brief .inner{grid-template-columns:1fr;gap:32px}}
+@media(max-width:360px){
+  .stage .header .wordmark,.stage:has(.hero) .header .wordmark{width:58px;flex:none}
+  .stage .header nav a{letter-spacing:.04em}
+}

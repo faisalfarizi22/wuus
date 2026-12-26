@@ -4,8 +4,8 @@ import { Showcase } from "@/components/property/showcase";
 import { propertyMeta } from "@/components/property/collection";
 
 export const metadata = propertyMeta(
-  "Properti 3D | WUUS",
-  "Jelajahi rumah satu dan dua lantai dalam tur 3D interaktif, dari fasad hingga ruang keluarga dan kamar tidur.",
+  "Tur Virtual 3D dan Website Properti | WUUS",
+  "Ubah denah menjadi tur rumah 3D yang bisa dibagikan lewat WhatsApp. Jelajahi contoh desain dan lihat biaya pembuatan tur serta website properti.",
   "/properti-3d",
 );
 export default function PropertyPage() {

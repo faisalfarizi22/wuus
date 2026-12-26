@@ -175,7 +175,7 @@ export function Pricing() {
             </div>
             <div className={f.actions}>
               <Contact className={f.primary} service="konsultasi">
-                Diskusikan proyek Anda
+                Diskusikan lewat WhatsApp
               </Contact>
             </div>
           </div>

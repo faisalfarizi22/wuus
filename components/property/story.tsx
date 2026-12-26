@@ -320,7 +320,9 @@ export function Story({ children }: { children: ReactNode }) {
                       <br />
                       dalam 3D
                     </h1>
-                    <p>Ajak calon pembeli menjelajahi rumah lewat tur 3D, langsung dari ponsel.</p>
+                    <p role="status">{!ready && !failed
+                      ? "Nara · 72 m², 2 lantai. Harga sesuai denah. Tur satu lantai hingga 36 m² mulai Rp999.000."
+                      : "Ajak calon pembeli menjelajahi rumah lewat tur 3D, langsung dari ponsel."}</p>
                     {failed ? (
                       <a className={s.gold} href={tourUrl(home)}>
                         Buka galeri rumah
@@ -460,7 +462,7 @@ export function Story({ children }: { children: ReactNode }) {
                   <span>Contoh desain</span>Rumah Nara · 2 lantai
                 </div>
               )}
-              {!ready && !failed && (
+              {scene !== 0 && !ready && !failed && (
                 <span className={s.loading} role="status">
                   Menyiapkan tur…
                 </span>

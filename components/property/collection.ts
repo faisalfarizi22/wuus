@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 
-type Home = {
+type TourSource =
+  | { view?: "legacy"; id?: never }
+  | { view: "koleksi"; id: string }
+  | { view: "kawasan"; id: string; cover: string };
+
+type Home = TourSource & {
   project: string;
   slug: string;
   name: string;
@@ -8,8 +13,6 @@ type Home = {
   label: string;
   area: string;
   note: string;
-  view?: "legacy" | "koleksi";
-  id?: string;
   category?: string;
   badge?: string;
   land?: string;
@@ -74,6 +77,8 @@ export const collection: Property[] = [
     note: "Dua kamar tidur dan area keluarga dalam denah yang ringkas.",
   },
 ];
+export const propertyBridge = "WUUS membantu usaha tampil dan menjual secara online, termasuk properti yang bisa dijelajahi sebelum dibangun.";
+export const featuredHome = collection.find(item => item.project === "rumah-aksara")!;
 export const tourUrl = (item: Property) => `/tur/${item.project}/${item.slug}`;
 export const collectionCover = (item: Property) => item.cover ?? `/tours/${item.type}.webp`;
 export const consultation = (service: "tur" | "website" | "konsultasi") =>
@@ -81,12 +86,12 @@ export const consultation = (service: "tur" | "website" | "konsultasi") =>
 
 export function propertyMeta(title: string, description: string, path: string, type = 72, image?: string): Metadata {
   const url = "https://webuntukusaha.com" + path;
-  const images = ["https://webuntukusaha.com" + (image ?? "/tours/" + type + ".webp")];
+  const images = ["https://webuntukusaha.com" + (image ?? (path.startsWith("/properti-3d") ? collectionCover(featuredHome) : "/tours/" + type + ".webp"))];
   return {
     title,
     description,
     alternates: { canonical: url },
-    robots: { index: false, follow: false },
+    robots: { index: path.startsWith("/properti-3d"), follow: true },
     openGraph: { title, description, url, images, siteName: "WUUS", locale: "id_ID", type: "website" },
     twitter: { card: "summary_large_image", title, description, images },
   };

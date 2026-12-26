@@ -133,3 +133,26 @@
   .steps li {gap:12px}
   .serviceList article {padding-block:12px}
 }
+.estate.estate {
+  display:grid; grid-template-columns: 1.15fr 1fr; padding:0; overflow:hidden;
+  margin-block:clamp(24px,4vw,72px); background:#102437; color:#fff9ee;
+}
+.estate figure {position:relative;margin:0;min-height:100%}
+.estate img {object-fit:cover;object-position:center}
+.estate figcaption {position:absolute;inset:auto 0 0;padding:64px 9% 32px;color:white;font-size:14px;background:linear-gradient(transparent,#071829dc)}
+.estate > div {align-self:center;padding:clamp(32px,5vw,84px)}
+.estate span {color:#f5d699;text-transform:uppercase;letter-spacing:.15em;font-size:12px;font-weight:600}
+.estate h2 {font:500 clamp(32px,3.5vw,60px)/1.06 var(--font-outfit),sans-serif;letter-spacing:-.025em;margin:22px 0;text-wrap:balance}
+.estate p {color:#e2e6e9;line-height:1.6;max-width:44ch;font-size:clamp(16px,1.2vw,20px)}
+.estateLinks {display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:30px}
+.estateLinks a {display:inline-flex;gap:6px;align-items:center;justify-content:center;min-height:48px;font-size:15px;font-weight:600;text-align:center;color:inherit}
+.estateLinks a:first-child {color:#102437;background:#ffe0a1;border-radius:32px;padding:12px 20px;text-decoration:none}
+.estateLinks a:hover {text-decoration:underline;text-underline-offset:4px}
+.estateLinks a:focus-visible {outline:3px solid white;outline-offset:4px}
+@media(max-width:800px){
+  .estate.estate {grid-template-columns:1fr}
+  .estate figure {aspect-ratio:1.55;min-height:0}
+  .estate figcaption {padding:38px 22px 14px}
+  .estate > div {padding:30px 22px}
+  .estateLinks a {width:100%;font-size:14px}
+}

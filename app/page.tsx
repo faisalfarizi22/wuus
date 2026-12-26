@@ -8,6 +8,7 @@ import { KineticGallery } from "@/components/marketing/kinetic-gallery";
 import { SalesHero } from "@/components/marketing/sales-hero";
 import { UmkmPricing } from "@/components/marketing/umkm-pricing";
 import panel from "@/components/marketing/studio-panels.module.css";
+import { propertyBridge, featuredHome, collectionCover, tourUrl } from "@/components/property/collection";
 import a from "@/components/marketing/studio-audit.module.css";
 
 const title = "Jasa Pembuatan Website dan Sistem Usaha | WUUS";
@@ -53,12 +54,26 @@ export default function Home() {
           </article>)}</div>
           <div className="flex flex-wrap gap-x-6">
             <a className={a.serviceLink} href="#examples">Lihat contoh desain <ArrowUpRight size={17} aria-hidden="true" /></a>
-            <Link className={a.serviceLink} href="/properti-3d">Properti 3D <ArrowUpRight size={17} aria-hidden="true" /></Link>
           </div>
         </div>
         <div className={a.serviceArt} aria-hidden="true">
           <div className={a.previewBack}><Image src="/images/concepts/ruang-kayu/preview-v2.webp" alt="" fill sizes="(max-width: 760px) 68vw, (max-width: 1600px) 34vw, 560px" /></div>
           <div className={a.previewFront}><Image src="/images/concepts/bersih-laundry/preview-v2.webp" alt="" fill sizes="(max-width: 760px) 64vw, (max-width: 1600px) 30vw, 510px" /></div>
+        </div>
+      </section>
+      <section className={`${panel.panel} ${a.estate}`} aria-labelledby="estate-title">
+        <figure>
+          <Image src={collectionCover(featuredHome)} fill sizes="(max-width: 800px) 94vw, 52vw" alt="Fasad dua lantai Rumah Aksara dengan aksen kayu dan taman depan" />
+          <figcaption>Rumah Aksara · Contoh desain</figcaption>
+        </figure>
+        <div>
+          <span>WUUS Properti 3D</span>
+          <h2 id="estate-title">Dari denah jadi tur rumah 3D.</h2>
+          <p>{propertyBridge}</p>
+          <div className={a.estateLinks}>
+            <Link prefetch={false} href={tourUrl(featuredHome)}>Jelajahi rumah dalam 3D</Link>
+            <Link prefetch={false} href="/properti-3d">Lihat halaman Properti <ArrowUpRight size={16} aria-hidden /></Link>
+          </div>
         </div>
       </section>
       <KineticGallery />

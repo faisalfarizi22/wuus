@@ -35,7 +35,9 @@ export function Contact({
   return (
     <a
       className={className}
-      href={agent || consultation(service)}
+      href={agent || (service === "konsultasi" && !property
+        ? "https://wa.me/6281383521750?text=" + encodeURIComponent("Halo WUUS, saya ingin membahas pembuatan tur 3D untuk properti saya.")
+        : consultation(service))}
       onClick={() => record("klik_kontak", agent ? "agen" : "wuus", property?.slug || service)}
     >
       {agent ? "Hubungi agen" : children}
@@ -158,13 +160,13 @@ export function Viewer({ home }: { home: Property }) {
         )}
         <CopyLink key={item.slug} item={item} />
         <Contact property={item} service="tur">
-          Buat tur serupa
+          {item.example ? "Buat tur serupa" : "Hubungi agen"}
         </Contact>
       </div>
       <iframe
         ref={ref}
         title={"Tur " + item.name + " " + item.label}
-        src={home.view === "koleksi" ? "/tours/koleksi/index.html?id=" + home.id : "/tours/index.html?type=" + home.type}
+        src={home.id && home.view ? `/tours/${home.view}/index.html?id=${encodeURIComponent(home.id)}` : "/tours/index.html?type=" + home.type}
         allowFullScreen
       />
       {failed && (

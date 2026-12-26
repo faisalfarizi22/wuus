@@ -6,7 +6,7 @@ import { Homes } from "@/components/property/showcase";
 import s from "@/components/property/property.module.css";
 
 export const metadata = propertyMeta(
-  "Katalog tur rumah 3D | WUUS",
+  "Katalog tur properti 3D | WUUS",
   "Jelajahi contoh desain rumah satu dan dua lantai, lihat denah, lalu bagikan tautan tur.",
   "/properti-3d/katalog",
 );
@@ -24,7 +24,7 @@ export default function Catalog() {
         </Link>
       </nav>
       <div className={s.inner}>
-        <h1>Katalog tur rumah 3D</h1>
+        <h1>Katalog tur properti 3D</h1>
         <Homes catalog />
       </div>
     </main>
