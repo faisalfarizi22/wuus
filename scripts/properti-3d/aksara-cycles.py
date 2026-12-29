@@ -336,11 +336,12 @@ else:
     floor=3.25*room['floor']
     light('Sky','SUN',(-1.2,6,-3),4.1,(1.,.94,.86),.055,(0.,3.,.8))
     light('Front window','AREA',(1.35,floor+1.65,.19),92,(.84,.91,1.),1.58,(1.11,floor+.85,2.4))
-    light('Rear window','AREA',(1.82,floor+1.52,5.79),32,(.88,.94,1.),.87,(1.81,floor+.8,4.25))
+    light('Rear window','AREA',(1.65,floor+(2.51 if floor else 1.52),5.79),18 if floor else 32,(.88,.94,1.),.44 if floor else .87,(1.81,floor+.8,4.25))
     light('Soft ceiling','AREA',(room['x'],floor+2.69,room['z']),32,(1.,.86,.73),.91,(room['x'],floor+.82,room['z']))
     if room['floor']:
         light('Study window','AREA',(-.26,4.76,5.78),52,(.9,.95,1.),.78,(-.13,4.01,4.73))
-        light('Reading lamp','AREA',(2.43,5.59,4.67),22,(1.,.87,.74),.57,(2.4,4.66,5.65))
+        light('Reading lamp','AREA',(.69,5.19,5.59),9,(1.,.87,.74),.52,(.66,3.73,5.31))
+        light('Side window','AREA',(2.77,5.12,1.51),63,(.84,.91,1.),1.21,(1.36,4.13,1.64))
         light('Desk lamp','POINT',(.606,4.37,1.174),3.6,(1.,.77,.53),.09)
     else:
         light('Shelf','AREA',(2.57,1.59,4.62),15,(1.,.78,.58),.64,(2.332,.87,4.62))

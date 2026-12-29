@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pekarangan · Rencana kawasan WUUS</title>
+<style>
+@font-face{font-family:News;src:url(../../public/tours/newsreader.woff2)}
+@font-face{font-family:Manrope;src:url(../../public/tours/manrope.woff2);font-weight:400 700}
+*{box-sizing:border-box}body{margin:0;background:#f7f4eb;color:#172e34;font:16px/1.55 Manrope,Arial,sans-serif}main{width:min(1360px,95%);margin:auto}
+header,footer,.pair,nav{display:flex;align-items:center;justify-content:space-between;gap:14px}header,footer{padding:19px 0;font-size:13px;flex-wrap:wrap}header{border-bottom:1px solid #c9c4b5}strong{font:400 24px News,serif;letter-spacing:.05em}article{display:grid;grid-template-columns: minmax(325px, .85fr) minmax(0,1.3fr);gap:4%;align-items:center;padding:26px 0}
+h1,h2,p{margin:0}h1,h2{font:400 clamp(52px,6vw,90px)/1 News,serif;letter-spacing:-.04em}h2{font-size:clamp(32px,3.4vw,48px);margin:16px 0 10px}section{padding:1vw 2vw}p{color:#485854;text-wrap:pretty}small{display:block;color:#835c30;font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;margin-bottom:16px}h1+p{max-width:430px;margin:10px 0 30px}.pair{font-size:13px;color:#485854}button,a{font:600 14px Manrope,Arial;color:inherit;cursor:pointer}button{min-height:44px;background:transparent;border:1px solid #a4afa8;border-radius:3px;padding:9px 15px}button:hover{background:#e7e5d7}
+button:focus-visible,a:focus-visible{outline:3px solid #995526;outline-offset:4px}nav{gap:6px;display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:10px 5px}button[aria-pressed=true],#next{color:white;background:#173837;border-color:#173837}#next:hover{background:#28514d}#detail{min-height:198px;border-top:1px solid #cac5b6;margin:22px 0 8px;padding-top:17px}#detail p{max-width:410px}#next{min-width:45%}
+figure{margin:0;position:relative;border:1px solid #ccc6b5;background:#eeeada;padding:3%}svg{width:100%;display:block;max-height:78vh}figcaption{text-align:center;font-size:13px;color:#46564e;padding:8px 0 0}svg text{font:600 14px Manrope,Arial;text-anchor:middle;pointer-events:none;fill:#213735}svg .label{font-size:16px;fill:#fff}
+.lot{cursor:pointer}.lot{--roof:#596563}.lot .plot{fill:#d5dabc;stroke:#faf5e8;stroke-width:1.8}.lot:hover .plot,.lot:focus .plot{fill:#f7dba7;stroke:#945c1a;stroke-width:3}.lot[aria-pressed=true] .plot{fill:#f6d297;stroke:#995526;stroke-width:3}.lot:focus{outline:none}.lot[aria-pressed=true]{--roof:#276158}.lot:focus-visible .roof{stroke:#fff;stroke-width:4}
+footer{border-top:1px solid #c9c4b5}#trail{pointer-events:none;fill:none;stroke:#a2522d;stroke-width:4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:3 8}#pin{transition:transform .54s ease}
+.picker{display:none}@media(max-width:890px){article{display:flex;flex-direction:column;gap:18px;padding:20px 0;align-items:stretch}section{display:contents}figure{order:2;padding:6px}nav{order:1}#detail{order:3;min-height:0;margin:0}.steps{order:4}small{display:none}h1+p{margin:0}main{width:92%}header{padding:12px 0;font-size:12px}strong{font-size:20px}nav button{flex:1;padding:7px;font-size:13px}svg{max-height:unset}.picker{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 8px;font-size:14px}.picker select{border:1px solid #768071;border-radius:3px;font:inherit;background:#fffaf0;min-height:44px;width:55%;color:#172e34;padding:0 8px}svg text{font-size:20px}svg .label{font-size:21px}figcaption{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#pin{transition:none}}
+</style></head><body><main>
+<header><strong>WUUS</strong><span>Properti 3D &nbsp; / &nbsp; Rencana kawasan</span><span>Contoh desain</span></header>
+<article><section>
+<small>Usulan tapak &nbsp; · &nbsp; 60 × 60 m</small><h1>Pekarangan</h1>
+<p>Dua deret rumah menghadap taman. Pilih kavling di denah atau ikuti jalur dari gerbang ke rumah contoh.</p>
+<nav aria-label="Tahap perjalanan"></nav>
+<div id="detail" aria-live="polite" aria-atomic="true"><div class="pair"><span id="where"></span><span id="time"></span></div><h2></h2><p id="desc"></p></div>
+<div class="pair steps"><button id="back">Sebelumnya</button><button id="next">Lanjut</button></div>
+</section>
+<figure>
+<label class="picker">Pilih kavling<select id="selectPlot"></select></label>
+<svg viewBox="-22 -25 645 645" role="group" aria-labelledby="denah">
+<title id="denah">Sketsa dua belas kavling, taman tengah dan akses dari selatan. Pilih kavling untuk memeriksa orientasi.</title>
+<defs>
+<pattern id="lines" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0H8M0 4H8M4 0V4M0 4V8" fill="none" stroke="#747974" stroke-opacity=".16"/></pattern>
+<pattern id="tile" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0H5M0 3H5" stroke="white" stroke-opacity=".16" stroke-width=".85"/></pattern>
+<g id="tree"><circle cx="4" cy="4" r="12" fill="#345038" opacity=".15"/><path d="M-8 -8Q-2 -16 5 -10Q14 -9 12 1Q13 11 4 11Q-5 16 -10 8Q-16 0 -8 -8" fill="currentColor"/><path d="M-8 7L5 -8M-2 0L-5 -7M-4 3L6 5" stroke="#f5f5c9" opacity=".35" fill="none"/></g>
+<g id="unit"><path d="M106 8H148V40H106M98 55H150V64H98" fill="#f7f2df"/><rect x="26" y="13" width="88" height="63" fill="#344744" opacity=".18"/><rect x="20" y="8" width="88" height="64" class="roof" fill="var(--roof)"/><path d="M20 8H108L64 40H20Z" fill="#ffffdf" opacity=".16"/><path d="M20 8L60 40 20 72M108 8L68 40 108 72M60 40H68" stroke="#e3dfca" stroke-opacity=".72" fill="none"/><path d="M20 8h88v64H20Z" fill="url(#tile)"/><path d="M108 47h13v21h-13" fill="#977658"/><use href="#tree" transform="translate(135 65) scale(.83)" color="#628056"/><use href="#tree" transform="translate(10 19) scale(.67)" color="#95a072"/></g></defs>
+<path d="M0 0H600V600H0Z" fill="#c3cca2" stroke="#838b6d"/>
+<path d="M150 60h300v480H150Z M236 540h128v60H236Z" fill="#dbd7ca"/>
+<path d="M150 60h300v480H150Z M236 540h128v60H236Z" fill="url(#lines)"/>
+<path d="M180 510V90H420V510H180" fill="none" stroke="white" stroke-dasharray="10 13" stroke-width="2" opacity=".9"/>
+<rect x="210" y="120" width="180" height="360" rx="15" fill="#b2c091" stroke="#fbf5e2" stroke-width="3"/>
+<path d="M245 435Q216 419 238 312T242 170Q246 141 299 142Q372 143 355 206T358 312Q378 386 349 436Q309 480 245 435ZM228 338L275 339Q348 347 356 289M300 455V480" fill="none" stroke="#f2e1ba" stroke-width="14"/>
+<path d="M209 325v26M201 325v26M193 325v26M185 325v26M177 325v26M169 325v26M161 325v26M153 325v26" stroke="white" stroke-width="4"/>
+<g id="trees"></g>
+<path d="M267 164h64v44h-64z" fill="#9c7755"/><path d="M267 164l32 22 32-22m-64 44 32-22 32 22" stroke="#e3c79b" fill="none"/>
+<rect x="265" y="367" width="64" height="46" rx="23" fill="#d49972"/><circle cx="287" cy="390" r="15" fill="#eab990"/><circle cx="314" cy="388" r="7" fill="#f8d299"/>
+<path d="M230 563H370M231 573H369" stroke="#81664a" stroke-width="6"/>
+<text x="300" y="272">Taman</text><text x="300" y="294">tengah</text><text x="300" y="597">Gerbang</text>
+<g id="plots"></g>
+<path id="trail"/><g id="pin" pointer-events="none"><circle r="11" fill="#a2522d" stroke="#fff6df" stroke-width="3"/><circle r="3" fill="white"/></g>
+<g transform="translate(555 31)"><path d="M0 -22L9 0 0 -4 -9 0Z" fill="#1c413b"/><text y="20">U</text></g>
+<path d="M20 561v7H120v-7M70 561v7" fill="none" stroke="#244337" stroke-width="2"/><text x="70" y="590">10 m</text>
+</svg><figcaption>Garis putus-putus menunjukkan jalur kunjungan. Semua kavling masih berupa sketsa.</figcaption>
+</figure>
+</article>
+<footer><span>Pekarangan adalah nama kerja. Ukuran dan fasilitas masih bisa berubah.</span><a href="MASTERPLAN-KAWASAN-V2.md">Baca rencana lengkap</a></footer>
+</main>
+<script>
+const find=s=>document.querySelector(s);
+let active='A3', step=0;
+const stages=[
+ ['Gerbang','Gerbang selatan','Masuk lewat jalur barat. Dari sini pembeli bisa melihat letak deret rumah dan ujung taman.','0–6 detik',267,557],
+ ['Jalan','Jalan di tepi taman','Rumah contoh berada di kiri jalan. Jalur pejalan kaki di kanan menghubungkan taman dengan penyeberangan.','6–16 detik',180,411],
+ ['Taman','Pemandangan ke A3','Berhenti di jalur taman. Dari sini pembeli bisa membandingkan jarak teras rumah dengan ruang bersama.','16–23 detik',258,338],
+ ['Teras','Teras rumah A3','Teras menghadap timur. Periksa arah cahaya pagi di bawah kisi kayu dan ruang gerak di depan pintu.','23–31 detik',122,339],
+ ['Rumah','Ruang keluarga','Dari dalam, pohon di seberang jalan menjadi penanda arah. Bandingkan suasana pagi dan sore, lalu lanjut ke kamar.','31–53 detik',92,339],
+ ['Denah','Kembali ke denah','Kavling A3 tetap terpilih. Pada tur 3D nanti, pembeli dapat membagikan tautan unit dari sini.','53–60 detik',120,340]
+];
+let trees='';
+for(let n=0;n<19;n++){
+ const x=15+(n*29)%488, y=16+(n*21)%29;
+ trees+='<use href="#tree" transform="translate('+x+' '+y+') scale('+(1+.19*(n%4))+')" color="'+['#729058','#57754d','#92a369'][n%3]+'"/>';
+}
+for(let [x,y,s] of [[224,162,1.3],[282,228,1.5],[334,235,1.7],[246,261,1.1],[315,315,1.5],[375,344,1.6],[242,388,1.4],[340,404,1.1],[271,467,.88],[372,157,1.43],[251,310,.95],[355,459,.93],[435,563,1.48],[492,565,1.64],[194,571,1.55],[563,572,1.62]]){
+ trees+='<use href="#tree" transform="translate('+x+' '+y+') scale('+s+')" color="'+(x%3?'#729058':'#57754d')+'"/>';
+}
+find('#trees').innerHTML=trees;
+const selectPlot=find('#selectPlot');
+selectPlot.onchange=()=>{active=selectPlot.value;show(-1)};
+let plots='';
+for(let side of ['A','B'])for(let n=1;n<=6;n++){
+ const id=side+n,x=side==='A'?0:450,y=540-n*80;
+ selectPlot.add(new Option(id,id));
+ plots+='<g class="lot" tabindex="0" role="button" aria-label="Kavling '+id+'" data-id="'+id+'" transform="translate('+x+' '+y+')"><rect class="plot" width="150" height="80"/><use href="#unit" transform="'+(x?'translate(150 0) scale(-1 1)':'translate(0 0)')+'"/><text class="label" x="'+(x?86:64)+'" y="47">'+id+'</text></g>';
+}
+find('#plots').innerHTML=plots;
+function show(i){
+ step=i;
+ if(i>=0)active='A3';
+ const west=active[0]==='A',y=580-80*Number(active[1]);
+ const data=stages[i]||['','Kavling '+active,'Lahan 8 × 15 m menghadap '+(west?'timur':'barat')+'. '+(active==='A3'?'Rumah pertama untuk uji interior dan cahaya.':'Pada tahap awal hanya fasad dan letak kavling yang direncanakan.'),'120 m²',west?118:482,y];
+ selectPlot.value=active;
+ find('#where').textContent=i>=0?'Rute rumah contoh':'Deret '+(west?'barat':'timur');
+ find('#time').textContent=data[3];find('h2').textContent=data[1];find('#desc').textContent=data[2];
+ find('#pin').style.transform='translate('+data[4]+'px,'+data[5]+'px)';
+ const road='M267 557V510H180';
+ const trails=['',road+'V411',road+'V338H258',road+'V338H122',road+'V338H92',road+'V338H120'];
+ find('#trail').setAttribute('d',trails[i]||'');
+ find('#back').textContent=i===0?'Pilih kavling':i===-1?'Ke gerbang':'Sebelumnya';
+ find('#next').textContent=i<0?'Ke rumah contoh':i===5?'Ulangi rute':'Ke '+stages[i+1][0].toLowerCase();
+ document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ document.querySelectorAll('.lot').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===active));
+}
+stages.forEach(([name],i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>show(i);find('nav').append(b)});
+document.querySelectorAll('.lot').forEach(lot=>{
+ function choose(){active=lot.dataset.id;show(-1)}
+ lot.onclick=choose;
+ lot.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}};
+});
+find('#next').onclick=()=>show(step<0?3:(step+1)%6);
+find('#back').onclick=()=>show(step<0?0:step-1);
+show(0);
+</script></body></html>

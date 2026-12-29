@@ -1,3 +1,4 @@
+import { lightDevice, pacing } from "../finish.js";
 import { stairSurface, stairStep } from "./walk.mjs";
 import { ambience as makeAmbience } from "../audio.js";
 import { fetchHouse, renderer as createRenderer } from "./engine.js";
@@ -39,6 +40,7 @@ let camera = { x: 0, y: 1.7, z: -6, a: 0, p: 0, fov: 50, shift: 0 };
 let currentFloor = 0, roomIndex = 0, dotsFloor = -1;
 let drag = null, keys = new Set(), vx = 0, vz = 0, jx = 0, jz = 0, goal = null, joyId = null;
 let ghost = new Set();
+let settleAt = 0, moving = false;
 let lastStamp = performance.now(), lastPaint = 0, dirty = true, hintTimer = 0;
 let tourStops = [], tourDurations = [], tourStarts = [], tourTotal = 0, tourStep = 0, tourElapsed = 0;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -122,36 +124,36 @@ function planSvg(fi, { mini = false, here = roomIndex } = {}) {
   const vbW = maxX - minX + pad * 2, vbH = maxZ - minZ + pad * 2 + extra;
   let body = "";
   if(street)
-    body='<rect x="-10.6" y="5.3" width="21.2" height="6.15" fill="#c5bdb0"/>';
+    body='<rect x="-10.6" y="5.3" width="21.2" height="6.15" fill="#ffffff24"/>';
   for (const r of placed) {
     const idx = r.roomId ? meta.rooms.findIndex((x) => x.id === r.roomId) : -1;
     const active = idx === here;
     const kind = r.kind || "room";
     const fill = mini
-      ? active ? "#dfb46a" : kind === "garden" ? "#9caf93" : kind === "outdoor" ? "#d8c8ae" : "#f5eee0"
+      ? active ? "#ffd89566" : kind === "garden" ? "#78a99166" : kind === "outdoor" ? "#ffffff18" : "#101a2d88"
       : active ? "#e9c487" : kind === "garden" ? "#bfcfb3" : kind === "outdoor" ? "#e3d7c2" : "#f3ebdc";
-    const rect = `<rect x="${(r.x - r.w / 2).toFixed(3)}" y="${(-(r.z + r.d / 2)).toFixed(3)}" width="${r.w.toFixed(3)}" height="${r.d.toFixed(3)}" rx="${mini ? 0.035 : 0.06}" fill="${fill}" stroke="${mini ? "#f9f1e4" : "#d5c5ae"}" stroke-width="${mini ? 0.025 : 0.018}"/>`;
-    if (idx >= 0) {
+    const rect = `<rect x="${(r.x - r.w / 2).toFixed(3)}" y="${(-(r.z + r.d / 2)).toFixed(3)}" width="${r.w.toFixed(3)}" height="${r.d.toFixed(3)}" rx="${mini ? 0.035 : 0.06}" fill="${fill}" stroke="${mini ? "#ffffff40" : "#d5c5ae"}" stroke-width="${mini ? 0.025 : 0.018}"/>`;
+    if (mini) {
+      body += rect;
+    } else if (idx >= 0) {
       body += `<g class="plan-room" data-room="${idx}" tabindex="0" role="button" aria-label="${esc(meta.rooms[idx].name)}">${rect}`;
-      if (!mini) {
-        const label = r.label || meta.rooms[idx].short || meta.rooms[idx].name;
-        const lines = wrapLabel(label, r.w);
-        const fontSize = r.w < 1.35 ? 0.19 : 0.225;
-        body += `<text x="${r.x.toFixed(3)}" y="${(-r.z - (lines.length - 1) * 0.13 + 0.03).toFixed(3)}" text-anchor="middle" font-size="${fontSize}" font-weight="750">${lines.map((line, k) => `<tspan x="${r.x.toFixed(3)}" dy="${k ? 0.25 : 0}">${esc(line)}</tspan>`).join("")}</text>`;
-      }
+      const label = r.label || meta.rooms[idx].short || meta.rooms[idx].name;
+      const lines = wrapLabel(label, r.w);
+      const fontSize = r.w < 1.35 ? 0.19 : 0.225;
+      body += `<text x="${r.x.toFixed(3)}" y="${(-r.z - (lines.length - 1) * 0.13 + 0.03).toFixed(3)}" text-anchor="middle" font-size="${fontSize}" font-weight="750">${lines.map((line, k) => `<tspan x="${r.x.toFixed(3)}" dy="${k ? 0.25 : 0}">${esc(line)}</tspan>`).join("")}</text>`;
       body += `<title>${esc(meta.rooms[idx].name)}</title></g>`;
     } else {
-      body += `${rect}${!mini ? `<text x="${r.x.toFixed(3)}" y="${(-r.z + 0.07).toFixed(3)}" text-anchor="middle" font-size=".2" font-weight="650" fill="#716d60">${esc(r.label)}</text>` : ""}`;
+      body += `${rect}<text x="${r.x.toFixed(3)}" y="${(-r.z + 0.07).toFixed(3)}" text-anchor="middle" font-size=".2" font-weight="650" fill="#716d60">${esc(r.label)}</text>`;
     }
   }
   for (const [x1, z1, x2, z2] of plan.walls || [])
-    body += `<line x1="${x1}" y1="${-z1}" x2="${x2}" y2="${-z2}" stroke="#244247" stroke-width="${mini ? 0.075 : 0.09}" stroke-linecap="square"/>`;
+    body += `<line x1="${x1}" y1="${-z1}" x2="${x2}" y2="${-z2}" stroke="${mini ? "#fff" : "#244247"}" stroke-width="${mini ? 0.075 : 0.09}" stroke-linecap="square"/>`;
   for (const [x1, z1, x2, z2] of plan.doors || [])
-    body += `<line x1="${x1}" y1="${-z1}" x2="${x2}" y2="${-z2}" stroke="${mini ? "#f7efe2" : "#f3eadb"}" stroke-width="${mini ? 0.1 : 0.125}"/>`;
+    body += `<line x1="${x1}" y1="${-z1}" x2="${x2}" y2="${-z2}" stroke="${mini ? "#172c41" : "#f3eadb"}" stroke-width="${mini ? 0.1 : 0.125}"/>`;
   if (!mini && fi===0) body += `<text x="${((minX + maxX) / 2).toFixed(2)}" y="${(pad - minZ + 0.14).toFixed(2)}" text-anchor="middle" font-size=".2" class="plan-micro" fill="#8d7c68">JALAN</text>`;
   if (mini) {
     const r = meta.rooms[here] || { x: (minX + maxX) / 2, z: (minZ + maxZ) / 2 };
-    body += `<g id="planMarker" transform="translate(${r.x},${-r.z})"><circle r=".25" fill="#fbf4e9" opacity=".65"/><circle r=".17" fill="#173a3e" stroke="#fff9ed" stroke-width=".06"/></g>`;
+    body += `<g id="planMarker" transform="translate(${r.x},${-r.z})"><circle r=".28" fill="#10223c"/><circle r=".19" fill="#f7bd5c" stroke="white" stroke-width=".065"/></g>`;
   }
   return `<svg class="plan-svg${mini ? " mini-svg" : ""}" viewBox="${vbX.toFixed(3)} ${vbY.toFixed(3)} ${vbW.toFixed(3)} ${vbH.toFixed(3)}" role="img" aria-label="${esc(meta.planTitle || "Denah " + meta.name)}">${body}</svg>`;
 }
@@ -184,7 +186,7 @@ function walkingZone() {
   if(currentFloor===0 && Math.abs(x)>3 && z>0) return "Samping Rumah";
   const h=walkHeight(x,z);
   if(h>0 && h<meta.floors[1].y)return "Tangga";
-  if(currentFloor===1 && z>3.1 && z<4.185 && x<1.89)return "Selasar";
+  if(currentFloor===1 && z>3.1 && z<4.185 && (x<-.9 || x>1.05))return "Selasar";
   return "";
 }
 function updateHud() {
@@ -269,13 +271,15 @@ function syncDetail() {
 studio.addEventListener("click", () => {
   enhanced=!enhanced;
   syncDetail();
-  dirty=true;
+  if (view && !failure) renderNow(performance.now() / 1000);
 });
-function renderNow(time = 3) {
+function renderNow(time = 3, motion = false) {
   if (!view || !meta) return;
   syncDetail();
   camera.floor=currentFloor;
-  view.draw(camera, camera.fov || 55, true, time);
+  view.draw(camera, camera.fov || 55, motion, reduce ? 0 : time);
+  dirty = moving = false;
+  settleAt = motion && (lightDevice || !view.gpu) ? performance.now() + 155 : 0;
   lastPaint = performance.now();
   if (live && !auto) updateMarker();
 }
@@ -358,7 +362,8 @@ function startTour() {
   roomIndex = tourStops[0];
   currentFloor = meta.rooms[roomIndex].floor;
   camera = cameraFromRoom(meta.rooms[roomIndex]);
-  updateHud(); sync(); renderNow(performance.now() / 1000);
+  lastStamp = performance.now();
+  updateHud(); sync(); renderNow(lastStamp / 1000, true);
   progress.firstElementChild.style.width = "0%";
   notify("start", { mode: "tour" });
 }
@@ -371,8 +376,8 @@ function finishTour() {
   dirty = true;
 }
 function updateTour(dt) {
-  if (paused || pendingTour !== null) return;
   tourElapsed = Math.min(tourTotal, tourElapsed + dt);
+  if (pendingTour !== null) return;
   let step = tourStops.length - 1;
   while (step > 0 && tourElapsed < tourStarts[step]) step--;
   progress.firstElementChild.style.width = `${(100 * tourElapsed) / tourTotal}%`;
@@ -390,7 +395,7 @@ function updateTour(dt) {
       roomIndex = idx;
       currentFloor = meta.rooms[idx].floor;
       camera = cameraFromRoom(meta.rooms[idx]);
-      applyTourCamera(step, 0);
+      applyTourCamera(step, tourElapsed - tourStarts[step]);
       updateHud();
       cut.classList.remove("on");
       pendingTour = null;
@@ -399,7 +404,7 @@ function updateTour(dt) {
     return;
   }
   if (pendingTour === null) applyTourCamera(step, tourElapsed - tourStarts[step]);
-  dirty = true;
+  moving = dirty = true;
   if (tourElapsed >= tourTotal && pendingTour === null) finishTour();
 }
 function applyTourCamera(step, local) {
@@ -521,7 +526,7 @@ function trackRoom() {
     else found=camera.x>.75 && camera.z>2.8 ? 2 : 1;
   }
   if(found<0 && currentFloor===1 && meta.id==="aksara")
-    found=meta.rooms.findIndex(r=>r.id===(camera.x>1.88?"baca":"kerja"));
+    found=meta.rooms.findIndex(r=>r.id===(camera.x>.29 && camera.x<1.11?"baca":"kerja"));
   if (found >= 0 && found !== roomIndex) {
     roomIndex = found;
     updateHud();
@@ -624,7 +629,7 @@ world.addEventListener("pointermove", (e) => {
   const k = (e.pointerType === "mouse" ? 3.0 : 3.35) / Math.max(innerWidth, innerHeight * 0.72);
   camera.a = drag.a - dx * k;
   camera.p = clamp(drag.p + dy * k, -1.03, 1.12);
-  dirty = true;
+  moving = dirty = true;
 });
 world.addEventListener("pointerup", (e) => {
   if (!drag || drag.id !== e.pointerId) return;
@@ -835,7 +840,10 @@ document.addEventListener("fullscreenchange", () => {
 });
 $("#reload").addEventListener("click", () => location.reload());
 $("#failImg").addEventListener("error", () => { const f = $("#failImg"); if (f.dataset.fallback) return; f.dataset.fallback = "1"; f.src = `./${id}.webp`; });
-addEventListener("resize", () => { dirty = true; });
+addEventListener("resize", () => {
+  if (meta && !live) setCameraToRoom(0);
+  dirty = true;
+});
 
 // ---------------------------------------------------------------------------
 // Boot and frame loop
@@ -890,15 +898,20 @@ async function boot() {
 
 function frame(now) {
   requestAnimationFrame(frame);
-  if (!meta || loading || !live || failure || !view) return;
-  const dt = Math.min(0.1, Math.max(0.001, (now - lastStamp) / 1000));
+  if (!meta || loading || failure || !view || document.hidden) return;
+  const delta = Math.max(0, (now - lastStamp) / 1000);
   lastStamp = now;
-  if (auto && !paused) updateTour(dt);
-  else if (!auto) { if (walk(dt)) dirty = true; }
-  if (dirty || (!reduce && view.gpu && now - lastPaint > 74)) {
-    if (!auto || !paused || dirty) renderNow(now / 1000);
-    dirty = false;
-    lastPaint = now;
+  if (live && !modal.open && settings.hidden) {
+    if (auto && !paused) updateTour(Math.min(delta, .42));
+    else if (!auto && (keys.size || jx || jz || goal || vx || vz) && walk(Math.min(delta, .1))) moving = dirty = true;
+  }
+  if (dirty) {
+    if (!moving || pacing.ready(now)) renderNow(now / 1000, moving);
+  } else if (settleAt && now >= settleAt && pendingTour === null) {
+    renderNow(now / 1000);
+  } else if (!lightDevice && live && !reduce && view.gpu && !modal.open && !auto &&
+             (camera.z < .6 || Math.abs(camera.x) > 3 || camera.z > 6) && now - lastPaint > 74) {
+    renderNow(now / 1000);
   }
 }
 

@@ -24,7 +24,9 @@ function imageBytes(url, w, h) {
       c.height = h;
       const ctx = c.getContext("2d", { willReadFrequently: true });
       ctx.drawImage(im, 0, 0, w, h);
-      return new Uint8Array(ctx.getImageData(0, 0, w, h).data.buffer);
+      const pixels = new Uint8Array(ctx.getImageData(0, 0, w, h).data.buffer);
+      c.width = c.height = 0;
+      return pixels;
     })().catch((e) => { images.delete(key); throw e; }));
   }
   return images.get(key);
@@ -187,11 +189,6 @@ async function glEngine(canvas, gl, suite, invalidate) {
     }
   }
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
-  tex(0, null, 256, 256, 21);
-  tex(3, null, 512, 512, 4);
-  tex(4, null, 384, 384, 9);
-  tex(1, null, 2048, 2048);
-  tex(2, null, 2048, 1024);
   gl.uniform1i(uniform("atlas"), 0);
   gl.uniform1i(uniform("lightmap"), 1);
   gl.uniform1i(uniform("sky"), 2);
@@ -220,16 +217,16 @@ async function glEngine(canvas, gl, suite, invalidate) {
       tex(1, light, 2048, 2048);
       tex(2, skyOut, 2048, 1024);
     },
-    draw(w, h, f, c, time) {
+    draw(w, h, f, c, time, motion) {
       gl.viewport(0, 0, w, h);
       gl.clearColor(0.79, 0.86, 0.92, 1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform3f(eye, c.x, c.y, c.z);
       gl.uniform4f(turn, Math.cos(c.a), Math.sin(c.a), Math.cos(c.p), Math.sin(c.p));
       gl.uniform2f(focal, f * 2 / w, f * 2 / h);
-      capture?.(c.studio ? c.detailRoom : null);
+      capture?.(c.studio && !(motion && lightDevice) ? c.detailRoom : null);
       moveEntry?.(c);
-      finishPass.draw(w,h,c,time || 0,count);
+      finishPass.draw(w,h,c,time || 0,count,motion,f);
     },
   };
 }
@@ -308,7 +305,7 @@ export async function renderer(options = {}) {
     gpu: engine.gpu,
     load: engine.load,
     draw(c, fov, motion, time) {
-      const ratio = engine.gpu ? detailRatio(innerWidth, innerHeight, scale, c.studio)
+      const ratio = engine.gpu ? detailRatio(innerWidth, innerHeight, scale, c.studio, motion)
         : Math.min((devicePixelRatio || 1) * scale, Math.sqrt((motion ? q : 1_830_000) / (innerWidth * innerHeight)));
       const w = Math.max(1, Math.round(innerWidth * ratio)), h = Math.max(1, Math.round(innerHeight * ratio));
       if (canvas.width !== w || canvas.height !== h) {
@@ -317,7 +314,7 @@ export async function renderer(options = {}) {
       }
       const start = performance.now();
       // Viewer metadata stores the field of view in degrees.
-      engine.draw(w, h, h / (2 * Math.tan((fov * Math.PI) / 360)), c, time);
+      engine.draw(w, h, h / (2 * Math.tan((fov * Math.PI) / 360)), c, time, motion);
       if (!engine.gpu && motion) {
         const elapsed = performance.now() - start;
         if (elapsed > 46) q = Math.max(q * 0.8, 142000);

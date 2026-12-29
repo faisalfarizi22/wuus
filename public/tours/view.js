@@ -10,11 +10,18 @@ function img(name,w,h){
   const im=new Image();im.src=name+'.webp';await im.decode()
   const c=document.createElement('canvas');c.width=w;c.height=h
   const ctx=c.getContext('2d',{willReadFrequently:true})
-  ctx.drawImage(im,0,0,w,h);return new Uint8Array(ctx.getImageData(0,0,w,h).data.buffer)
+  ctx.drawImage(im,0,0,w,h);const pixels=new Uint8Array(ctx.getImageData(0,0,w,h).data.buffer)
+  c.width=c.height=0
+  return pixels
  })().catch(e=>{images.delete(name);throw e}))
  return images.get(name)
 }
 export function fetchHouse(t){
+ // An inactive house retains two full 2048px atlases plus its lit mesh.
+ if(lightDevice && !cache.has(t)){
+   for(const key of cache.keys())images.delete('l'+key)
+   cache.clear()
+ }
  if(!cache.has(t))cache.set(t,Promise.all([
   file('h'+t+'.bin').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),
   file('p'+t+'.json').then(r=>r.json()),img('l'+t,2048,2048),img('mat',256,5376),img('sky',2048,1024),img('detail',512,2048),img('garden',384,3456)
@@ -153,13 +160,13 @@ async function glEngine(canvas,gl){
   }
   current=mesh
   texture(1,'lightmap',light,2048,2048);texture(2,'sky',skyOut,2048,1024)
- },draw(w,h,f,c,d,p,slide){
+ },draw(w,h,f,c,d,p,slide,motion){
   moveBedrooms(c)
   gl.viewport(0,0,w,h);gl.clearColor(.8,.86,.92,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
   gl.uniform3f(eye,c.x,c.y,c.z);gl.uniform4f(rot,Math.cos(c.a),Math.sin(c.a),Math.cos(c.p),Math.sin(c.p))
   gl.uniform2f(focal,f*2/w,f*2/h);gl.uniform4f(hinge,p,Math.cos(d),Math.sin(d),slide)
   const sec=motionOK?performance.now()*.001:0
-  finishPass.draw(w,h,c,sec,count)
+  finishPass.draw(w,h,c,sec,count,motion,f)
  }}
 }
 async function softEngine(canvas){
@@ -196,12 +203,12 @@ export async function renderer(){
  document.querySelector('#world').appendChild(el)
  let q=475000
  return {gpu:engine.gpu,load:engine.load,draw(c,d,p,motion,slide){
-  const ratio=engine.gpu ? detailRatio(innerWidth,innerHeight,1,c.studio)
+  const ratio=engine.gpu ? detailRatio(innerWidth,innerHeight,1,c.studio,motion)
     : Math.min(devicePixelRatio||1,Math.sqrt((motion?q:1830000)/(innerWidth*innerHeight)))
   let w=Math.max(1,Math.round(innerWidth*ratio)),h=Math.max(1,Math.round(innerHeight*ratio))
   if(el.width!==w||el.height!==h){el.width=w;el.height=h}
   let t=performance.now()
-  engine.draw(w,h,h/(2*Math.tan(c.fov*.5)),c,d,p,slide)
+  engine.draw(w,h,h/(2*Math.tan(c.fov*.5)),c,d,p,slide,motion)
   if(!engine.gpu&&motion){
    let elapsed=performance.now()-t
    if(elapsed>46)q=Math.max(q*.8,142000)

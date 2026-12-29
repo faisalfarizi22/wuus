@@ -49,7 +49,7 @@ wallRun("x", -0.35, 4.25, 6.0, { thick: 0.12, m: M.warm });
 wallRun("x", 0.77, 4.25, 6.0, { thick: 0.12, m: M.warm });
 wallRun("z", 4.25, -0.41, 0.83, {
   thick: 0.12, m: M.warm,
-  openings: [{ a: -0.12, b: 0.52, y0: 0, y1: 2.07, kind: "door", frameMat: M.walnut, threshold: false }],
+  openings: [{ a: -.11, b: .53, fw: .029, y0: 0, y1: 2.07, kind: "door", frameMat: M.walnut, threshold: false }],
 });
 // bath tiling
 box(-0.277, 1.16, 5.1, 0.025, 2.26, 1.58, M.limestone);
@@ -180,11 +180,14 @@ artwork(-2.19,3.38,5.863,.761,1.01,"z-",M.artHills,M.walnut,.021);
 fillLamp(-1.996,3.52,5.317,.42,.77);
 box(-2.36,1.508,3.317,1.01,3.01,1.271,M.warm);
 block(-2.36,3.317,1.01,1.271);
-for(const x of [-2.61,-2.11]){
-  box(x,1.407,2.657,.491,2.712,.044,M.teak);
-  box(x+(x< -2.36?.201:-.201),1.211,2.618,.013,.412,.034,M.bronze);
+// The TV console ends at x = -2.48. A fixed return closes the gap
+// to the wall, with both swinging leaves entirely beyond that line.
+box(-2.645,1.508,2.657,.44,3.01,.044,M.warm);
+for(const x of [-2.2825,-1.9975]){
+  box(x,1.407,2.657,.278,2.712,.044,M.teak);
+  box(x+(x< -2.14?.103:-.103),1.211,2.618,.013,.412,.034,M.bronze);
 }
-box(-2.36,2.888,2.657,.992,.213,.044,M.teak);
+box(-2.14,2.888,2.657,.565,.213,.044,M.teak);
 
 lamp(-.951,2.708,3.723,.41,.46,1);
 fillLamp(-1.31,1.62,.48,.87,1.3);
@@ -193,9 +196,18 @@ for (const [x, z, p] of [
   [2.0, 4.0, .62], [1.95, 5.12, .48], [.2, 4.8, .38], [-1.36, 3.4, .48], [2.48, 3.35, .45],
 ]) spot(x, z, p, H1 - .015);
 for (const [x, z, p] of [[-.9, 1.45, .42], [1.1, 1.7, .35], [-.4, 3.0, .35], [1.9, 4.4, .3], [.15, 4.9, .26], [-1.0, 4.8, .25]]) fillLamp(x, 1.66, z, p, 1.02);
-const sliders=[[0,.2,4.146,.706],[1,1.15,4.292,-.705]];
-for(const [floor,x,z,slide] of sliders)
-  box(x+slide/2,floor*Y2+2.09,z,1.42,.057,.076,M.bronze);
+// Ground floor has only 1.24 m of wall. The two panels share a centre
+// sensor and park on opposite sides, entirely within the jamb returns.
+const sliders=[
+  {floor:0,x:.21,z:4.132,slide:-.286,centre:.046,width:.326},
+  {floor:0,x:.21,z:4.132,slide:.286,centre:.374,width:.326},
+  {floor:1,x:1.66,z:4.102,slide:.79,centre:1.66,width:.766},
+];
+for(const [x,y,z,w] of [[.21,0,4.132,1.228],[2.055,Y2,4.102,1.60]]){
+  box(x,y+2.104,z,w,.057,.067,M.bronze);
+  box(x,y+2.119,z+.049,w,.083,.071,M.walnut);
+  for(const end of [-1,1])box(x+end*(w/2-.008),y+2.104,z,.016,.067,.079,M.walnut);
+}
 const b0 = takeBlocks();
 
 // ---------------------------------------------------------------------------
@@ -203,7 +215,7 @@ const b0 = takeBlocks();
 floorFinish(-2.98, 2.98, -.02, 3.1, Y2 + .004, M.oak);
 floorFinish(-1.85,2.98,3.1,4.85,Y2+.004,M.oak);
 floorFinish(-.94,2.98,4.85,5.98,Y2+.004,M.oak);
-floorFinish(.67,1.78,4.42,5.94,Y2+.011,M.travertine);
+floorFinish(1.17,2.88,4.28,5.88,Y2+.011,M.travertine);
 // Continuous guard rail around both flights and the turn.
 for(const [ax,az,bx,bz] of [[-1.821,3.95,-1.821,4.82],[-1.821,4.82,-.915,4.82],[-.915,4.82,-.915,5.86]]){
   for(let i=0;i<8;i++) box(ax+(bx-ax)*i/8,Y2+.48,az+(bz-az)*i/8,.019,.96,.019,M.ink);
@@ -226,7 +238,7 @@ wallRun("z", 5.94, -3.0, 3.0, {
   thick: .12, m: M.exteriorWhite, y0: Y2, y1: Y2 + H2, frameMat: M.walnut,
   openings: [
     { a: -.795, b: .338, y0: .98, y1: 2.16, kind: "window", panes: 2, curtain: false, curtainSide: -1, curtainAmount: .26, curtainMat: M.curtain },
-    { a: .92, b: 1.42, y0: 1.84, y1: 2.3, kind: "window", panes: 1, fw: .03 },
+    { a: 1.37, b: 1.94, y0: 2.32, y1: 2.72, kind: "window", panes: 1, fw: .03 },
   ],
 });
 wallRun("x", -2.94, 0.0, 6.0, {
@@ -236,8 +248,7 @@ wallRun("x", -2.94, 0.0, 6.0, {
 wallRun("x", 2.94, 0.0, 6.0, {
   thick: .12, m: M.exteriorWhite, y0: Y2, y1: Y2 + H2, frameMat: M.walnut,
   openings: [
-    { a: .87, b: 2.32, y0: .94, y1: 2.42, kind: "window", panes: 2, curtain: true, curtainSide: -1, curtainAmount: .25, curtainMat: M.linenWhite },
-    { a: 4.46, b: 5.5, y0: .94, y1: 2.22, kind: "window", panes: 2, curtain: false },
+    { a: .79, b: 2.39, y0: .83, y1: 2.5, kind: "window", panes: 2, curtain: true, curtainSide: -1, curtainAmount: .12, curtainMat: M.linenWhite },
   ],
 });
 // upper partitions
@@ -251,16 +262,14 @@ wallRun("z", 3.1, -3.0, 3.0, {
 artwork(-2.134,Y2+1.399,3.174,.91,1.073,"z+",M.artTropical,M.walnut,.025);
 spot(-2.181,3.694,.43,Y2+H2-.17);
 wallRun("x", 0.2, 0.0, 3.1, { thick: .12, m: M.warm, y0: Y2, y1: Y2 + H2 });
-wallRun("x", .61, 4.34, 5.98, { thick:.12, m:M.warm, y0:Y2, y1:Y2+H2 });
-wallRun("x", 1.83, 4.4, 5.98, { thick: .12, m: M.warm, y0: Y2, y1: Y2 + H2 });
-wallRun("z", 4.4, .67, 1.89, {
+wallRun("x", 1.11, 4.16, 5.88, { thick:.12, m:M.warm, y0:Y2, y1:Y2+H2 });
+wallRun("z", 4.22, 1.17, 2.88, {
   thick: .12, m: M.warm, y0: Y2, y1: Y2 + H2,
-  openings: [{ a: .84, b: 1.46, y0: 0, y1: 2.04, kind: "door", frameMat: M.walnut, threshold: false }],
+  openings: [{ a: 1.29, b: 2.03, y0: 0, y1: 2.07, kind: "door", frameMat: M.walnut, threshold: false }],
 });
-// bath tile
-box(.696, Y2 + 1.14, 5.2, .025, 2.2, 1.4, M.terracottaWall);
-box(1.766, Y2 + 1.14, 5.2, .025, 2.2, 1.4, M.whiteTile);
-box(1.23, Y2 + 1.14, 5.84, 1.04, 2.2, .026, M.whiteTile);
+box(1.183,Y2+1.14,5.08,.025,2.2,1.6,M.terracottaWall);
+box(2.867,Y2+1.14,5.08,.025,2.2,1.6,M.whiteTile);
+box(2.025,Y2+1.14,5.866,1.66,2.2,.026,M.whiteTile);
 
 // Insulated roof behind the parapet.
 box(0,6.16,3,6.05,.22,6.1,M.cream,0,0,0,22);
@@ -289,44 +298,40 @@ lamp(.606,Y2+1.116,1.174,.16,.22,1);
 vase(.415,Y2+2.013,1.795,.73,M.cream);
 sprig(.415,Y2+2.145,1.795,.53,5);
 artwork(2.16,Y2+1.66,2.995,.58,.76,"z-",M.artSun,M.oak);
-// Open landing with a writing ledge in the window reveal.
-box(-.18,Y2+.742,5.633,1.41,.048,.488,M.teak);
-box(-.18,Y2+.666,5.654,1.37,.105,.43,M.walnut);
-block(-.18,5.63,1.41,.49);
-for(const x of [-.523,.161]) box(x,Y2+.667,5.423,.665,.092,.031,M.teak);
-books(.272,Y2+.766,5.623,2,.15,.218,.269);
+// A shared work and reading bay. Keep the back window and stair rail clear.
+box(-.291,Y2+.742,5.633,1.164,.048,.488,M.teak);
+box(-.291,Y2+.666,5.654,1.125,.105,.43,M.walnut);
+block(-.291,5.63,1.164,.49);
+for(const x of [-.572,-.01])box(x,Y2+.667,5.423,.552,.092,.031,M.teak);
+books(.103,Y2+.766,5.623,2,.15,.218,.269);
 vase(-.69,Y2+.766,5.695,.94,M.cream);
 sprig(-.69,Y2+.94,5.695,.8,7);
-wallSconce(.519,Y2+1.433,5.386,"x-");
-cyl(-.17,Y2+.206,5.225,.112,.393,M.walnut,.142,24);
-cyl(-.17,Y2+.416,5.225,.193,.074,M.linenSage,.191,32);
-block(-.17,5.225,.386,.386);
+cyl(-.29,Y2+.206,5.225,.112,.393,M.walnut,.142,24);
+cyl(-.29,Y2+.416,5.225,.193,.074,M.linenSage,.191,32);
+block(-.29,5.225,.386,.386);
 fillLamp(-.2,Y2+1.65,5.12,.46,.8);
-// upper bathroom
-vanity(1.60, 5.13, PI / 2, { y: Y2 + .008, w: .62, d: .36, h: .8, base: M.walnut, top: M.terrazzo, mirror: false });
-mirrorPanel(1.766, Y2 + 1.51, 5.13, .56, .83, "x-");
-wetRoom(Y2,.94,1.483,5.827,1.706);
-
-// reading nook in the upper rear corner
-box(2.42,Y2+1.2,5.846,.899,2.28,.052,M.walnut);
-for(const x of [1.972,2.855]) box(x,Y2+1.167,5.731,.028,2.322,.244,M.teak);
-for(const h of [1.08,1.966]) {
-  glow(()=>box(2.42,Y2+h,5.635,.83,.012,.027,M.glowWarm));
-  lamp(2.42,Y2+h-.055,5.633,.09,.25,1);
+vanity(2.65,4.77,PI/2,{y:Y2+.008,w:.72,d:.39,h:.8,base:M.walnut,top:M.terrazzo,mirror:false});
+mirrorPanel(2.854,Y2+1.51,4.77,.56,.83,"x-");
+wetRoom(Y2,1.56,2.414,5.85,2.807);
+box(.697,Y2+1.2,5.846,.694,2.28,.052,M.walnut);
+for(const x of [.366,1.026])box(x,Y2+1.167,5.731,.028,2.322,.244,M.teak);
+for (let i=0;i<3;i++){
+  const y=Y2+1.075+i*.441;
+  box(.697,y,5.733,.634,.032,.265,M.teak);
+  shelfBooks(i===1?.761:.391,y+.016,5.731,5,i);
+  if(i===1)books(.547,y+.016,5.725,3,.02,.233,.19);
+  else vase(.839,y+.016,5.724,1.07,i?M.cream:M.terracotta);
+  glow(()=>box(.697,y-.02,5.636,.586,.008,.023,M.glowWarm));
+  lamp(.697,y-.055,5.633,.075,.25,1);
 }
-for (let i = 0; i < 5; i++) box(2.42, Y2 + .24 + i * .44, 5.79, .82, .045, .29, M.teak);
-for(let i=0;i<4;i++){
-  const y=Y2+.263+i*.44, x=i%2?2.41:2.065;
-  shelfBooks(x,y,5.731,5,i);
-  const other=i%2?2.217:2.627;
-  if(i%2) books(other,y,5.725,3,.02,.233,.19);
-  else vase(other,y,5.724,1.07,i?M.cream:M.terracotta);
-}
-box(2.4,Y2+.214,5.18,.72,.41,.43,M.walnut);
-soft(2.4,Y2+.458,5.18,.72,.088,.43,M.linenSage,.039);
-block(2.4,5.18,.72,.43);
-fillLamp(2.36, Y2 + 1.8, 4.9, .27, .66);
-artwork(1.895, Y2 + 1.78, 5.36, .5, .66, "x+", M.artHills, M.teak, .035);
+box(.67,Y2+.21,5.483,.748,.409,.743,M.walnut);
+soft(.67,Y2+.454,5.389,.738,.092,.562,M.linenSage,.038);
+soft(.67,Y2+.739,5.711,.636,.475,.143,M.linenSand,.062,-.012,.126);
+block(.67,5.48,.748,.75);
+block(.697,5.742,.694,.268);
+wallSconce(1.031,Y2+1.433,5.213,"x-");
+fillLamp(.603,Y2+1.8,4.9,.34,.66);
+artwork(1.041,Y2+1.698,4.649,.462,.613,"x-",M.artHills,M.teak,.022);
 
 // upper lighting
 for (const [x, z, p] of [
@@ -334,10 +339,13 @@ for (const [x, z, p] of [
   [1.63, .42, .6], [1.63, 2.63, .56], [.25, 3.55, .55], [-1.0, 4.12, .5], [.98, 4.32, .43],
   [2.0, 3.36, .5], [2.22, 4.24, .5], [2.2, 5.25, .45],
 ]) spot(x, z, p, Y2 + H2 - .17);
-for (const [x, z, p] of [[1.5, 1.7, .28], [-.4, 3.5, .25], [-.9, 4.7, .24], [1.3, 4.9, .22]]) fillLamp(x, Y2 + 1.78, z, p, .85);
+for (const [x, z, p] of [[1.5, 1.7, .28], [-.4, 3.5, .25], [-.9, 4.7, .24], [1.8, 4.9, .22]]) fillLamp(x, Y2 + 1.78, z, p, .85);
 
-for(let i=0;i<17;i++) box(3.083,Y2+1.65,.85+i*.093,.118,1.604,.035,M.teak);
-for(const y of [.867,2.435])box(3.071,Y2+y,1.588,.194,.051,1.591,M.walnut);
+// Less obstructive fins and bounced daylight from both windows.
+fillLamp(2.67,Y2+1.92,1.47,.73,1.19);
+fillLamp(1.71,Y2+1.73,.304,.63,1.24);
+for(let i=0;i<11;i++)box(3.083,Y2+1.65,.841+i*.15,.085,1.604,.028,M.teak);
+for(const y of [.823,2.477])box(3.071,Y2+y,1.588,.194,.051,1.641,M.walnut);
 const b1 = takeBlocks();
 
 
@@ -360,18 +368,19 @@ S.ids = S.ids.filter((_,i,ids)=>!S.vs[ids[i-i%3]].lining);
 const entry=entrance();
 entry.frontCount=entry.count;
 entry.sliders=[];
-for(const [floor,x,z,slide] of sliders){
+for(const {floor,x,z,slide,centre,width} of sliders){
   const offset=S.vs.length-entry.first,y=floor*Y2;
   noShadow(()=>{
-    box(x,y+1.036,z,.676,2.065,.042,M.walnut);
-    for(const dx of [-.308,.308])box(x+dx,y+1.036,z-.023,.046,2.055,.013,M.teak);
+    box(centre,y+1.036,z,width,2.065,.042,M.walnut);
     for(const sign of [-1,1]){
-      const hx=x-Math.sign(slide)*.234;
-      box(hx,y+1.065,z+sign*.05,.014,.31,.018,M.brass);
-      for(const h of [.927,1.201])box(hx,y+h,z+sign*.032,.015,.016,.034,M.brass);
+      box(centre+sign*(width/2-.027),y+1.036,z-.023,.043,2.055,.013,M.teak);
+      // Flush pulls clear the fixed door frame on both sides.
+      const hx=centre-Math.sign(slide)*(width/2-.069);
+      box(hx,y+1.065,z+sign*.022,.026,.234,.004,M.brass);
+      box(hx,y+1.065,z+sign*.025,.015,.203,.003,M.bronze);
     }
   });
-  entry.sliders.push({offset,count:S.vs.length-entry.first-offset,floor,x,z,slide});
+  entry.sliders.push({offset,count:S.vs.length-entry.first-offset,floor,x,z,slide,centre,width});
 }
 entry.count=S.vs.length-entry.first;
 const meta = {
@@ -383,7 +392,7 @@ const meta = {
   description: "Dua kamar tidur dan ruang kerja terbuka di lantai atas. Ruang keluarga menyatu dengan area makan di lantai dasar.",
   interior: "Linen berwarna gading berpadu dengan kayu walnut dan aksen hijau zaitun.",
   interiorCard: "Meja makan berdekatan dengan dapur berbentuk L.",
-  concept: ["Meja makan berdekatan dengan dapur berbentuk L.", "Kamar utama memiliki dua lampu baca di sisi ranjang.", "Sudut baca berada di ujung koridor lantai dua."],
+  concept: ["Meja makan berdekatan dengan dapur berbentuk L.", "Kamar utama memiliki dua lampu baca di sisi ranjang.", "Sudut baca menyatu dengan ruang kerja di lantai atas."],
   highlights: ["2 kamar tidur", "2 kamar mandi", "Sudut baca", "Taman belakang", "Tangga berlapis kayu"],
   palette: [["#6d513d", "Walnut"], ["#7d825a", "Zaitun"], ["#d6aa58", "Moster"], ["#e6dfd2", "Teraso"]],
   disclaimer: "Konsep desain ilustratif WUUS. Dimensi, material, dan spesifikasi perlu diverifikasi bersama arsitek serta pengembang sebelum dijadikan dasar pembangunan.",
@@ -397,10 +406,10 @@ const meta = {
     { id: "dapur", name: "Dapur", short: "Dapur", kind: "Interior", floor: 0, x: 1.452, y: 1.383, z: 2.862, yaw: .182, pitch: -.118, fov: 62, blurb: "Dapur berbentuk L dengan tempat memasak dan mencuci di dua sisi." },
     { id: "kamar-utama", name: "Kamar Utama", short: "Kamar Utama", kind: "Interior", floor: 1, x: -.43, y: Y2 + 1.54, z: 2.85, yaw: -2.490, pitch: -0.232, fov: 70, blurb: "Ranjang berbingkai walnut dengan sepasang lampu meja." },
     { id: "kamar-anak", name: "Kamar Anak", short: "Kamar Anak", kind: "Interior", floor: 1, x: 1.188, y: Y2 + 1.355, z: .336, yaw: .196, pitch: -.214, fov: 72, blurb: "Ranjang tunggal dan meja belajar di sisi seberang." },
-    { id: "kerja", name: "Ruang Kerja", short: "Ruang Kerja", kind: "Interior", floor: 1, x: -.64, y: Y2 + 1.43, z: 3.55, yaw: .135, pitch: -.215, fov: 69, blurb: "Meja di bawah jendela menghadap taman belakang." },
-    { id: "baca", name: "Sudut Baca", short: "Sudut Baca", kind: "Interior", floor: 1, x: 2.4, y: Y2 + 1.40, z: 3.65, yaw: -.029, pitch: -.152, fov: 73, blurb: "Bangku baca di dekat jendela lantai atas." },
+    { id: "kerja", name: "Ruang Kerja", short: "Ruang Kerja", kind: "Interior", floor: 1, x: -.64, y: Y2 + 1.43, z: 3.81, yaw: .329, pitch: -.215, fov: 69, blurb: "Meja di bawah jendela menghadap taman belakang." },
+    { id: "baca", name: "Sudut Baca", short: "Sudut Baca", kind: "Interior", floor: 1, x: .36, y: Y2 + 1.36, z: 4.21, yaw: .193, pitch: -.198, fov: 72, blurb: "Bangku baca di samping meja kerja." },
     { id: "kamar-mandi", name: "Kamar Mandi", short: "Kamar Mandi", kind: "Interior", floor: 0, x: .33, y: 1.39, z: 4.49, yaw: -.60, pitch: -0.171, fov: 76, blurb: "Batu berwarna pasir dan rak kecil di dekat pancuran." },
-    { id: "mandi-atas", name: "Kamar Mandi Atas", short: "Kamar Mandi", kind: "Interior", floor: 1, x: 1.08, y: Y2+1.421, z: 4.669, yaw: .727, pitch: -.234, fov: 78, blurb: "Wastafel keramik dan cermin dengan pencahayaan terarah." },
+    { id: "mandi-atas", name: "Kamar Mandi Atas", short: "Kamar Mandi", kind: "Interior", floor: 1, x: 1.573, y: Y2+1.425, z: 4.487, yaw: .943, pitch: -.226, fov: 73, blurb: "Wastafel keramik dan cermin dengan pencahayaan terarah." },
     { id: "makan", name: "Ruang Makan", short: "Ruang Makan", kind: "Interior", floor: 0, x: .898, y: 1.385, z: 3.181, yaw: 2.554, pitch: -.255, fov: 69, blurb: "Empat kursi kayu mengelilingi meja di dekat jendela depan." },
   ],
   tour: ["fasad", "tamu", "makan", "dapur", "kamar-mandi", "kamar-utama", "kamar-anak", "kerja", "mandi-atas", "baca", "fasad"],
@@ -423,24 +432,24 @@ const meta = {
         [-3.0, .06, 3.0, .06], [-3.0, 5.94, 3.0, 5.94], [-2.94, 0, -2.94, 6], [2.94, 0, 2.94, 6],
         [-.35, 4.25, -.35, 5.94], [.77, 4.25, .77, 5.94], [-.41, 4.25, .77, 4.25],
       ],
-      doors: [[-1.62, .06, -.62, .06], [-.12, 4.25, .52, 4.25]],
+      doors: [[-1.62, .06, -.62, .06], [-.11, 4.25, .53, 4.25]],
     },
     {
       bounds: [-3.25, -0.65, 3.25, 6.25],
       rooms: [
         { label: "Kamar Utama", x: -1.34, z: 1.58, w: 3.06, d: 3.0, roomId: "kamar-utama" },
         { label: "Kamar Anak", x: 1.54, z: 1.58, w: 2.7, d: 3.0, roomId: "kamar-anak" },
-        { label: "R. Kerja", x: -.18, z: 5.04, w: 1.43, d: 1.68, roomId: "kerja" },
-        { label: "K. Mandi", x: 1.25, z: 5.19, w: 1.12, d: 1.5, roomId: "mandi-atas" },
-        { label: "Sudut Baca", x: 2.39, z: 5.02, w: 1.0, d: 1.72, roomId: "baca" },
+        { label: "R. Kerja", x: -.303, z: 5.04, w: 1.225, d: 1.68, roomId: "kerja" },
+        { label: "K. Mandi", x: 2.025, z: 5.08, w: 1.71, d: 1.6, roomId: "mandi-atas" },
+        { label: "Sudut Baca", x: .679, z: 5.04, w: .74, d: 1.68, roomId: "baca" },
         { label: "Selasar", x: .95, z: 3.43, w: 3.4, d: 1.25, kind: "outdoor" },
         { label: "Tangga", x: -2.4, z: 4.91, w: .92, d: 1.9, kind: "outdoor" },
       ],
       walls: [
         [-2.94, .06, 2.94, .06], [-2.94, 5.94, 2.94, 5.94], [-2.94, 0, -2.94, 6], [2.94, 0, 2.94, 6],
-        [-2.94, 3.1, 2.94, 3.1], [.2, 0, .2, 3.1], [.61, 4.34, .61, 5.94], [1.83, 4.4, 1.83, 5.94], [1.83, 4.4, .63, 4.4],
+        [-2.94, 3.1, 2.94, 3.1], [.2, 0, .2, 3.1], [1.11, 4.22, 1.11, 5.94], [1.11, 4.22, 2.94, 4.22],
       ],
-      doors: [[-.76, 3.1, -.04, 3.1], [.68, 3.1, 1.4, 3.1], [.84, 4.4, 1.46, 4.4]],
+      doors: [[-.76, 3.1, -.04, 3.1], [.68, 3.1, 1.4, 3.1], [1.29, 4.22, 2.03, 4.22]],
     },
   ],
   capture: { exterior: 0, rooms: [1, 2, 3, 4, 5, 6, 7, 8, 9] },

@@ -1,3 +1,4 @@
+import { lightDevice, pacing } from "./finish.js";
 import { fetchHouse, renderer } from "./view.js";
 import { icon, $, names as baseRooms, naraRooms, plan, content, ambience, typeLabel } from "./ui.js";
 const app = $("#app"),
@@ -67,7 +68,6 @@ studio.setAttribute("aria-checked",String(enhanced));
 studio.addEventListener("click", () => {
   enhanced=!enhanced;
   studio.setAttribute("aria-checked",String(enhanced));
-  dirty=true;
   if (view && model && !loading) render(false);
 });
 const offer = document.body.classList.contains("story");
@@ -455,7 +455,7 @@ async function start(kind, i = 0) {
     place(room());
     marker();
     sync();
-    render(false);
+    render(Boolean((fly || auto) && lightDevice));
     photo.hidden = true;
     dirty = false;
     refine = 0;
@@ -752,6 +752,7 @@ function render(motion) {
     camera.shift = (innerWidth < innerHeight ? 0.085 : 0.182) * ease(clamp((-camera.z - 1.6) / 8.34, 0, 1));
   camera.win = windowSlide;
   camera.studio = Boolean(enhanced && view.gpu);
+  if (!motion) refine = 0;
   lastPaint = performance.now();
   view.draw(camera, opening, house.dL + 0.032, motion, slide);
   marker();
@@ -805,7 +806,7 @@ function loop(now) {
       camera.y = floor(camera.z);
       dirty = true;
       if (t === 1) fly = null;
-    } else if (!auto) walk(dt);
+    } else if (!auto && (keys.size || jx || jz || goal || vx || vz)) walk(dt);
   }
   let dw = Number(windowOpen) - windowSlide;
   if (abs(dw) > 0.001) {
@@ -827,13 +828,14 @@ function loop(now) {
     dirty = true;
   }
   if (dirty) {
+    if (!pacing.ready(now)) return;
     render(true);
     dirty = false;
     refine = now + 155;
   } else if (refine && now > refine) {
     render(false);
     refine = 0;
-  } else if (view.gpu && !reduce && !auto && !modal.open && camera.z < 0.6 && now - lastPaint > 65)
+  } else if (!lightDevice && view.gpu && !reduce && !auto && !modal.open && camera.z < 0.6 && now - lastPaint > 65)
     render(false);
 }
 function gotoFloor(e) {

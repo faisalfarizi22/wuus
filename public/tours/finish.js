@@ -1,13 +1,17 @@
+import { buildRanges, visibleRanges } from "./visibility.mjs";
+import { motionBudget } from "./motion.mjs";
 // Shared finish for the two tour renderers. Distance and height are in metres.
 const coarse = matchMedia("(pointer:coarse)").matches;
 const small = navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 4;
 export const lightDevice = coarse || small;
+export const pacing = motionBudget(lightDevice, small);
 export const budget = small ? 740000 : coarse ? 1180000 : 3300000;
-export function detailRatio(width,height,scale,enhanced) {
+export function detailRatio(width,height,scale,enhanced,moving) {
   const limit=enhanced ? (small ? 1120000 : coarse ? 1850000 : 5800000) : budget;
   const nativeRatio=(devicePixelRatio||1)*scale;
   const ratio=enhanced ? Math.max(nativeRatio,lightDevice ? 2.25 : 1.5) : nativeRatio;
-  return Math.min(ratio,Math.sqrt(limit*(lightDevice?1:scale*scale)/(width*height)));
+  const pixels=moving ? pacing.pixels(performance.now(),enhanced) : limit;
+  return Math.min(ratio,Math.sqrt(Math.min(limit,pixels)*(lightDevice?1:scale*scale)/(width*height)));
 }
 
 const shadowSize = small ? 0 : coarse ? 1024 : 2048;
@@ -112,12 +116,14 @@ export const fragmentFinish = `
  uniform sampler2DArray surfaces;
  uniform highp sampler2DShadow sunMap;
  uniform vec4 grade; // time of day, lamps, high quality, shadow texel
- uniform bool enhanced;
+ uniform bool enhanced, inMotion;
  uniform float frontPlane;
  float directLight(vec3 n){
    float cosine=dot(n,sunlight);
    vec3 q=sunSpace(world+n*.023)*.5+.5;
    if(cosine<.001 || any(lessThan(q,vec3(.001))) || any(greaterThan(q,vec3(.999))))return 0.;
+   // The depth texture already has linear comparison filtering.
+   if(inMotion) return cosine*texture(sunMap,vec3(q.xy,q.z-.00035));
    float vis=0.;
    vec2 spread=vec2(1.65*grade.w);
    int taps=enhanced ? 2 : 1;
@@ -217,7 +223,7 @@ export const fragmentFinish = `
        // linen weaves. Software rendering simply repeats the base linen texture.
        float pattern=collection?floor(texuv.x/64.+.5):0.;
        rgb*=1.+weave(texuv,pattern==1.,pattern==2.);
-     } else if(wood)rgb*=1.+pores(texuv);
+     } else if(wood && !inMotion)rgb*=1.+pores(texuv);
      vec3 perturbed=normalize(n+t*slopes.x+bitangent*inv*slopes.y);
      float rough=tailored?.92:surf.z;
      vec3 key=normalize(sunlight+vec3(0,.22,0));
@@ -225,7 +231,7 @@ export const fragmentFinish = `
      rgb*=1.+clamp(dot(perturbed-n,key)*.51,-.085,.085);
      vec3 incident=min(illumination,vec3(1.15));
      rgb+=incident*(vec3(1.,.935,.84)*spec*(1.-rough)*.21+grazing*(wood?.032:.016));
-     if(!(stone||wood||tailored)){
+     if(!inMotion && !(stone||wood||tailored)){
        vec2 coords=world.xz+world.y*vec2(.42,.85);
        float variation=texture(surfaces,vec3(coords*.026,0.)).a-.5;
        rgb*=1.+.024*variation+.009*(surf.a-.5);
@@ -314,7 +320,7 @@ function effects(h,collection){
 
 export function finish(gl,program,collection){
   const uniform=name=>gl.getUniformLocation(program,name);
-  const u=Object.fromEntries(["wallMirror","grade","sunlight","options","frontPlane","viewport","enhanced"].map(k=>[k,uniform(k)]));
+  const u=Object.fromEntries(["wallMirror","grade","sunlight","options","frontPlane","viewport","enhanced","inMotion"].map(k=>[k,uniform(k)]));
   for(const [key,unit] of [["mirror",5],["surfaces",6],["sunMap",7]])gl.uniform1i(uniform(key),unit);
   gl.uniform1f(u.frontPlane,collection?.07:0);
   const mirror=gl.createTexture(), depth=gl.createRenderbuffer(), reflection=gl.createFramebuffer();
@@ -337,14 +343,18 @@ export function finish(gl,program,collection){
   gl.bindTexture(gl.TEXTURE_2D,mirror);
   configure();
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
-  let previous,extras,base,idx,lamps,dirty,mw,mh,aksara,basinZ;
+  const submit=(length,offset)=>gl.drawElements(gl.TRIANGLES,length,gl.UNSIGNED_INT,offset);
+  let ranges,previous,extras,base,idx,lamps,dirty,mw,mh,aksara,basinZ;
   return {
     load(h,vb,mode,on){
       aksara=collection && h.plan.id==="aksara";
       basinZ=collection ? 0 : h.plan.Y+.432;
       dirty=h.mesh!==previous||idx!==mode;
       if(!previous)surfaceAtlas(gl,h.mat,h.detail,collection);
-      if(h.mesh!==previous)extras=effects(h,collection);
+      if(h.mesh!==previous){
+        extras=effects(h,collection);
+        if(lightDevice)ranges=buildRanges(h);
+      }
       idx=mode;lamps=on;previous=h.mesh;base=vb.length/11;
       gl.bufferData(gl.ARRAY_BUFFER,vb.byteLength+extras.data.byteLength,gl.DYNAMIC_DRAW);
       gl.bufferSubData(gl.ARRAY_BUFFER,0,vb);
@@ -353,11 +363,13 @@ export function finish(gl,program,collection){
       gl.uniform3f(u.sunlight,s[0]/length,s[1]/length,s[2]/length);
       gl.uniform4f(u.grade,idx,Number(on),lightDevice?0:1,idx<2 && shadowSize?1/shadowSize:0);
     },
-    draw(w,h,c,time,count){
+    draw(w,h,c,time,count,motion,focal){
+      gl.uniform1i(u.inMotion,lightDevice && motion ? 1 : 0);
       gl.uniform1i(u.enhanced,c.studio ? 1 : 0);
-      const pass=(kind)=>{
+      const pass=(kind, camera=c)=>{
         gl.uniform4f(u.options,c.shift||0,c.win||0,time,kind);
-        gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
+        if(ranges && (kind===0 || kind===4))visibleRanges(ranges,camera,w,h,focal,submit);
+        else submit(count,0);
       };
       gl.uniform2f(u.viewport,w,h);
       if(dirty && shadowSize && idx<2){
@@ -375,19 +387,20 @@ export function finish(gl,program,collection){
       const roundMirror=!collection && c.y<2.96 && c.x>1.56 && c.x<2.813 &&
         c.z>basinZ-.54 && c.z<basinZ+1.413;
       const bath=roundMirror || (aksara && c.z>3.64 && c.z<5.94 &&
-        (c.floor===0 ? c.x>-.234 && c.x<.71 : c.x>.67 && c.x<1.718));
-      if(roundMirror)gl.uniform4f(u.wallMirror,2.813,-1,1.61,basinZ);
-      else if(bath && c.floor===0)gl.uniform4f(u.wallMirror,-.234,1,1.51,4.9);
-      else if(bath)gl.uniform4f(u.wallMirror,1.718,-1,4.76,5.13);
+        (c.floor===0 ? c.x>-.234 && c.x<.71 : c.x>1.17 && c.x<2.806 && c.z>4.16));
+      const planeX=roundMirror ? 2.813 : c.floor===0 ? -.234 : 2.806;
+      if(roundMirror)gl.uniform4f(u.wallMirror,planeX,-1,1.61,basinZ);
+      else if(bath && c.floor===0)gl.uniform4f(u.wallMirror,planeX,1,1.51,4.9);
+      else if(bath)gl.uniform4f(u.wallMirror,planeX,-1,4.76,4.77);
       else gl.uniform4f(u.wallMirror,0,0,0,0);
       if(!lightDevice || bath){
         gl.activeTexture(gl.TEXTURE5);
-        const divisor=bath ? (lightDevice?2:1.25) : c.studio ? 3 : 4;
+        const divisor=bath ? (lightDevice?(motion?3:2):1.25) : c.studio ? 3 : 4;
         const width=Math.max(1,Math.floor(w/divisor)),height=Math.max(1,Math.floor(h/divisor));
         if(mw!==width || mh!==height){
           mw=width;mh=height;
           gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,mw,mh,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
-          gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+          gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,lightDevice ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR);
           gl.bindFramebuffer(gl.FRAMEBUFFER,reflection);
           gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,mirror,0);
           gl.bindRenderbuffer(gl.RENDERBUFFER,depth);
@@ -398,10 +411,12 @@ export function finish(gl,program,collection){
         gl.bindFramebuffer(gl.FRAMEBUFFER,reflection);
         gl.viewport(0,0,mw,mh);
         gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-        pass(bath?4:c.z<0?2:1);
+        // Looking at mirrored geometry equals looking from the reflected eye.
+        if(bath && ranges) pass(4,{...c,x:2*planeX-c.x,a:-c.a});
+        else pass(bath?4:c.z<0?2:1);
         gl.bindFramebuffer(gl.FRAMEBUFFER,null);
         gl.bindTexture(gl.TEXTURE_2D,mirror);
-        gl.generateMipmap(gl.TEXTURE_2D);
+        if(!lightDevice)gl.generateMipmap(gl.TEXTURE_2D);
       }
       gl.viewport(0,0,w,h);
       pass(0);

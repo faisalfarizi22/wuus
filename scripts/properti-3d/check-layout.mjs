@@ -69,7 +69,15 @@ function checkAksara(meta) {
   assert.equal(meta.beds,2);
   const entry = meta.entry;
   let start = entry.frontCount;
-  assert.deepEqual(entry.sliders.map(d=>d.floor),[0,1]);
+  assert.deepEqual(entry.sliders.map(d=>d.floor),[0,0,1]);
+  // Both end stops and the closed position must fit on the supporting wall.
+  for (const d of entry.sliders) {
+    const [minX,maxX]=d.floor ? [1.17,2.88] : [-.41,.83];
+    for (const centre of [d.centre,d.centre+d.slide]) {
+      assert(centre-d.width/2>=minX && centre+d.width/2<=maxX);
+    }
+    assert(Math.abs(d.centre+d.slide-d.x)-d.width/2>radius);
+  }
   for (const d of entry.sliders) {
     assert.equal(d.offset,start);
     start += d.count;
@@ -83,7 +91,8 @@ function checkAksara(meta) {
   route(meta,1,stairs.reverse(),0);
   // Keep right of the ground-floor basin after crossing the threshold.
   route(meta,0,[[.205,3.33],[.205,4.29],[.33,4.29],[.33,4.89]],0);
-  route(meta,1,[[1.123,3.41],[1.123,4.63]],1);
+  route(meta,1,[[1.66,3.41],[1.66,4.66],[2.15,4.66]],1);
+  route(meta,1,[[-.64,3.81],[.36,4.21],[.62,4.82]],1);
   assert.equal(stairStep({x:-1.395,z:4.678},0,-1.38,4.678,3.25),null);
   route(meta,0,[[1.4,-3],[1.4,-7],[6,-7],[3.272,-7],[3.272,7.94],[-1,7.94]],0);
 }

@@ -632,10 +632,15 @@ export function vase(x,y,z,s=1,m=M.cream) {
     [.067,.124],[.038,.15],[.033,.18],[.035,.19],[.034,.194],[.028,.194],[.026,.15],[.001,.147]],m,s);
 }
 export function leaf(x,y,z,a,length,width,lift,m){
-  const g=new PlaneGeometry(1,1,2,4),p=g.attributes.position;
+  // Curved blade, raised midrib and a slight twist instead of a flat kite.
+  const g=new PlaneGeometry(1,1,2,8),p=g.attributes.position;
   for(let i=0;i<p.count;i++){
     const t=.5-p.getY(i),u=p.getX(i)*2;
-    p.setXYZ(i,u*width*(.045+sin(PI*t)**.75),lift*t+length*.185*sin(t*PI)-Math.abs(u)*width*.32*sin(PI*t),length*t);
+    const edge=sin(PI*t)**.78*(1.12-.25*t);
+    const bend=sin(a*3.2)*t*t;
+    p.setXYZ(i,width*(u*(.009+edge)+.32*bend),
+      lift*t+length*.205*sin(t*PI)+width*edge*(.21*u*bend-.38*Math.abs(u)),
+      length*t);
   }
   g.computeVertexNormals();
   mesh(g,x,y,z,m,a);
@@ -646,7 +651,7 @@ export function sprig(x,y,z,s=1,lim=8,colors=["798755","385236","596d40","9ca35c
     bar(x,y,z,x+r*sin(a),y+h,z+r*cos(a),.0027*s,M.sageDeep,.0013*s,5);
     for(let j=0;j<3;j++){
       const t=.48+.26*j;
-      leaf(x+r*sin(a)*t,y+h*t,z+r*cos(a)*t,a+(j<2?(j?1:-1):0),.096*s,.029*s,.062*s,flat(colors[(i+j)%colors.length]));
+      leaf(x+r*sin(a)*t,y+h*t,z+r*cos(a)*t,a+(j<2?(j?1:-1):0),(.106+.017*sin(a+j))*s,.03*s,(.049+.023*cos(a*2-j))*s,flat(colors[(i+j)%colors.length]));
     }
   }
 }

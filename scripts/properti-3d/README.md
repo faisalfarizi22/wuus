@@ -85,3 +85,7 @@ Kelima peristiwa tur ada di components/property/events.ts. Dengarkan wuus:proper
 ## Acuan visual untuk tur berikutnya
 
 Ikuti [standar visual Sela dan Nara](STANDAR-SELA-NARA.md) untuk seluruh ruang. [Kamar utama Aksara](AKSARA-CYCLES.md#standar-sementara-wuus-properti) tetap menjadi acuan jarak dekat untuk kain dan furnitur.
+
+## Pengujian gerak di HP dan kawasan v2
+
+Jalankan `node scripts/properti-3d/check-mobile.mjs` untuk memeriksa batas piksel, pemulihan detail dan bidang pandang di empat model. Uji ini mengukur geometri dan logika penjadwalan. Laju gambar aktual perlu diuji di HP fisik sesuai [rencana kawasan](MASTERPLAN-KAWASAN-V2.md). [Denah interaktif](rencana-kawasan.html) dapat dibuka langsung secara lokal.
