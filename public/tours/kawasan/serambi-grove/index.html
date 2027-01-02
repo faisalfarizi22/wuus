@@ -1,0 +1,2370 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<meta name="theme-color" content="#101e2a">
+<title>Serambi Grove · Jalan Bebas A3 — WUUS Properti 3D</title>
+<style>@font-face{font-family:Manrope;src:url(../../manrope.woff2) format('woff2');font-weight:400 800;font-display:swap}
+@font-face{font-family:Newsreader;src:url(../../newsreader.woff2) format('woff2');font-weight:400;font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--ink:#0e2131;--light:#fffaf0;--accent:#ffda92;--rule:#fff3;--edge:clamp(22px,3vw,56px);--base:max(var(--edge),env(safe-area-inset-bottom))}
+body,html{margin:0;width:100%;height:100%;background:var(--ink);color:var(--light);overflow:hidden;overscroll-behavior:none;font:500 14px/1.48 Manrope,Arial,sans-serif}
+button{color:inherit;background:none;border:0;font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation;display:flex;gap:9px;justify-content:center;align-items:center;padding:0 16px;min-height:46px;min-width:46px;border-radius:32px;transition:background .15s}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+button:disabled{opacity:.54;cursor:default}
+[hidden]{display:none!important}
+svg{display:block;width:20px;height:20px;stroke-width:1.65;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button:active{background:#ffffff26}
+@media(hover:hover){button:not(:disabled):hover{background-color:#ffffff24}}
+main,#scene,#shade,#spots{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+main{user-select:none;-webkit-user-select:none}
+#scene{display:block;cursor:grab;touch-action:none}
+#scene:active{cursor:grabbing}
+#shade{pointer-events:none;background:linear-gradient(#0917268c,transparent 23%,transparent 71%,#061521af)}
+#spots{pointer-events:none}
+header,.footer{position:absolute;display:flex;align-items:center;justify-content:space-between;left:max(var(--edge),env(safe-area-inset-left));right:max(var(--edge),env(safe-area-inset-right));text-shadow:0 2px 8px #020c18a8;pointer-events:none;z-index:2}
+header{top:max(var(--edge),env(safe-area-inset-top))}
+h1,h2,p{margin:0}
+h1,h2{font:400 36px/1.04 Newsreader,Georgia,serif;letter-spacing:-.025em}
+.glass{pointer-events:auto;display:flex;align-items:center;background:#0e2135db;border:1px solid #ffffff4a;box-shadow:0 3px 14px #05132014;border-radius:40px;text-shadow:none}
+.tools,.switch,#zoom{padding:3px}
+.tools button,.switch button,#zoom button{padding:0}
+#zoom{position:absolute;right:max(var(--edge),env(safe-area-inset-right));top:50%;transform:translateY(-50%);flex-direction:column}
+#zoom:after{content:'';position:absolute;left:25%;right:25%;height:1px;top:50%;background:var(--rule)}
+#progress{position:absolute;bottom:0;height:3px;background:var(--accent);width:100%;transform-origin:left}
+#notice,noscript{position:absolute;left:50%;transform:translateX(-50%);top:18%;max-width:83vw;background:#0d2132e6;text-align:center;border-radius:18px;padding:10px 18px;pointer-events:none}
+#notice:empty{display:none}
+dialog{width:min(420px,96vw);background:#0e2135f2;color:inherit;border:1px solid #ffffff38;border-radius:23px;padding:22px;overscroll-behavior:contain;max-height:92vh;max-height:92dvh}
+dialog::backdrop{background:#06111d6b}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.head h2{font-size:30px;padding-top:6px}
+.close{padding:0;border:1px solid var(--rule)}
+.choice{display:flex;gap:3px;background:#ffffff10;border-radius:30px;padding:3px;margin:9px 0 14px}
+.choice button{flex:1;padding:0 9px}
+.row{border-radius:0;width:100%;padding:0;border-bottom:1px solid var(--rule);justify-content:space-between}
+.row span{color:var(--accent)}
+#guide,#guidePano,.keyboard{margin-top:16px;color:#e7ecf2;font-weight:450}
+small{display:block;font-size:12px;margin-top:16px;color:var(--accent)}
+#plan{width:min(620px,96vw)}
+#plan.estate{width:min(774px,96vw)}
+#plan.estate .layout{grid-template-columns:1fr 1.17fr}
+#plan.estate #drawing{width:100%;max-width:294px;overflow:hidden;border-radius:10px}
+#plan.estate #rooms{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#plan.estate #rooms button{font-size:13px;min-height:44px;gap:4px;line-height:1.25}
+#plan.estate #rooms button:nth-last-child(-n+2){background:#ffda921e;color:#ffda92}
+@media(max-width:650px) and (orientation:portrait){
+ #plan.estate .layout{grid-template-columns:1fr}
+ #plan.estate #drawing{max-width:clamp(142px,31dvh,245px)}
+ #plan.estate #rooms button{font-size:12px;justify-content:center}
+ #plan.estate #rooms svg{display:none}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #plan.estate #drawing{max-width:50vh}
+ #plan.estate .layout{grid-template-columns:.8fr 1.3fr}
+ #plan.estate #rooms svg{display:none}
+ #plan.estate #rooms button{font-size:12px}
+}
+#plan .choice button{min-height:44px;white-space:nowrap}
+@media(max-width:400px){#plan .choice button{font-size:12px;padding:0 3px}}
+#plan #drawing>svg{display:block}
+.layout{display:grid;grid-template-columns:1.07fr 1fr;gap:20px;align-items:center}
+#drawing{position:relative;margin:auto;width:min(100%,240px);aspect-ratio:7/14}
+#drawing.up{aspect-ratio:1}
+#drawing svg{width:100%;height:100%;stroke-width:1.6}
+.pin{position:absolute;transform:translate(-50%,-50%);padding:0;min-width:40px;min-height:40px}
+.pin:after{content:'';width:12px;height:12px;border:3px solid #102534;background:#fff7eb;border-radius:50%;box-shadow:0 0 0 1px #fff7}
+.pin[aria-current=true]:after,.pin:hover:after{background:#ffcc78;box-shadow:0 0 0 5px #ffda9259}
+#rooms button{border-radius:10px;width:100%;padding:0 10px;justify-content:space-between;text-align:left}
+#rooms button[aria-current=true]{background:#ffffff15;color:var(--accent)}
+#rooms svg{width:16px}
+#photo{width:fit-content;max-width:96vw;padding:12px}
+#photo img{display:block;max-width:100%;max-height:72vh;border-radius:13px}
+#photo h2{padding-left:9px}
+@media(max-width:520px),(max-height:500px){
+ .keyboard{display:none}
+ dialog{padding:14px}
+ .layout{gap:9px}
+ #rooms button{font-size:13px;padding:0 7px;gap:0;min-height:44px}
+ #rooms svg{display:none}
+ .pin{min-width:30px;min-height:30px}
+ .pin:after{width:9px;height:9px;border-width:2px}
+ #plan .head{margin:0}
+ #plan .choice{margin:8px 0}
+}
+
+@media(max-height:610px) and (orientation:portrait){
+ #plan.estate{max-height:96dvh;padding:10px}
+ #plan.estate #drawing{max-width:min(30dvh,calc(96dvh - 379px));min-width:130px}
+ #plan.estate #rooms{gap:2px}
+}
+@media(max-height:440px) and (orientation:landscape){
+ #plan.estate{max-height:97dvh;padding:8px 12px}
+ #plan.estate .head{position:absolute;top:8px;right:8px}
+ #plan.estate .head h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #plan.estate .choice{margin:0 52px 4px 0}
+ #plan.estate #rooms{max-height:none;gap:2px}
+ #plan.estate #rooms button{min-height:42px;justify-content:center}
+ #plan.estate #drawing{max-width:min(56vh,100%)}
+}
+.location{display:block;position:absolute;width:17px;height:19px;pointer-events:none;background:#ffc46c;clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%);z-index:4}
+
+main{background:linear-gradient(#77a6c6,#deedf6 54%,#e4d6bc)}
+main.dark{background:linear-gradient(#0c172a,#28415b 54%,#354558)}
+#stick{position:absolute;bottom:calc(var(--base) + 105px);left:max(var(--edge),env(safe-area-inset-left));width:122px;height:122px;background:#0a203285;border:1px solid #fff8;border-radius:100%;touch-action:none;cursor:move;z-index:3}
+#stick i{position:absolute;top:11px;width:9px;height:9px;border-top:1.75px solid #fff;border-left:1.75px solid #fff;transform:rotate(45deg)}
+#stick i:nth-child(2){top:auto;bottom:11px;transform:rotate(225deg)}
+#stick i:nth-child(3){left:11px;top:calc(50% - 5px);transform:rotate(-45deg)}
+#stick i:nth-child(4){right:11px;top:calc(50% - 5px);transform:rotate(135deg)}
+#knob{display:block;width:46px;height:46px;background:#fff9ea;border-radius:50%;box-shadow:0 2px 14px #03142044;pointer-events:none}
+#tip{pointer-events:none;position:absolute;bottom:calc(var(--base) + 146px);left:calc(max(var(--edge),env(safe-area-inset-left)) + 138px);color:#fff;background:#0a2032c9;border-radius:14px;padding:10px 16px;max-width:min(370px,49vw);font-size:13px}
+#gallery{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--ink);z-index:8}
+#gallery>div{display:flex;align-items:center;justify-content:space-between;padding:max(0px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 0 env(safe-area-inset-left);font-size:13px}
+#gallery>div span{color:var(--accent)}
+#back[hidden]+span{display:block;padding:10px 0 10px max(14px,env(safe-area-inset-left));line-height:1.45}
+#gallery iframe{border:0;min-height:0;width:100%;flex:1}
+#guidePano{margin-top:12px;color:#e7ecf2;font-weight:450}
+.walk #mini:not(.up),.walk #drawing:not(.up){aspect-ratio:8/15}
+.walk #drawing:not(.up){max-width:min(235px,36vh)}
+.walk #plan:not(.estate) #rooms{max-height:65dvh;overflow:auto;scrollbar-width:thin}
+.walk #rooms button{min-height:44px}
+#lots p{font-size:14px;line-height:1.48;color:#e1e9f1}
+#lots #selection{margin:16px 0 10px;color:#ffda92}
+#lotList,.pair{display:grid;gap:6px}
+#lotList{grid-template-columns:repeat(6,1fr);margin:14px 0 8px}
+.pair{grid-template-columns:1fr 1fr}
+#facilities{grid-template-columns:repeat(3,1fr)}
+#details #lotNote{font-size:15px;line-height:1.55;color:#f2f5f8}
+#lotList button,.pair button,#openLots,#manualCopy{font:600 13px Manrope,sans-serif;background:#ffffff0f;border:1px solid #ffffff32;border-radius:10px;min-height:44px;min-width:0;padding:4px;color:#fff}
+#openLots{padding:0 10px;background:#243950;margin-left:auto}
+#lotList button[aria-pressed=true],#openLot,.contact{background:#ffda92;color:#102236}
+.contact{display:flex;justify-content:center;align-items:center;text-decoration:none;font-size:14px;font-weight:650;border-radius:22px;min-height:45px;margin-top:15px}
+#manualCopy{width:100%;margin-top:8px}
+#lots small{margin-top:8px}
+.walk dialog{overflow:auto}
+.lotMark{position:absolute;transform:translate(-50%,-50%);font-size:clamp(9px,1.14vw,13px);font-weight:700;color:#0b1a27;pointer-events:none}
+@media(max-width:510px){#lotList{grid-template-columns:repeat(3,1fr)}#plan.estate .head h2{font-size:21px}#openLots{padding:0 6px;font-size:12px}.walk #drawing:not(.up) .pin{min-width:27px;min-height:27px}}
+@media(max-height:440px) and (orientation:landscape){#plan.estate .choice{margin-right:150px}#openLots{font-size:12px}.walk #plan:not(.estate) .layout{grid-template-columns:.8fr 1.7fr}.walk #plan:not(.estate) #rooms{display:grid;grid-template-columns:1fr 1fr;max-height:49dvh}.walk #drawing:not(.up){max-width:25vh}.walk #plan:not(.estate) .pin{display:none}#lots{width:min(500px,96vw)}}
+.walk #dots{gap:5px}
+.walk #dots i:not(.selected){width:5px;height:5px}
+@media(max-width:1120px){.walk #dots{display:none}}
+#plan.estate #drawing .lotMark{background:#93abbd;border-radius:2px;padding:0 1px;text-align:center}
+#plan.estate #drawing .lotMark:nth-of-type(3){background:#ffd587}
+
+/* One control surface for the walk and the rendered views. */
+:root{--panel:#0e2135db;--line:1px solid #ffffff4d;--foot:clamp(22px,3.4vh,42px);--base:max(var(--foot),env(safe-area-inset-bottom))}
+body[data-time="1"] main{background:linear-gradient(#508ccd,#ccedff 60%,#eee1c3)}
+body[data-time="2"] main{background:linear-gradient(#738eaf,#f0b897 57%,#ece0ca)}
+h1{font:800 20px/1.25 Manrope,Arial,sans-serif;letter-spacing:-.035em}
+header p{font-size:13px;font-weight:600;margin-top:3px}
+.tools,.switch,.actions,.tray{display:flex;pointer-events:auto;align-items:center;padding:0;text-shadow:none}
+.tools{gap:10px}
+.tools button,.switch button,#map>span:last-child,#sit{border:var(--line);background:var(--panel);border-radius:40px}
+.tools button,.switch button,#zoom button{min-width:44px;min-height:44px}
+.tools button[aria-pressed=true]{color:var(--accent)}
+#zoom{padding:1px;z-index:1}
+.footer{bottom:var(--base);display:block}
+.room,.switch,#map,.tray{position:absolute;bottom:0}
+.room{bottom:58px;max-width:35vw;text-wrap:balance}
+.room p{display:flex;align-items:center;gap:10px;color:var(--accent);font-size:13px;font-weight:800;margin-bottom:9px}
+.room p:before{content:'';width:29px;height:2px;background:currentColor}
+.room h2{font-size:clamp(38px,3.5vw,56px);line-height:.99}
+.switch{gap:16px}
+.switch button{background:#0e21358a}
+#dots{display:flex;align-items:center;gap:8px}
+#dots i{width:6px;height:6px;border-radius:6px;background:#ffffff80;box-shadow:0 0 3px #0006}
+#dots .selected{width:21px;background:var(--accent)}
+.tray{left:50%;transform:translateX(-50%);width:max-content;max-width:100%;padding:7px;border:var(--line);border-radius:45px;background:var(--panel)}
+.actions{gap:2px}
+.actions button{padding:0 17px;min-height:48px;font-size:14px;letter-spacing:-.015em;white-space:nowrap}
+#explore,.panorama #play,.choice button[aria-pressed=true]{color:#13263b;background:var(--accent)}
+#pano{position:absolute;top:calc(50% - 110px);right:max(var(--edge),env(safe-area-inset-right));flex-direction:column;gap:2px;border-radius:17px;min-height:55px;padding:6px 10px;font-size:11px}
+#knob{width:46px;height:46px;flex:none}
+#stick{padding:0}
+#info:before{content:'';height:21px;border-left:1px solid #fff5;margin-left:-12px;margin-right:7px}
+#map{right:calc(50% - 50vw + max(var(--edge),env(safe-area-inset-right)));flex-direction:column;gap:12px;padding:0;border-radius:8px;pointer-events:auto}
+#map>span:last-child{display:flex;align-items:center;gap:7px;font-size:13px;min-height:36px;padding:0 13px}
+#map svg{width:16px;height:16px}
+.walk #play[aria-pressed=true]{color:var(--accent)}
+#mini i{pointer-events:none}
+#mini{display:block;position:relative;height:112px;aspect-ratio:1/2;background:#102236c9;border:1px solid #fffc;overflow:hidden}
+#mini.up{height:94px;aspect-ratio:1}
+#mini svg{width:100%;height:100%;stroke-width:4}
+#mini svg :is(path,rect,ellipse){fill-opacity:.48}
+#mini i{position:absolute;width:9px;height:9px;border:1.6px solid white;border-radius:50%;background:#ffbe57;transform-origin:center}
+#mini i:after{content:'';position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:30px;height:25px;background:#ffda9266;clip-path:polygon(0 0,100% 0,50% 100%)}
+#stick{width:104px;height:104px;bottom:calc(var(--base) + 226px)}
+#tip{bottom:calc(var(--base) + 257px);left:calc(var(--edge) + 120px)}
+#sit{position:absolute;bottom:calc(var(--base) + 78px);left:50%;transform:translateX(-50%);z-index:3;color:var(--accent)}
+#notice{width:max-content;z-index:4}
+#lighting,#details,#settings,#plan{box-shadow:0 22px 80px #03091145;border-radius:22px}
+.periods{padding:5px;border-radius:18px}
+.periods button{padding:9px 1px;border-radius:14px;flex-direction:column;gap:5px;font-size:13px}
+.row{gap:11px;min-height:50px;text-align:left;justify-content:flex-start}
+.row span{margin-left:auto}
+#details p,dd,#guide,#guidePano,.keyboard{color:#e1e9f1;line-height:1.65}
+dt{color:var(--accent);font-weight:700;margin-top:12px}
+dd{margin:2px 0 0}
+#showMap{border:var(--line);justify-content:center;border-radius:32px}
+@media(hover:hover){
+ .tools button:hover,.switch button:hover,#map:hover>span:last-child,#sit:hover{background:#274761}
+ #map:hover{background:none}
+ #explore:hover,.panorama #play:hover{background:#ffe5b6}
+}
+@media(max-width:1120px),(max-height:640px){
+ :root{--edge:22px;--foot:20px}
+ .room{bottom:65px;max-width:46vw}
+ .room h2{font-size:36px}
+ .switch{gap:10px}
+ #dots{gap:5px}
+ .actions button{padding:0 12px;font-size:13px}
+ .tray{padding:5px}
+ #stick{bottom:calc(var(--base) + 182px);width:92px;height:92px}
+ #tip{bottom:calc(var(--base) + 202px)}
+}
+@media(max-width:925px),(max-height:570px){
+ :root{--edge:18px;--foot:16px}
+ .tray{padding:4px}
+ .room{bottom:74px;max-width:calc(100% - 124px)}
+ .room h2{font-size:clamp(28px,5.4vw,38px)}
+ .room p{font-size:12px;margin-bottom:4px;gap:8px}
+ .switch{right:0;bottom:74px}
+ #dots,#mini,#info:before{display:none}
+ #map{position:static;min-height:44px;min-width:44px;font-size:0;border-radius:50%}
+ #map>span:last-child{border:0;background:none;font-size:0;gap:0;padding:0}
+ #map svg{width:20px;height:20px}
+ .tools{gap:5px}
+ #pano{right:max(var(--edge),env(safe-area-inset-right));padding:6px;font-size:10px;min-height:50px;top:calc(50% - 104px)}
+ #knob{width:36px;height:36px}
+ .tools svg,.switch svg{width:18px;height:18px}
+ .actions button{min-height:44px}
+ #stick{bottom:calc(var(--base) + 176px);width:88px;height:88px}
+ #tip{left:calc(var(--edge) + 99px);bottom:calc(var(--base) + 189px);max-width:44vw;padding:8px 12px;font-size:12px}
+ #sit{bottom:calc(var(--base) + 180px)}
+ #notice{font-size:12px;padding:8px 13px;top:14%}
+ .spot span{font-size:12px}
+ h1{font-size:17px}
+}
+@media(max-width:545px){
+ :root{--edge:12px;--foot:12px}
+ #info span{display:none}
+ .actions #info{padding:0;min-width:44px}
+ .actions button{gap:6px;padding:0 10px;font-size:12px}
+ .actions svg{width:17px;height:17px}
+ .tools{gap:3px}
+ h1{font-size:15px}
+ header p{font-size:12px}
+ .head h2{font-size:26px}
+ .room h2{font-size:29px}
+ .switch{gap:5px}
+ #tip{max-width:calc(100vw - 190px)}
+ #shade{background:linear-gradient(#08192aaf,transparent 22%,transparent 56%,#04111ec7)}
+}
+@media(max-width:380px){
+ :root{--edge:9px}
+ .tools{gap:1px}
+ h1{font-size:13px}
+ .room h2{font-size:25px}
+ .tray{padding:3px}
+ .actions button{gap:4px;padding:0 7px}
+ .actions button:not(#info) svg{display:none}
+ .layout{grid-template-columns:1fr 1.06fr}
+ .switch{gap:3px}
+ #stick{width:82px;height:82px}
+ #stick i:first-child{top:7px}
+ #stick i:nth-child(2){bottom:7px}
+ #stick i:nth-child(3){left:7px}
+ #stick i:nth-child(4){right:7px}
+ #tip{left:98px;max-width:calc(100vw - 166px)}
+}
+@media(max-height:530px) and (orientation:landscape){
+ :root{--edge:12px;--foot:10px}
+  .room{bottom:59px;max-width:39vw}
+ #pano{right:calc(max(var(--edge),env(safe-area-inset-right)) + 58px);top:calc(50% - 25px)}
+ .room h2{font-size:24px}
+ .room p{margin-bottom:2px}
+ .switch{bottom:0;left:0;right:auto}
+ .tray{left:auto;right:0;transform:none}
+ #stick{bottom:calc(var(--base) + 145px);height:76px;width:76px}
+ #tip,#info span,#dots{display:none}
+ .actions button{padding:0 9px;font-size:12px;gap:5px}
+ #sit{bottom:calc(var(--base) + 64px)}
+ #drawing{max-width:31vh}
+ .layout{gap:10px}
+ #rooms{max-height:56vh;overflow:auto}
+ #notice{top:22%;max-width:52vw}
+}
+@media(max-height:375px) and (orientation:landscape){
+ .room{bottom:53px;max-width:48vw}
+ .room h2{font-size:22px}
+ #stick i{display:none}
+ #stick{bottom:calc(var(--base) + 128px);width:68px;height:68px}
+ .actions button:not(#info) svg{display:none}
+ #sit{left:59%}
+}
+@media(max-height:455px) and (orientation:portrait){
+ #stick{bottom:calc(var(--base) + 158px);height:70px;width:70px}
+ #tip{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+main[aria-busy="true"]{background:linear-gradient(#10253644,#10253666),url(sampul.webp) center/cover}
+main[aria-busy="true"] #scene{visibility:hidden}
+@media(max-height:275px) and (orientation:landscape){
+ #stick{bottom:auto;top:64px;width:60px;height:60px;min-width:0}
+}
+</style>
+</head>
+<body class="walk">
+<main aria-busy="true">
+ <canvas id="scene" tabindex="0" aria-label="Tur jalan bebas A3. Gunakan WASD atau tuas di kiri bawah untuk berjalan. Geser layar untuk menoleh."></canvas>
+ <div id="shade"></div>
+ <header>
+  <div><h1 id="building">Serambi Grove · A3</h1><p>Contoh desain</p></div>
+  <div class="tools">
+   <button id="mood" data-icon="sunrise" aria-label="Atur suasana" aria-haspopup="dialog"></button>
+   <button id="sound" data-icon="mute" aria-label="Aktifkan suara" aria-pressed="false"></button>
+   <button id="options" data-icon="help" aria-label="Bantuan dan pengaturan" aria-haspopup="dialog"></button>
+   <button id="full" data-icon="full" aria-label="Layar penuh"></button>
+  </div>
+ </header>
+ <button class="glass" id="stick" aria-label="Tahan dan geser untuk berjalan, atau gunakan tombol panah" title="Geser untuk berjalan">
+  <i></i><i></i><i></i><i></i><span id="knob"></span></button>
+ <div id="tip" hidden></div>
+ <button class="glass" id="pano" data-icon="pano" aria-label="Buka panorama">Panorama</button>
+ <div id="zoom" class="glass">
+  <button id="plus" data-icon="plus" aria-label="Perbesar"></button>
+  <button id="minus" data-icon="minus" aria-label="Perkecil"></button>
+ </div>
+ <section class="footer" aria-label="Navigasi tur">
+  <div class="room" aria-live="polite"><p id="floor"></p><h2 id="name"></h2></div>
+  <div class="switch">
+   <button id="prev" data-icon="left" aria-label="Ruang sebelumnya"></button>
+   <div id="dots" aria-hidden="true"></div>
+   <button id="next" data-icon="right" aria-label="Ruang berikutnya"></button>
+  </div>
+  <div class="tray">
+   <div class="actions">
+    <button id="explore" data-icon="walk">Jelajahi 3D</button>
+    <button id="play" data-icon="play">Tur Otomatis</button>
+    <button id="info" aria-label="Info Rumah" data-icon="info" aria-haspopup="dialog"><span>Info Rumah</span></button>
+   </div>
+   <button id="map" aria-label="Denah" aria-haspopup="dialog"><span id="mini" aria-hidden="true"></span><span data-icon="map">Denah</span></button>
+  </div>
+ </section>
+ <button id="sit" data-icon="sofa" hidden>Duduk</button>
+ <div id="notice" role="status">Memuat Serambi Grove…</div>
+ <div id="progress" hidden></div>
+ <noscript>Aktifkan JavaScript di browser untuk melihat tur.</noscript>
+</main>
+<dialog id="lighting" aria-labelledby="lightTitle">
+ <div class="head"><h2 id="lightTitle">Suasana rumah</h2><button class="close" aria-label="Tutup suasana" data-icon="close"></button></div>
+ <div class="choice periods">
+  <button data-period="0" data-icon="sunrise">Pagi</button>
+  <button data-period="1" data-icon="sun">Siang</button><button data-period="2" data-icon="sunset">Sore</button>
+  <button data-period="3" data-icon="moon" id="night">Malam</button>
+ </div>
+ <button id="lamps" class="row" data-icon="bulb" aria-pressed="false">Lampu rumah <span>Mati</span></button>
+ <button id="windowSwitch" class="row" data-icon="window" aria-pressed="false">Jendela ruang keluarga <span>Tertutup</span></button>
+</dialog>
+<dialog id="details" aria-labelledby="infoTitle">
+ <div class="head"><h2 id="infoTitle">Serambi Grove · A3</h2><button class="close" aria-label="Tutup info rumah" data-icon="close"></button></div>
+ <p id="lotNote" hidden></p>
+ <p id="homeNote">Contoh desain rumah dua lantai di lahan 120 m². Dapur dan ruang makan menghadap taman belakang.</p>
+ <dl id="specA3"><dt>Lantai 1</dt><dd>Ruang keluarga, ruang makan, dapur, kamar mandi, teras belakang dan ruang cuci</dd>
+ <dt>Lantai 2</dt><dd>Dua kamar tidur, area kerja dan kamar mandi</dd></dl>
+ <button class="row" id="visitA3" data-icon="walk" hidden>Ikuti rute ke A3</button>
+ <button class="row" id="toA3" data-icon="walk">Dari gerbang ke A3</button>
+ <button class="row" id="toBack" data-icon="walk">Dari dapur ke teras belakang</button>
+ <button class="row" id="choosePlot" data-icon="map">Pilih kavling</button>
+ <button class="row" id="showMap" data-icon="map">Lihat denah</button>
+ <a class="contact" href="https://webuntukusaha.com/inquiries?jenis=general&amp;utm_source=properti-3d&amp;utm_medium=website&amp;utm_campaign=tur&amp;utm_content=serambi-grove-a3" target="_blank" rel="noopener noreferrer">Konsultasi tur 3D dengan WUUS</a>
+</dialog>
+<dialog id="lots" aria-labelledby="lotTitle">
+ <div class="head"><h2 id="lotTitle">Pilih kavling</h2><button class="close" aria-label="Tutup pilihan kavling" data-icon="close"></button></div>
+ <p>Contoh desain · A3 bisa dimasuki. Kavling lainnya menampilkan bagian luar rumah.</p>
+ <nav aria-label="Lokasi kavling" id="lotList"></nav>
+ <div class="pair" id="facilities"><button id="guest">Parkir tamu</button><button id="post">Pos jaga</button><button id="north">Sisi utara</button></div>
+ <p id="selection" aria-live="polite"></p>
+ <div class="pair"><button id="copyLot"></button><button id="openLot">Lihat rumah</button></div>
+ <input id="manualCopy" aria-label="Lokasi terpilih" readonly hidden>
+ <small id="copyResult" role="status" hidden></small>
+</dialog>
+<dialog id="plan" aria-labelledby="planTitle">
+ <div class="head"><h2 id="planTitle">Denah A3</h2><button id="openLots" hidden>Pilih kavling</button><button class="close" aria-label="Tutup denah" data-icon="close"></button></div>
+ <div class="choice"><button id="district" aria-pressed="false">Kawasan</button><button id="lower" aria-pressed="true">Lantai 1</button><button id="upper" aria-pressed="false">Lantai 2</button></div>
+ <section class="layout">
+  <div id="drawing"></div><nav id="rooms" aria-label="Pilih ruang"></nav>
+ </section>
+</dialog>
+<dialog id="settings" aria-labelledby="setTitle">
+ <div class="head"><h2 id="setTitle">Panduan tur</h2><button class="close" aria-label="Tutup pengaturan" data-icon="close"></button></div>
+ <div id="quality"><p>Resolusi saat berjalan</p>
+ <div class="choice"><button id="low" aria-pressed="true">Adaptif</button><button id="high" aria-pressed="false">Detail tinggi</button></div></div>
+ <button class="row" id="reset" data-icon="reset">Kembali ke depan rumah</button>
+ <p id="guide">Geser tuas kiri untuk berjalan. Geser area lain untuk menoleh. Pintu terbuka saat Anda mendekat. Ikuti belokan tangga untuk naik atau turun. Pilih Duduk di dekat sofa atau bangku pendopo. Buka Denah lalu pilih Kawasan untuk berkeliling taman atau mengikuti rute ke A3.</p>
+ <p class="keyboard">Gunakan WASD untuk berjalan dan tombol panah untuk maju, mundur, atau berbelok. Tahan Shift untuk mempercepat.</p>
+ <p id="guidePano">Pilih Panorama di atas tombol zoom untuk melihat hasil render. Tahan tombol › untuk berpindah antartitik. Pilih Kembali berjalan untuk melanjutkan dari posisi semula.</p>
+ <small id="cadence" hidden></small>
+ <button class="row" id="uji">Uji performa 10 menit</button>
+ <small id="hasil" role="status" hidden></small>
+ <small>WUUS Properti 3D · Contoh desain</small>
+</dialog>
+<section id="gallery" hidden aria-label="Mode panorama">
+ <div><button id="back" data-icon="back">Kembali berjalan</button><span>Panorama</span></div>
+</section>
+<script>const cfg={"parts":[{"name":"tapak","lo":[-30.0,-32.0,-0.2199999988079071],"hi":[-30.0,0.0,-0.026000000536441803],"start":0,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,-32.0,-0.2199999988079071],"hi":[-30.0,0.0,-0.026000000536441803],"start":56,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,0.0,-0.3199999928474426],"hi":[-30.0,88.0,-0.17000000178813934],"start":112,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,0.0,-0.3199999928474426],"hi":[-30.0,88.0,-0.17000000178813934],"start":168,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,0.0,-0.3199999928474426],"hi":[0.0,0.0,-0.17000000178813934],"start":224,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,0.0,-0.3199999928474426],"hi":[0.0,88.0,-0.3199999928474426],"start":280,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,0.0,-0.17000000178813934],"hi":[0.0,88.0,-0.17000000178813934],"start":336,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,88.0,-0.3199999928474426],"hi":[0.0,88.0,-0.17000000178813934],"start":392,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,0.0,-0.3199999928474426],"hi":[0.0,0.0,-0.17000000178813934],"start":448,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,0.0,-0.17000000178813934],"hi":[0.0,88.0,-0.17000000178813934],"start":504,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,0.0,-0.3199999928474426],"hi":[0.0,88.0,-0.3199999928474426],"start":560,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,88.0,-0.3199999928474426],"hi":[0.0,88.0,-0.17000000178813934],"start":616,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,-32.0,-0.2199999988079071],"hi":[90.0,-32.0,-0.026000000536441803],"start":672,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,-32.0,-0.2199999988079071],"hi":[90.0,0.0,-0.2199999988079071],"start":728,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,-32.0,-0.026000000536441803],"hi":[90.0,0.0,-0.026000000536441803],"start":784,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,0.0,-0.2199999988079071],"hi":[90.0,6.0,1.850000023841858],"start":840,"verts":1611,"count":2409},{"name":"tapak","lo":[0.0,0.0,-0.550000011920929],"hi":[15.0,60.0,1.7200000286102295],"start":31436,"verts":27,"count":27},{"name":"tapak","lo":[0.0,0.0,-0.550000011920929],"hi":[15.0,88.0,1.7200000286102295],"start":31924,"verts":30,"count":30},{"name":"tapak","lo":[0.0,54.0,-0.029999999329447746],"hi":[15.0,54.0,0.07400000095367432],"start":32464,"verts":4,"count":6},{"name":"tapak","lo":[0.0,0.0,-0.3199999928474426],"hi":[0.09000000357627869,88.0,1.7200000286102295],"start":32540,"verts":14,"count":18},{"name":"tapak","lo":[0.0,60.0,-0.3199999928474426],"hi":[0.0,88.0,-0.17000000178813934],"start":32800,"verts":3,"count":3},{"name":"tapak","lo":[25.049999237060547,-0.06999993324279785,0.03500000014901161],"hi":[26.450000762939453,-0.06999993324279785,0.0949999988079071],"start":32856,"verts":4,"count":6},{"name":"tapak","lo":[0.0,-0.06999993324279785,-0.550000011920929],"hi":[60.0,14.798956871032715,6.96999979019165],"start":32932,"verts":7922,"count":12888,"cells":[[873,0,1,0,255,105,118],[876,96,0,16,113,93,118],[873,63,70,16,108,242,255],[876,95,70,16,160,255,118],[1173,97,8,16,107,28,50],[1173,96,4,23,108,28,118],[1173,97,27,22,107,72,48],[1176,97,27,23,107,72,117],[1173,95,94,19,97,102,255],[1173,63,94,18,97,242,228],[1173,97,70,21,107,74,117],[1176,95,71,16,113,250,255]]},{"name":"tapak","lo":[0.0,0.0,-0.550000011920929],"hi":[60.0,60.0,4.059999942779541],"start":185460,"verts":3448,"count":6468,"cells":[[891,0,0,0,255,255,248],[894,63,25,27,118,230,248],[1170,63,59,30,93,91,36],[1170,93,57,29,118,90,255],[1170,63,87,30,93,119,36],[1173,93,88,30,118,116,255]]},{"name":"tapak","lo":[0.0,0.0,-0.05000000074505806],"hi":[60.0,60.0,4.480532646179199],"start":253564,"verts":2676,"count":4896,"cells":[[828,0,0,0,255,255,255],[1017,63,119,3,100,139,232],[1017,63,137,3,100,159,232],[1017,63,155,3,93,179,8],[1017,91,163,3,120,178,232]]},{"name":"tapak","lo":[15.0,38.970001220703125,-0.05000000074505806],"hi":[40.0,54.75,4.481215953826904],"start":306172,"verts":2173,"count":3777,"cells":[[1032,0,0,0,255,255,255],[1371,0,48,3,22,243,8],[1374,17,59,2,134,219,232]]},{"name":"tapak","lo":[0.0,54.75,-0.550000011920929],"hi":[60.0,88.0,1.7200000286102295],"start":348496,"verts":61,"count":75},{"name":"tapak","lo":[0.0,60.0,-0.17000000178813934],"hi":[60.0,88.0,-0.17000000178813934],"start":349624,"verts":3,"count":3},{"name":"tapak","lo":[0.0,88.0,-0.3199999928474426],"hi":[60.0,88.0,-0.17000000178813934],"start":349680,"verts":3,"count":3},{"name":"tapak","lo":[0.0,0.0,-0.550000011920929],"hi":[60.0,14.834065437316895,6.96999979019165],"start":349736,"verts":1723,"count":3612,"cells":[[1065,0,0,0,255,255,255],[1272,145,5,19,160,101,255],[1275,150,94,18,160,242,255]]},{"name":"tapak","lo":[0.0,0.0,-0.05000000074505806],"hi":[60.0,60.0,4.059999942779541],"start":384528,"verts":1864,"count":4374,"cells":[[1272,0,0,0,255,255,247],[1551,119,58,8,158,99,255],[1551,156,59,2,180,116,255]]},{"name":"tapak","lo":[0.0,0.0,-0.550000011920929],"hi":[60.0,60.0,4.481215953826904],"start":423100,"verts":1082,"count":2574},{"name":"tapak","lo":[20.0,38.970001220703125,-0.05000000074505806],"hi":[42.165000915527344,54.75,4.481215953826904],"start":445560,"verts":931,"count":1941},{"name":"tapak","lo":[0.0,54.75,-0.550000011920929],"hi":[60.0,88.0,1.7200000286102295],"start":464340,"verts":61,"count":75},{"name":"tapak","lo":[0.0,60.0,-0.3199999928474426],"hi":[60.0,88.0,-0.3199999928474426],"start":465468,"verts":3,"count":3},{"name":"tapak","lo":[0.0,88.0,-0.3199999928474426],"hi":[60.0,88.0,-0.17000000178813934],"start":465524,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,-32.0,-0.2199999988079071],"hi":[90.0,-32.0,-0.026000000536441803],"start":465580,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,-32.0,-0.026000000536441803],"hi":[90.0,0.0,-0.026000000536441803],"start":465636,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,-32.0,-0.2199999988079071],"hi":[90.0,0.0,-0.2199999988079071],"start":465692,"verts":3,"count":3},{"name":"tapak","lo":[-30.0,0.0,-0.2199999988079071],"hi":[90.0,13.997333526611328,0.08900000154972076],"start":465748,"verts":1015,"count":1521},{"name":"tapak","lo":[41.834999084472656,6.0,-0.05000000074505806],"hi":[60.0,54.0,0.08799999952316284],"start":485032,"verts":1909,"count":2841,"cells":[[657,0,0,0,255,255,255],[1092,0,42,103,45,82,246],[1092,0,77,103,45,117,246]]},{"name":"tapak","lo":[41.834999084472656,6.0,-0.05000000074505806],"hi":[60.0,54.0,0.08299999684095383],"start":521260,"verts":1784,"count":2664,"cells":[[525,23,0,0,255,255,255],[1068,15,116,107,45,156,255],[1071,0,155,107,45,192,255]]},{"name":"tapak","lo":[41.834999084472656,41.72999954223633,-0.05000000074505806],"hi":[60.0,54.0,0.08799999952316284],"start":555132,"verts":1433,"count":2145},{"name":"tapak","lo":[56.775001525878906,0.0,-0.05000000074505806],"hi":[60.0,4.5,1.7200000286102295],"start":582352,"verts":32,"count":48},{"name":"tapak","lo":[59.90999984741211,0.0,-0.550000011920929],"hi":[60.0,60.0,1.7200000286102295],"start":582960,"verts":21,"count":21},{"name":"tapak","lo":[59.90999984741211,0.0,-0.550000011920929],"hi":[60.0,88.0,1.7200000286102295],"start":583340,"verts":24,"count":24},{"name":"tapak","lo":[59.90999984741211,0.0,-0.3199999928474426],"hi":[60.0,88.0,1.7200000286102295],"start":583772,"verts":14,"count":18},{"name":"tapak","lo":[60.0,60.0,-0.3199999928474426],"hi":[60.0,88.0,-0.17000000178813934],"start":584032,"verts":3,"count":3},{"name":"tapak","lo":[60.0,0.0,-0.3199999928474426],"hi":[90.0,0.0,-0.17000000178813934],"start":584088,"verts":4,"count":6},{"name":"tapak","lo":[60.0,0.0,-0.3199999928474426],"hi":[90.0,88.0,-0.17000000178813934],"start":584164,"verts":6,"count":6},{"name":"tapak","lo":[60.0,0.0,-0.3199999928474426],"hi":[90.0,88.0,-0.17000000178813934],"start":584272,"verts":6,"count":6},{"name":"tapak","lo":[60.0,88.0,-0.3199999928474426],"hi":[90.0,88.0,-0.17000000178813934],"start":584380,"verts":4,"count":6},{"name":"tapak","lo":[90.0,-32.0,-0.2199999988079071],"hi":[90.0,0.0,-0.026000000536441803],"start":584456,"verts":3,"count":3},{"name":"tapak","lo":[90.0,-32.0,-0.2199999988079071],"hi":[90.0,0.0,-0.026000000536441803],"start":584512,"verts":3,"count":3},{"name":"tapak","lo":[90.0,0.0,-0.3199999928474426],"hi":[90.0,88.0,-0.17000000178813934],"start":584568,"verts":3,"count":3},{"name":"tapak","lo":[90.0,0.0,-0.3199999928474426],"hi":[90.0,88.0,-0.17000000178813934],"start":584624,"verts":3,"count":3},{"name":"jalan","lo":[16.5,0.0,-0.05000000074505806],"hi":[43.5,13.997666358947754,0.006000000052154064],"start":584680,"verts":2363,"count":3543},{"name":"jalan","lo":[16.5,6.0,-0.05000000074505806],"hi":[43.5,54.0,0.006000000052154064],"start":629576,"verts":1686,"count":2526},{"name":"jalan","lo":[16.5,6.0,-0.05000000074505806],"hi":[43.5,54.0,0.006000000052154064],"start":661604,"verts":1686,"count":2526},{"name":"jalan","lo":[16.5,42.00199890136719,-0.05000000074505806],"hi":[43.5,55.99766540527344,0.006000000052154064],"start":693632,"verts":2555,"count":3831},{"name":"jalan","lo":[16.50200080871582,56.00199890136719,0.006000000052154064],"hi":[27.831327438354492,59.99766540527344,0.006000000052154064],"start":742176,"verts":912,"count":1368},{"name":"jalan","lo":[16.5,0.0,-0.05000000074505806],"hi":[43.5,13.997666358947754,0.006000000052154064],"start":759504,"verts":2199,"count":3297},{"name":"jalan","lo":[16.5,6.0,0.0],"hi":[43.5,54.0,0.006000000052154064],"start":801284,"verts":1011,"count":1515},{"name":"jalan","lo":[16.5,6.0,-0.05000000074505806],"hi":[43.5,54.0,0.006000000052154064],"start":820492,"verts":1011,"count":1515},{"name":"jalan","lo":[16.5,42.00199890136719,-0.05000000074505806],"hi":[43.5,55.99766540527344,0.006000000052154064],"start":839700,"verts":2563,"count":3843},{"name":"jalan","lo":[27.8353328704834,56.00199890136719,0.006000000052154064],"hi":[41.83132553100586,59.99766540527344,0.006000000052154064],"start":888396,"verts":1056,"count":1584},{"name":"jalan","lo":[41.83533477783203,0.0,-0.05000000074505806],"hi":[43.50196838378906,13.997666358947754,0.006000000052154064],"start":908460,"verts":676,"count":1014},{"name":"jalan","lo":[41.83533477783203,6.0,-0.05000000074505806],"hi":[43.50196838378906,54.0,0.006000000052154064],"start":921304,"verts":675,"count":1011},{"name":"jalan","lo":[41.83533477783203,6.0,-0.05000000074505806],"hi":[43.50196838378906,54.0,0.006000000052154064],"start":934128,"verts":675,"count":1011},{"name":"jalan","lo":[41.83533477783203,42.00199890136719,0.006000000052154064],"hi":[43.50196838378906,55.99766540527344,0.006000000052154064],"start":946952,"verts":672,"count":1008},{"name":"jalan","lo":[41.83533477783203,56.00199890136719,0.006000000052154064],"hi":[43.50196838378906,59.99766540527344,0.006000000052154064],"start":959720,"verts":192,"count":288},{"name":"kaca","lo":[2.0659995079040527,22.135000228881836,0.23000000417232513],"hi":[9.944000244140625,28.774999618530273,5.934999942779541],"start":963368,"verts":252,"count":318},{"name":"kaca","lo":[2.0659995079040527,28.744998931884766,0.2630000114440918],"hi":[9.943999290466309,28.774999618530273,5.855000019073486],"start":968036,"verts":12,"count":6},{"name":"kaca","lo":[23.059999465942383,0.6000000238418579,0.2150000035762787],"hi":[24.94700050354004,4.099999904632568,2.7049999237060547],"start":968240,"verts":288,"count":396},{"name":"rangka","lo":[0.0,22.0,0.04050000011920929],"hi":[15.007499694824219,30.0,6.8687052726745605],"start":973640,"verts":27621,"count":48567,"uv":1512710,"cells":[[1260,14,0,0,109,224,237],[1263,0,0,0,170,255,237],[1260,34,0,0,183,83,255],[1263,0,0,0,251,255,255],[1260,44,0,0,183,224,255],[1263,169,0,1,255,224,254],[1260,44,94,6,183,221,255],[1263,20,0,0,255,255,254],[1200,14,0,0,92,51,127],[1203,91,0,4,111,43,162],[1203,43,0,161,111,43,238],[1203,108,3,161,111,43,166],[1200,108,4,4,124,41,62],[1203,123,4,17,143,41,69],[1203,110,4,24,148,41,95],[1203,110,3,51,145,43,166],[1200,33,26,6,93,54,114],[1203,14,51,0,107,248,127],[1203,44,48,126,93,107,238],[1203,43,76,126,108,224,238],[1200,108,41,6,148,120,115],[1203,113,41,71,145,79,135],[1203,108,41,91,141,43,166],[1203,106,42,110,126,220,226],[1200,142,0,0,171,48,108],[1203,142,28,0,172,118,108],[1203,169,0,0,213,131,102],[1203,211,0,0,255,131,4],[1200,144,0,71,175,132,131],[1203,167,0,129,183,125,249],[1203,169,0,107,188,132,249],[1203,181,0,106,255,132,255],[1200,164,115,6,172,150,113],[1203,164,148,0,170,255,113],[1203,168,95,0,203,218,113],[1203,193,95,0,255,255,26],[1203,165,95,112,188,151,224],[1203,165,150,110,176,224,224],[1203,164,102,178,183,173,255],[1203,164,169,178,183,224,255]]},{"name":"door","lo":[9.836100578308105,24.701499938964844,0.2199999988079071],"hi":[10.031899452209473,25.616500854492188,2.565999984741211],"start":1623196,"verts":1392,"count":2304},{"name":"A3","lo":[2.0019993782043457,22.0,0.2150000035762787],"hi":[10.0,29.0,4.185500144958496],"start":1650076,"verts":747,"count":1098},{"name":"bawah","lo":[2.001999855041504,22.001998901367188,0.2150000035762787],"hi":[3.1090002059936523,24.397998809814453,1.1069999933242798],"start":1664224,"verts":220,"count":492,"uv":1668728},{"name":"bawah","lo":[2.001999855041504,23.601999282836914,0.2150000035762787],"hi":[2.802000045776367,26.802000045776367,0.2199999988079071],"start":1669608,"verts":92,"count":132,"uv":1671344},{"name":"bawah","lo":[2.0019993782043457,26.802000045776367,0.2150000035762787],"hi":[2.802000045776367,28.959999084472656,0.2199999988079071],"start":1671712,"verts":68,"count":102,"uv":1673004},{"name":"bawah","lo":[2.802000045776367,22.001998901367188,0.2150000035762787],"hi":[5.998000144958496,24.397998809814453,2.352128744125366],"start":1673276,"verts":1458,"count":5073,"uv":1706750,"cells":[[72,47,12,0,204,171,254],[1248,0,0,0,192,255,107],[1251,24,13,1,167,168,255],[1251,127,0,0,255,85,95],[1251,127,0,0,255,255,56]]},{"name":"bawah","lo":[2.802000045776367,23.601999282836914,0.2150000035762787],"hi":[5.998000144958496,26.802000045776367,0.2199999988079071],"start":1712584,"verts":353,"count":507,"uv":1719246},{"name":"bawah","lo":[2.801999568939209,26.802000045776367,0.2150000035762787],"hi":[7.732999801635742,28.959999084472656,0.3100000023841858],"start":1720660,"verts":380,"count":552,"uv":1727844},{"name":"bawah","lo":[6.001999855041504,22.001998901367188,0.2150000035762787],"hi":[9.197999954223633,24.398000717163086,0.2199999988079071],"start":1729364,"verts":245,"count":345,"uv":1733974},{"name":"bawah","lo":[6.001999855041504,23.601999282836914,0.2150000035762787],"hi":[9.86299991607666,26.802000045776367,3.069999933242798],"start":1734956,"verts":3669,"count":8259,"uv":1810178,"cells":[[108,29,79,0,255,163,9],[1017,0,0,0,106,191,61],[1020,0,187,0,106,255,61],[1017,16,118,56,106,198,253],[1020,16,117,251,92,227,255],[1017,103,0,0,212,193,58],[1020,102,189,0,212,255,58],[1020,103,183,56,110,197,64],[1020,103,117,56,179,199,255]]},{"name":"bawah","lo":[3.166999340057373,26.802000045776367,0.2150000035762787],"hi":[9.197999954223633,28.959999084472656,3.068000078201294],"start":1824856,"verts":590,"count":1104,"uv":1836504},{"name":"bawah","lo":[9.197999954223633,22.00200080871582,0.2150000035762787],"hi":[9.998000144958496,24.398000717163086,0.2199999988079071],"start":1838864,"verts":64,"count":90,"uv":1840068},{"name":"bawah","lo":[7.2769999504089355,23.601999282836914,0.2150000035762787],"hi":[9.998000144958496,26.802000045776367,3.068000078201294],"start":1840324,"verts":506,"count":972,"uv":1850364},{"name":"bawah","lo":[9.133999824523926,26.802000045776367,0.2150000035762787],"hi":[9.998000144958496,28.959999084472656,3.068000078201294],"start":1852388,"verts":278,"count":654,"uv":1858144},{"name":"atas","lo":[3.0,22.0,3.4179999828338623],"hi":[6.400000095367432,24.600000381469727,5.560373306274414],"start":1859256,"verts":1859,"count":5550,"uv":1900100,"cells":[[582,0,0,0,255,255,254],[1242,0,0,0,142,214,96],[1242,12,12,2,142,214,255],[1242,130,0,0,255,57,96],[1242,139,38,0,255,204,56]]},{"name":"atas","lo":[2.999999523162842,23.722000122070312,3.4179999828338623],"hi":[10.0,29.0,6.065999984741211],"start":1907536,"verts":5701,"count":12000,"uv":2022752,"cells":[[834,0,9,0,255,255,233],[1395,0,0,0,45,84,86],[1395,40,46,0,45,67,79],[1395,42,46,0,45,66,79],[1398,43,9,0,124,68,79],[1395,0,60,0,45,169,76],[1395,41,60,0,93,169,76],[1395,4,29,64,58,187,255],[1398,11,148,64,45,166,79]]},{"name":"atas","lo":[2.999999523162842,24.600000381469727,3.4179999828338623],"hi":[10.0,29.0,6.065999984741211],"start":2045556,"verts":2187,"count":4515,"uv":2089578,"cells":[[462,0,0,0,255,255,1],[1011,0,125,0,45,255,76],[1014,41,125,0,93,255,76],[1014,5,104,64,45,173,79],[1014,12,133,72,49,225,255]]},{"name":"atas","lo":[5.421000003814697,22.0,3.4179999828338623],"hi":[6.400000095367432,24.600000381469727,3.427000045776367],"start":2098328,"verts":167,"count":225,"uv":2101450},{"name":"atas","lo":[3.0,23.920000076293945,3.4179999828338623],"hi":[10.0,29.0,6.065999984741211],"start":2102120,"verts":2169,"count":3687,"uv":2144198,"cells":[[918,0,34,0,255,255,233],[1383,88,0,0,201,124,212],[1386,110,114,0,201,155,255]]},{"name":"atas","lo":[2.999999523162842,24.600000381469727,3.4179999828338623],"hi":[10.0,29.0,6.065999984741211],"start":2152876,"verts":872,"count":1494,"uv":2169816},{"name":"atas","lo":[7.5199995040893555,24.524999618530273,3.421999931335449],"hi":[10.0,26.998001098632812,5.8339996337890625],"start":2173304,"verts":539,"count":777,"uv":2183482},{"name":"atas","lo":[8.020999908447266,27.0,3.421999931335449],"hi":[10.0,29.0,3.427000045776367],"start":2185640,"verts":320,"count":456,"uv":2191672},{"name":"bath0","lo":[5.304999828338623,22.773000717163086,0.2280000001192093],"hi":[5.362500190734863,23.600000381469727,2.430000066757202],"start":2192952,"verts":768,"count":1128},{"name":"bath1","lo":[5.304999828338623,23.1929988861084,3.427999973297119],"hi":[5.362500190734863,24.059999465942383,5.62999963760376],"start":2207496,"verts":768,"count":1128},{"name":"bath2","lo":[1.984999656677246,22.772998809814453,0.2280000001192093],"hi":[2.0425000190734863,23.600000381469727,2.430000066757202],"start":2222040,"verts":768,"count":1128},{"name":"keluarga","lo":[6.283065319061279,25.75,0.2199886590242386],"hi":[9.866000175476074,28.886499404907227,3.069999933242798],"start":2236584,"verts":32182,"count":72234,"uv":2895964,"cells":[[900,69,0,0,255,6,255],[900,54,4,0,254,255,255],[1098,54,0,0,131,191,62],[1101,32,187,0,110,252,62],[1101,7,203,0,54,221,55],[1101,45,191,0,103,250,57],[1098,0,210,0,46,231,49],[1101,5,214,45,42,228,56],[1101,32,210,2,61,238,55],[1101,45,191,0,110,245,57],[1098,36,0,56,99,249,255],[1101,8,196,50,103,250,86],[1101,3,216,53,22,222,92],[1101,20,200,52,102,237,87],[1101,2,219,51,19,228,68],[1101,6,219,65,18,228,91],[1101,16,217,55,39,229,94],[1101,35,191,52,104,244,81],[1098,0,223,0,24,245,39],[1101,0,225,33,23,245,57],[1101,2,225,54,10,249,63],[1101,8,225,51,22,248,66],[1101,19,189,0,71,255,61],[1101,20,194,48,70,255,65],[1101,67,189,0,111,255,37],[1101,68,192,17,111,255,77],[1098,4,225,59,18,238,73],[1101,3,236,61,19,252,73],[1101,4,225,69,20,239,91],[1101,5,237,69,19,251,78],[1101,18,224,58,48,248,80],[1101,38,192,43,110,255,80],[1101,18,224,64,82,252,88],[1101,78,225,67,110,255,174],[1098,79,2,0,167,126,42],[1101,106,106,1,175,141,36],[1101,150,0,0,255,110,44],[1101,143,106,1,180,136,41],[1098,107,114,1,155,148,36],[1101,85,145,22,156,233,39],[1101,143,125,1,217,191,60],[1101,148,186,0,218,252,62],[1098,79,4,38,221,187,139],[1101,98,0,79,255,13,255],[1101,88,189,38,199,213,60],[1101,173,185,16,218,213,68],[1101,99,196,38,175,228,64],[1101,162,203,39,186,217,66],[1101,174,200,39,194,217,66],[1101,186,191,16,218,250,69],[1098,85,212,22,133,253,75],[1101,85,212,22,140,253,72],[1101,134,191,22,148,251,73],[1101,144,196,22,199,253,77],[1101,150,197,22,207,249,44],[1101,204,189,0,218,255,61],[1101,155,212,36,197,250,59],[1101,174,192,16,217,255,73],[1098,86,215,40,141,253,78],[1101,88,226,67,140,253,144],[1101,137,214,40,175,253,77],[1101,137,233,70,193,253,153],[1101,158,214,40,201,253,78],[1101,198,191,43,218,255,75],[1101,172,223,67,208,253,75],[1101,156,226,70,208,255,174]]},{"name":"dapur","lo":[2.124000072479248,23.702499389648438,0.21947863698005676],"hi":[5.243000030517578,27.799999237060547,3.069000005722046],"start":3024692,"verts":35877,"count":72723,"uv":3744170,"cells":[[336,1,0,0,255,254,226],[1131,0,0,0,98,75,83],[1131,8,0,80,84,30,106],[1131,49,0,8,170,37,86],[1131,81,0,80,140,30,106],[1131,8,0,81,72,20,131],[1131,8,0,106,86,28,226],[1131,71,0,81,135,20,131],[1131,44,0,130,173,36,226],[1131,0,1,62,48,117,113],[1131,0,74,62,48,143,113],[1131,43,34,8,148,43,81],[1131,38,1,10,49,143,82],[1131,0,108,0,49,143,97],[1131,48,130,0,93,204,73],[1131,89,176,0,125,204,70],[1131,89,167,57,131,195,73],[1131,115,0,80,170,36,106],[1131,134,12,84,168,28,103],[1131,150,0,80,168,24,106],[1131,159,0,0,255,41,106],[1131,134,0,101,159,22,108],[1131,112,0,106,173,35,159],[1131,156,0,101,197,22,108],[1131,156,0,106,255,41,226],[1131,115,0,0,255,41,91],[1131,115,34,0,255,174,85],[1131,147,20,89,165,30,101],[1131,112,0,99,255,46,226],[1131,135,173,0,188,180,64],[1131,187,175,0,234,204,73],[1131,227,176,0,236,204,70],[1131,227,177,62,236,192,73],[1131,88,176,0,126,230,70],[1131,88,178,35,141,245,70],[1131,89,188,57,95,201,69],[1131,90,178,57,141,245,69],[1131,89,219,0,95,247,70],[1131,89,226,59,93,242,69],[1131,90,219,0,125,247,70],[1131,90,219,0,193,255,68],[1131,198,176,0,236,234,70],[1131,182,178,35,236,245,70],[1131,182,178,57,233,245,69],[1131,231,188,57,235,230,69],[1131,179,219,0,235,250,70],[1131,130,239,36,234,255,70],[1131,229,219,0,235,247,70],[1131,231,226,59,235,242,69],[1131,88,187,66,162,216,76],[1131,139,194,74,162,219,150],[1131,88,211,66,161,246,75],[1131,89,204,69,167,246,151],[1131,156,201,67,174,222,77],[1131,154,194,75,176,230,151],[1131,169,185,66,236,222,151],[1131,168,218,66,236,246,150],[1131,137,193,143,165,216,162],[1131,159,193,141,186,216,162],[1131,137,208,141,167,230,162],[1131,158,208,141,186,230,162],[1131,138,193,153,185,213,171],[1131,138,208,154,186,230,171],[1131,142,196,160,182,227,171],[1134,149,201,165,176,223,255]]},{"name":"utama","lo":[6.449999809265137,26.670000076293945,3.427000045776367],"hi":[9.866999626159668,28.878999710083008,6.069999694824219],"start":3887680,"verts":24282,"count":71799,"uv":4419790,"cells":[[1917,0,0,0,255,255,255],[1089,39,0,0,76,52,55],[1092,67,13,40,76,56,63],[1092,73,13,1,87,57,64],[1092,77,12,1,147,59,63],[1092,65,47,30,72,118,62],[1092,69,36,30,136,133,64],[1092,65,126,34,71,165,61],[1092,68,111,30,136,224,64],[1092,0,197,0,64,255,53],[1092,39,214,51,53,250,66],[1092,30,197,0,74,253,53],[1092,41,214,47,68,250,79],[1092,67,129,1,88,230,66],[1092,61,226,0,88,253,79],[1092,81,131,30,136,223,65],[1092,78,197,0,144,253,66],[1092,71,27,61,101,80,65],[1092,94,22,62,136,79,65],[1092,71,72,62,104,152,66],[1092,100,70,62,135,153,85],[1092,73,148,59,102,189,97],[1092,94,148,61,109,188,97],[1092,99,142,61,125,189,98],[1092,113,147,61,138,188,97],[1092,35,184,61,75,240,94],[1092,35,217,44,76,250,113],[1092,72,183,43,114,247,114],[1092,106,183,49,133,229,113],[1092,66,183,78,97,246,111],[1092,0,207,106,98,255,255],[1092,86,184,88,132,223,103],[1092,82,195,98,144,253,255],[1089,130,13,1,187,55,63],[1092,181,13,1,193,54,63],[1092,190,0,0,223,53,55],[1092,189,13,34,198,57,63],[1092,131,40,30,196,135,64],[1092,193,49,30,199,122,61],[1092,131,115,30,196,224,64],[1092,194,128,35,200,168,60],[1092,131,131,30,186,227,65],[1092,118,194,0,186,253,65],[1092,176,130,1,198,233,66],[1092,177,227,0,198,253,58],[1092,194,197,0,236,253,53],[1092,197,214,47,225,250,79],[1092,202,197,0,255,255,53],[1092,213,214,52,227,250,66],[1092,130,22,61,169,81,65],[1092,161,26,61,194,79,65],[1092,130,64,61,166,158,81],[1092,161,69,61,194,153,65],[1092,129,143,61,150,188,99],[1092,140,139,61,165,188,99],[1092,158,145,61,172,189,97],[1092,164,145,60,192,190,98],[1092,134,182,60,165,224,97],[1092,156,182,43,193,247,113],[1092,189,198,44,229,250,113],[1092,211,208,57,231,250,87],[1092,133,184,89,162,224,106],[1092,151,183,78,198,245,110],[1092,121,206,102,187,253,255],[1092,177,206,103,255,255,255]]},{"name":"anak","lo":[3.122499465942383,26.12015151977539,3.427500009536743],"hi":[5.606999397277832,28.885408401489258,5.875999927520752],"start":4516920,"verts":13522,"count":47766,"uv":4828804,"cells":[[630,2,0,0,255,252,255],[1473,0,112,0,104,173,124],[1473,0,110,0,49,173,124],[1473,0,150,6,106,249,65],[1473,2,169,54,60,198,107],[1473,12,13,84,38,129,99],[1473,6,0,90,42,131,255],[1473,2,125,54,49,196,108],[1473,2,125,90,38,194,255],[1473,59,144,34,92,153,65],[1473,15,150,31,106,200,76],[1473,84,144,34,120,194,68],[1473,103,145,30,193,200,66],[1473,154,143,29,192,153,65],[1473,103,151,31,193,200,67],[1473,181,128,2,251,155,65],[1473,178,150,6,212,249,67],[1473,0,150,0,106,252,124],[1473,0,223,0,107,252,124],[1473,18,189,31,107,246,70],[1473,59,243,33,91,255,66],[1473,0,166,0,49,252,124],[1473,45,189,63,90,244,87],[1473,2,180,54,50,250,109],[1473,0,166,97,85,254,196],[1473,87,199,31,196,253,64],[1473,105,199,29,196,255,64],[1473,176,150,6,212,250,64],[1473,179,244,2,251,255,64],[1473,84,190,62,168,249,66],[1473,159,189,62,205,249,66],[1473,85,189,64,195,247,67],[1473,77,226,66,192,254,196]]},{"name":"tanaman","lo":[9.96023941040039,27.075944900512695,0.06552062928676605],"hi":[10.02621078491211,27.109371185302734,0.12099622189998627],"start":4882892,"verts":5,"count":6},{"name":"tanaman","lo":[9.96023941040039,26.28317642211914,0.03431273251771927],"hi":[12.082403182983398,28.038835525512695,0.9490386247634888],"start":4882984,"verts":9029,"count":33372,"cells":[[1041,23,28,0,75,87,31],[1044,62,38,0,95,91,28],[1041,23,29,15,76,92,86],[1044,58,9,8,101,87,163],[1041,0,77,0,64,140,98],[1044,52,82,0,81,137,98],[1044,73,81,0,96,107,56],[1044,69,99,4,95,137,56],[1041,16,126,0,65,175,74],[1044,25,163,0,59,201,77],[1041,51,125,0,100,178,109],[1044,54,168,0,95,205,63],[1041,15,195,0,51,253,60],[1044,47,196,3,69,255,52],[1044,62,192,1,95,236,53],[1044,64,228,0,95,252,52],[1041,87,43,1,110,73,35],[1044,104,40,8,128,72,25],[1041,84,0,6,137,73,137],[1044,87,10,7,130,79,196],[1041,119,33,8,146,72,85],[1044,143,25,11,230,81,231],[1044,224,29,11,250,78,74],[1044,219,26,9,255,76,242],[1041,87,63,6,117,102,26],[1044,90,63,14,116,107,117],[1041,91,93,9,115,109,82],[1044,86,100,1,119,250,86],[1041,108,66,9,153,92,90],[1044,149,64,7,249,94,254],[1044,106,85,5,143,250,82],[1044,140,82,15,249,125,255]]},{"name":"tanaman","lo":[10.061381340026855,27.965682983398438,0.034483615309000015],"hi":[12.071316719055176,28.740956295776368,1.925386667251587],"start":5094192,"verts":8239,"count":29826,"cells":[[930,3,3,0,62,128,24],[933,50,7,0,83,134,19],[930,0,111,0,53,227,21],[933,41,112,0,88,239,23],[930,75,8,0,115,185,27],[933,74,162,0,115,217,21],[933,82,199,3,104,229,39],[933,97,195,2,115,230,19],[930,7,0,11,77,143,41],[933,21,122,8,80,243,40],[933,72,7,1,118,222,98],[933,73,216,4,117,246,42],[930,7,26,31,82,255,129],[933,71,25,3,123,254,145],[933,26,74,78,123,254,168],[933,32,74,93,122,244,201],[930,106,107,2,128,193,21],[933,104,151,2,135,217,13],[930,109,198,2,125,236,12],[933,118,198,3,135,236,13],[930,129,132,3,143,194,13],[933,123,187,3,144,230,26],[933,137,132,3,185,236,30],[933,182,61,4,248,247,35],[930,107,78,4,146,235,75],[933,139,51,3,186,239,75],[933,176,116,4,237,241,99],[933,219,93,4,255,246,84],[930,101,73,3,158,241,94],[933,144,95,4,252,239,99],[933,105,107,45,247,250,127],[933,100,98,64,248,255,255]]},{"name":"tanaman","lo":[11.949684143066406,26.405611038208008,0.05148676037788391],"hi":[14.040006637573242,28.09157371520996,2.642751455307007],"start":5285668,"verts":6375,"count":17466,"cells":[[1089,0,7,1,44,57,67],[1092,40,11,1,137,55,41],[1092,0,41,0,138,74,66],[1092,2,60,0,138,251,41],[1092,132,0,2,220,46,33],[1092,216,13,2,252,43,28],[1092,132,36,1,236,60,50],[1092,127,47,0,255,226,54],[1089,1,17,1,138,99,67],[1092,1,13,53,134,243,217],[1092,125,27,7,255,255,211],[1092,127,139,187,255,246,222],[1092,61,134,206,117,198,245],[1092,38,181,207,116,252,255],[1092,106,141,205,159,245,243],[1092,146,142,205,252,245,237]]},{"name":"tanaman","lo":[11.949477195739746,27.860082626342773,0.05082472413778305],"hi":[14.112565040588379,28.9811987197876,2.8160793781280518],"start":5422600,"verts":17080,"count":46539,"cells":[[1452,0,12,0,80,185,61],[1455,2,173,0,77,196,37],[1455,69,35,1,122,177,83],[1455,73,172,1,124,194,55],[1452,137,56,0,166,140,8],[1455,111,31,1,166,142,68],[1455,127,132,1,158,181,15],[1455,113,124,1,166,194,64],[1452,159,56,0,191,157,5],[1455,159,71,1,191,161,46],[1455,160,152,0,187,182,16],[1455,158,152,0,196,190,67],[1452,184,43,1,248,181,65],[1455,185,65,1,248,180,65],[1455,186,171,0,244,187,42],[1455,184,169,1,247,199,73],[1452,3,29,59,123,214,199],[1455,5,33,164,110,233,199],[1455,14,23,182,109,199,216],[1455,19,193,186,110,231,212],[1452,100,43,44,231,198,129],[1455,83,0,85,255,226,185],[1455,100,110,168,191,255,218],[1455,172,23,168,255,255,211],[1452,20,22,201,87,125,246],[1455,31,106,196,87,225,229],[1455,79,15,199,143,180,240],[1455,80,174,198,167,250,240],[1455,194,27,198,246,117,255],[1455,157,103,191,248,225,253],[1455,156,219,199,193,255,248],[1455,182,220,200,246,253,255]]},{"name":"tanaman","lo":[13.328034400939941,28.97070029144287,2.112499237060547],"hi":[13.571083068847656,29.00938925628662,2.2754645347595215],"start":5788960,"verts":14,"count":18},{"name":"tanaman","lo":[13.950304985046387,26.441829681396484,-0.01933070458471775],"hi":[14.851157188415527,28.044788360595703,2.2641217708587646],"start":5789220,"verts":12700,"count":37011,"cells":[[1155,10,5,1,103,56,19],[1158,87,14,6,123,55,17],[1155,31,50,1,71,83,18],[1158,55,50,4,123,84,18],[1155,112,13,1,170,50,18],[1158,112,37,2,172,85,25],[1155,159,16,1,242,61,19],[1158,162,50,1,241,86,17],[1155,63,76,2,150,107,19],[1158,51,96,2,145,156,18],[1155,134,75,3,220,114,25],[1158,140,107,0,215,154,25],[1155,3,146,1,130,194,23],[1158,28,188,2,132,252,21],[1155,126,148,0,217,196,25],[1158,121,192,3,220,249,26],[1155,10,0,11,129,57,30],[1158,11,48,11,133,118,29],[1155,121,5,10,198,59,35],[1158,116,55,10,224,119,36],[1155,0,109,9,145,188,30],[1158,134,110,9,227,188,34],[1155,1,175,11,165,252,27],[1158,159,182,10,249,249,36],[1155,11,6,10,204,85,37],[1158,6,76,9,234,154,74],[1155,5,135,10,177,251,38],[1158,163,131,9,245,250,74],[1155,9,16,9,230,137,87],[1158,24,127,9,255,250,80],[1158,12,16,33,245,255,51],[1158,4,16,9,233,255,255]]},{"name":"tanaman","lo":[13.885290145874023,27.95964813232422,-0.012490767985582352],"hi":[14.883228302001953,28.904941052246095,2.7667782306671143],"start":6066444,"verts":9296,"count":23238,"cells":[[1452,59,2,1,128,76,20],[1452,0,64,0,139,155,28],[1452,17,120,1,91,205,27],[1452,72,129,2,140,206,21],[1452,131,8,0,203,83,24],[1452,119,72,1,223,153,34],[1452,123,145,1,176,206,33],[1455,162,145,1,245,202,25],[1452,17,1,7,164,180,34],[1452,22,163,7,157,200,35],[1452,145,8,7,236,141,35],[1452,143,130,7,255,206,35],[1452,15,9,23,245,204,62],[1452,1,0,58,209,250,210],[1452,14,8,201,188,183,255],[1455,17,177,202,186,255,248]]},{"name":"belakang","lo":[0.194,22.24,-0.08356284523010254],"hi":[1.184,28.865,3.3407788333892823],"start":6261656,"verts":37208,"count":90924,"cells":[[60,120,136,14,135,193,118],[1419,104,1,6,189,27,31],[1419,111,22,2,180,44,38],[1419,100,3,15,182,44,39],[1422,99,0,17,170,44,123],[1419,121,40,2,182,57,28],[1419,117,54,8,171,72,29],[1419,106,40,14,173,73,103],[1422,96,40,14,174,74,137],[1419,95,68,8,178,81,69],[1419,116,76,11,199,92,77],[1419,109,86,5,184,102,42],[1422,101,97,10,180,117,76],[1419,76,67,15,175,87,105],[1419,84,82,14,177,115,103],[1419,90,66,65,173,82,140],[1422,94,78,62,170,112,139],[1419,101,109,3,167,126,30],[1419,105,122,0,173,141,41],[1419,75,107,14,195,133,114],[1422,88,126,15,182,140,92],[1419,107,135,2,177,156,37],[1419,90,136,14,170,157,92],[1419,120,152,8,175,168,33],[1422,50,151,15,179,169,86],[1419,61,107,14,187,134,114],[1419,67,127,15,189,145,119],[1419,82,136,14,168,158,107],[1422,82,148,23,173,171,101],[1419,80,111,77,175,139,137],[1419,75,135,69,175,170,142],[1419,43,123,103,223,169,223],[1422,106,153,213,211,168,246],[1419,87,163,12,175,176,55],[1419,98,171,4,173,188,73],[1419,70,162,14,181,188,96],[1422,83,157,15,176,187,104],[1419,88,182,5,178,200,32],[1419,108,196,7,176,213,28],[1419,69,181,14,176,217,95],[1422,65,181,14,177,212,103],[1419,70,162,66,183,193,140],[1419,84,163,80,174,194,158],[1419,0,164,128,85,196,200],[1422,59,164,138,207,193,207],[1419,59,182,74,241,209,189],[1419,64,195,75,252,246,195],[1419,29,188,173,255,211,202],[1422,39,207,164,247,248,205],[1419,7,164,190,126,182,213],[1419,15,164,206,127,182,246],[1419,119,164,182,240,182,226],[1422,119,163,211,224,181,246],[1419,5,178,190,103,190,241],[1419,8,186,191,105,208,235],[1419,95,178,191,230,193,241],[1422,94,188,187,242,209,233],[1419,12,206,189,178,235,232],[1419,22,207,219,179,232,249],[1419,170,204,183,242,232,230],[1422,171,206,217,220,230,255],[1419,10,225,192,110,250,232],[1419,21,225,200,111,248,255],[1419,104,228,187,234,255,214],[1422,100,228,201,231,253,246]]},{"name":"tetangga","lo":[0.0,14.0,0.04050000011920929],"hi":[15.045978546142578,22.0,6.8687052726745605],"start":7038832,"verts":16402,"count":28728},{"name":"seberang","lo":[44.99250030517578,14.0,0.04050000011920929],"hi":[60.0,22.0,6.8687052726745605],"start":7358720,"verts":12484,"count":22962},{"name":"pohon","lo":[13.17365550994873,-0.33679473400115967,2.9790470600128174],"hi":[14.087571144104004,0.11907839775085449,3.742152690887451],"start":7604388,"verts":36,"count":48},{"name":"pohon","lo":[12.324918746948242,-0.09706413745880127,1.8281632661819458],"hi":[14.238175392150879,4.066158294677734,4.443381309509277],"start":7605060,"verts":1360,"count":2160},{"name":"pohon","lo":[0.6927224397659302,19.41945457458496,3.4330787658691406],"hi":[2.7082576751708984,23.574920654296875,5.434732913970947],"start":7631140,"verts":329,"count":492},{"name":"pohon","lo":[0.7739133834838867,30.78339195251465,3.3942039012908936],"hi":[1.3196437358856201,32.22850799560547,3.693206310272217],"start":7637388,"verts":15,"count":21},{"name":"pohon","lo":[13.908232688903809,-1.0575778484344482,2.52242374420166],"hi":[15.660903930664062,0.16021203994750977,3.6341490745544434],"start":7637672,"verts":188,"count":276},{"name":"pohon","lo":[13.815361022949219,-0.1798938512802124,-0.02327071875333786],"hi":[16.72434425354004,4.0742669105529785,4.493256092071533],"start":7641232,"verts":3488,"count":6036,"cells":[[15,50,94,0,75,109,69],[1503,7,0,77,225,98,196],[1506,4,72,0,230,243,198],[1506,0,3,169,255,152,244],[1506,3,127,166,216,255,255]]},{"name":"pohon","lo":[22.66399383544922,14.719511032104492,-0.02470116876065731],"hi":[28.22484016418457,28.3991756439209,5.697597503662109],"start":7709112,"verts":8465,"count":30435,"cells":[[951,4,0,4,59,88,40],[951,25,86,3,55,91,24],[951,23,88,3,36,99,26],[951,35,89,3,52,98,26],[951,21,96,3,43,100,22],[951,3,99,4,47,120,43],[951,39,97,3,58,115,27],[951,39,113,3,61,120,27],[951,4,116,4,40,130,35],[951,3,126,0,41,136,35],[951,36,117,3,61,125,24],[951,36,121,3,53,135,22],[951,9,133,0,36,139,29],[951,16,137,0,38,147,28],[951,33,133,3,50,143,28],[951,33,141,3,55,147,24],[951,16,145,3,55,152,20],[951,26,157,3,47,168,21],[951,11,169,3,41,180,18],[951,37,166,3,48,176,20],[951,0,176,3,41,193,18],[951,38,184,3,52,193,17],[951,5,190,3,48,197,18],[951,4,194,3,46,249,22],[951,26,145,11,55,162,26],[951,23,161,3,57,168,26],[951,6,167,10,48,188,38],[951,1,183,10,51,195,46],[951,3,191,10,39,249,40],[951,33,192,3,253,255,182],[951,71,208,165,200,254,247],[954,166,204,158,255,253,255]]},{"name":"pohon","lo":[22.628482818603516,27.701391220092773,-0.04121778532862663],"hi":[28.33683204650879,39.58385467529297,7.10627555847168],"start":7905424,"verts":16369,"count":41298,"cells":[[48,189,31,0,216,203,59],[1287,3,4,3,42,26,20],[1290,37,15,3,54,29,19],[1287,30,26,3,61,34,18],[1290,19,31,0,54,51,17],[1287,14,48,3,41,63,19],[1290,38,48,3,63,62,18],[1290,9,60,4,44,83,19],[1290,41,60,3,57,81,19],[1287,10,5,10,56,82,24],[1290,10,2,12,138,82,171],[1290,120,0,57,255,39,170],[1290,122,27,55,255,88,175],[1287,54,0,150,176,49,234],[1290,59,39,157,181,88,238],[1290,155,0,155,254,53,238],[1290,152,38,154,251,87,255],[1287,5,79,3,54,90,16],[1290,20,88,0,55,109,16],[1287,20,107,0,53,116,16],[1290,10,114,2,50,146,14],[1287,11,79,3,57,107,19],[1290,3,106,3,54,146,18],[1290,7,79,9,61,145,24],[1290,15,73,12,253,145,246],[1287,7,141,0,47,195,20],[1290,0,193,1,47,227,20],[1290,3,142,9,151,232,133],[1290,54,154,122,149,231,178],[1287,134,143,48,251,207,141],[1290,130,146,129,251,207,187],[1290,134,198,48,250,250,144],[1290,130,198,124,251,255,168]]},{"name":"pohon","lo":[27.74432373046875,25.550302505493164,1.4118237495422363],"hi":[34.946197509765625,28.312021255493164,5.486926555633545],"start":8249924,"verts":2845,"count":4560,"cells":[[1140,0,7,89,139,255,255],[1140,123,51,23,177,243,187],[1140,158,0,0,240,245,127],[1140,159,35,99,255,253,176]]},{"name":"pohon","lo":[27.519412994384766,27.663013458251953,-0.017424345016479492],"hi":[35.602783203125,39.25607681274414,6.571312427520752],"start":8304564,"verts":19147,"count":31641,"cells":[[48,136,11,0,172,164,66],[987,0,1,70,61,56,180],[987,40,2,107,95,56,168],[987,4,0,149,52,55,232],[987,31,1,151,96,57,217],[987,5,43,114,94,83,175],[987,4,43,160,91,82,255],[987,10,66,126,92,94,252],[987,7,78,129,98,151,246],[987,90,3,46,177,47,139],[987,79,3,129,175,44,183],[987,163,1,46,240,45,137],[987,162,3,127,228,46,183],[987,79,35,112,172,129,216],[987,155,35,107,238,132,220],[987,79,119,94,138,155,227],[990,120,117,94,224,155,221],[987,8,144,122,105,195,234],[987,88,144,94,142,195,234],[987,8,186,103,41,252,189],[987,25,182,113,138,248,244],[987,120,142,63,184,215,154],[987,117,143,117,183,216,247],[987,136,209,52,179,252,104],[990,124,207,86,179,254,215],[987,168,178,0,235,225,99],[987,168,172,87,242,223,115],[987,168,217,34,193,255,107],[987,183,216,43,237,253,117],[987,158,147,101,250,201,191],[987,166,143,161,255,203,235],[987,170,193,96,231,252,117],[990,166,193,110,230,248,225]]},{"name":"luar","lo":[-12.355568885803223,14.640100479125977,-0.22302748262882233],"hi":[1.30135178565979,38.26825714111328,11.974714279174805],"start":8674200,"verts":29867,"count":50607,"cells":[[1272,31,30,0,216,210,220],[1539,8,0,133,106,72,240],[1542,92,5,133,147,71,255],[1542,6,65,59,145,107,181],[1542,1,64,162,146,107,245],[1542,7,95,84,106,146,181],[1542,86,95,53,148,142,187],[1542,18,94,162,103,142,217],[1542,91,96,159,146,144,230],[1539,143,39,34,225,82,111],[1542,213,44,41,255,81,111],[1542,143,39,95,254,81,123],[1542,133,15,115,247,82,245],[1542,137,74,71,215,104,128],[1542,202,75,52,253,107,122],[1542,132,74,117,236,114,235],[1542,130,106,120,229,143,229],[1539,14,136,93,89,185,169],[1542,69,134,50,131,185,164],[1542,0,136,142,93,184,217],[1542,80,134,137,128,187,218],[1542,29,177,40,124,207,139],[1542,28,199,49,126,253,141],[1542,11,177,119,124,201,185],[1542,31,195,122,128,255,177],[1542,162,152,47,211,185,87],[1542,199,157,26,250,186,88],[1542,114,133,101,168,186,220],[1542,156,135,74,252,184,206],[1542,113,178,48,211,197,165],[1542,114,190,63,209,244,163],[1542,199,179,26,244,211,76],[1542,201,180,63,252,207,96]]},{"name":"kaca","start":9253288,"verts":48,"count":72,"lo":[9.93,25.945,0.405],"hi":[9.938,28.745,2.725]},{"name":"kaca","start":9254200,"verts":24,"count":36,"lo":[2.066,26.291,0.282],"hi":[2.074,27.53,2.644]},{"name":"pintuKaca","start":9254656,"verts":24,"count":36,"lo":[1.998,27.549,0.282],"hi":[2.006,28.728,2.644]},{"name":"daun","start":9255112,"verts":120,"count":180,"lo":[9.838,28.075,0.952],"hi":[9.883,28.74,2.702]},{"name":"geser","start":9257392,"verts":24,"count":36,"lo":[9.862,28.092,0.97],"hi":[9.87,28.72,2.682]},{"name":"taman","lo":[23.803,16.6965,0.08],"hi":[36.197,44.33303300858899,4.338803064566638],"verts":9664,"count":13908,"start":9257848,"cells":[[960,0,0,0,255,249,255],[960,0,207,0,255,255,255],[747,40,19,0,120,41,193],[750,71,38,1,120,53,190],[750,94,17,0,187,53,190],[750,182,18,0,214,28,169],[747,40,51,0,97,62,190],[750,89,51,1,165,61,190],[750,40,58,0,215,74,193],[750,44,72,0,209,208,170],[747,48,206,0,129,230,157],[750,66,209,120,129,230,255],[750,48,238,0,85,255,170],[750,81,227,3,129,252,169],[747,126,206,0,207,230,157],[750,126,209,120,189,230,255],[750,126,238,0,207,255,59],[750,126,227,28,207,255,255]]},{"name":"wet0","lo":[3.4025000000000003,22.115,0.23399999999999999],"hi":[5.134548248552933,23.59,2.298],"verts":2756,"count":4746,"start":9440288,"cells":[[48,135,3,0,139,151,232],[585,0,0,34,75,255,132],[588,0,172,34,73,255,136],[588,72,1,0,235,34,120],[588,71,1,0,255,255,97],[585,0,26,141,51,142,255],[588,45,0,228,139,151,255],[588,6,69,146,75,97,255],[588,0,1,126,139,252,255]]},{"name":"wet1","lo":[3.1225,22.115,3.4419999999999997],"hi":[5.134548248552933,24.189999999999998,5.506],"verts":2756,"count":4746,"start":9493876,"cells":[[48,116,2,0,120,107,232],[585,0,0,0,195,107,146],[588,192,2,50,255,78,97],[588,0,19,141,44,101,255],[588,38,0,228,120,107,255],[585,0,196,89,63,255,136],[588,1,1,0,255,255,129],[588,5,49,146,65,69,255],[588,0,1,126,120,253,255]]},{"name":"courtyard","lo":[-0.08650000000000047,22.0145,0.0875],"hi":[2.1404999999999994,29.011,2.8982274435062445],"verts":4032,"count":6288,"start":9547464,"cells":[[678,0,0,0,255,64,235],[678,19,1,0,255,254,235],[678,19,1,0,238,254,206],[678,20,149,0,249,255,254],[447,19,0,0,255,40,146],[447,116,0,144,255,59,255],[447,26,57,7,255,130,38],[447,26,57,35,255,130,255],[447,26,130,7,249,199,231],[447,151,149,228,240,199,255],[447,19,199,0,249,255,249],[447,151,198,228,240,251,255]]},{"name":"laundry","lo":[2.3691957739348197,22.121,0.2185],"hi":[3.3030000000000004,23.589,3.0700000000000003],"verts":4620,"count":8280,"start":9624552,"cells":[[48,159,3,139,253,255,212],[513,1,7,0,40,106,43],[516,0,15,28,22,106,51],[513,0,2,39,26,119,79],[516,0,25,39,22,106,73],[513,1,43,16,22,106,55],[516,1,2,39,26,119,79],[513,1,79,19,22,111,76],[516,15,83,0,244,229,79],[513,6,0,64,209,122,107],[516,16,0,80,255,124,113],[513,6,56,70,142,78,107],[516,10,0,64,255,244,142],[513,156,22,111,229,97,125],[516,151,88,82,255,244,142],[513,149,2,122,255,253,146],[516,29,2,143,255,255,255]]},{"name":"foliage","lo":[0.144299274222357,22.180634534405645,0.2898820432420032],"hi":[0.7778018696782887,28.825276901336466,1.5225507581762772],"verts":11370,"count":16344,"start":9715032,"cells":[[1020,53,0,0,197,29,135],[1023,88,27,0,217,45,84],[1020,63,43,0,212,69,195],[1023,1,44,4,246,71,249],[1020,91,67,0,207,100,88],[1023,45,66,0,221,100,234],[1020,42,98,0,211,113,151],[1023,69,110,0,214,130,156],[1020,69,126,0,217,149,95],[1023,29,147,0,219,166,157],[1020,77,162,0,215,190,95],[1023,0,164,0,255,188,255],[1020,47,185,0,210,212,201],[1023,41,185,4,193,203,255],[1020,79,210,0,213,226,69],[1023,65,224,0,176,255,103]]},{"name":"sliding","lo":[1.9112126914578298,27.5325,0.23650000000000002],"hi":[2.088787308542171,28.762500000000003,2.6775],"verts":420,"count":720,"start":9929640},{"name":"link","lo":[0.9315000000000003,28.8675,0.07099999999999995],"hi":[15.057500000000001,29.925,2.0629999999999997],"verts":2256,"count":3384,"start":9937800,"cells":[[456,3,36,0,94,252,255],[456,92,235,15,166,252,207],[618,0,0,0,64,252,255],[618,48,51,0,123,252,209],[618,107,51,0,180,255,209],[618,169,51,0,255,255,138]]},{"name":"frontage","lo":[9.949,6.443,0.0675],"hi":[50.051,53.176549720610666,6.337],"verts":19368,"count":22980,"start":9980664,"cells":[[750,0,0,147,255,132,255],[750,252,0,147,255,132,255],[750,0,131,147,3,252,255],[750,252,131,147,255,252,255],[624,0,0,0,27,31,255],[624,0,29,0,27,65,255],[624,0,63,0,27,75,248],[624,0,74,0,27,155,255],[624,25,20,0,30,67,29],[624,25,64,0,30,155,29],[624,29,21,0,225,155,36],[627,223,21,0,227,155,36],[624,226,19,0,253,34,20],[624,226,0,0,255,34,255],[624,225,32,0,255,68,255],[624,225,66,0,254,75,245],[624,225,73,0,255,90,255],[624,225,88,0,255,116,255],[624,225,114,0,255,121,248],[627,225,119,0,255,155,255],[624,0,154,0,17,166,249],[624,0,164,0,17,205,255],[624,0,204,0,17,243,255],[624,0,241,0,17,255,249],[624,15,154,0,28,206,28],[624,15,204,0,28,255,28],[624,26,154,0,30,255,29],[627,28,154,0,224,255,36],[624,225,154,0,252,167,19],[624,227,154,0,255,166,249],[624,223,165,0,255,199,255],[624,225,197,0,254,205,245],[624,225,204,0,255,211,249],[624,223,209,0,255,244,255],[624,225,241,0,252,255,17],[627,226,242,0,255,255,249]]},{"name":"utility","lo":[1.1724999999999999,0.5369999999999999,-0.02849999999999997],"hi":[57.617000000000004,59.15804458548075,2.6485],"verts":7320,"count":8808,"start":10336512,"cells":[[192,0,0,0,152,20,135],[537,30,0,10,48,15,81],[540,30,13,10,48,17,73],[537,46,0,9,101,18,255],[540,100,15,9,109,17,255],[537,107,13,9,129,18,82],[540,128,13,9,152,18,82],[537,151,5,9,227,18,79],[540,225,5,11,255,10,15],[537,0,18,0,21,23,138],[540,20,16,0,152,23,138],[537,0,21,10,173,239,97],[540,86,237,10,174,240,93],[537,86,238,10,104,255,95],[540,99,238,10,129,255,91],[537,127,238,10,162,255,90],[540,157,238,10,175,255,94]]}],"images":["teak_veneer.webp","american_walnut_veneer.webp","rough_linen.webp","marble_01.webp","white_plaster_02.webp","bark_bluegum.webp","transport.webp","../../sky.webp"]};
+</script>
+<script>'use strict';
+const $=id=>document.getElementById(id);
+const mobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;
+// Ikon WUUS Properti v1 dan geometri denah A3 bersama.
+const paths = {
+  sofa: '<path d="M5 10V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v2M4 18v2m16-2v2M3 10a2 2 0 0 0-1 2v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 0-4 0v2H6v-2a2 2 0 0 0-3-2Z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
+  sunset: '<path d="M3 17h18M5 20h14M7 17a5 5 0 0 1 10 0M3 11l1.6 1M21 11l-1.6 1M12 2v7m-3-3 3 3 3-3"/>',
+  sunrise: '<path d="M3 17h18M5 20h14M7 17a5 5 0 0 1 10 0M3 11l1.6 1M21 11l-1.6 1M12 2v7m-3-4 3-3 3 3"/>',
+  moon: '<path d="M20.9 13.3A9 9 0 1 1 10.6 3a7.8 7.8 0 0 0 10.3 10.3Z"/>',
+  bulb: '<path d="M9.5 18h5m-4 3h3M9 15c0-3-3-3-3-7a6 6 0 1 1 12 0c0 4-3 4-3 7Z"/>',
+  window: '<rect x="4" y="3" width="16" height="17" rx="1"/><path d="M12 3v17M4 8h16M2 21h20"/>',
+  pin: '<path d="M20 10c0 5.6-8 12-8 12S4 15.6 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.75"/>',
+  help: '<circle cx="12" cy="12" r="9.4"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4.1 2.48c-1.21.59-1.4 1.14-1.4 2.12M12 17h.01"/>',
+  mute: '<path d="M11 4 5.5 9H2v6h3.5l5.5 5zM16 9l6 6m0-6-6 6"/>',
+  sound: '<path d="M11 4 5.5 9H2v6h3.5l5.5 5zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+  full: '<path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/>',
+  exit: '<path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/>',
+  door: '<path d="M3 20h18M6 20V4h11v16m-11 0 8 2V6L6 4M11 13h.05"/>',
+  home: '<path d="m2.5 11 9.5-8 9.5 8M5 9v12h5v-7h4v7h5V9"/>',
+  left: '<path d="m14.5 5.5-6 6.5 6 6.5"/>',
+  right: '<path d="m9.5 5.5 6 6.5-6 6.5"/>',
+  walk: '<circle cx="13" cy="4" r="2"/><path d="m4 14 2-5 5-1 4 5 4 1m-8-6-1 6 4 3 1.5 5m-5.5-8-1 4-4 4"/>',
+  play: '<path d="M6.5 4.5a1 1 0 0 1 1.5-.8l12 7.5a1 1 0 0 1 0 1.6L8 20.3a1 1 0 0 1-1.5-.8Z"/>',
+  pause: '<path d="M8 5v14m8-14v14" stroke-width="3.4"/>',
+  info: '<circle cx="12" cy="12" r="9.3"/><path d="M12 11v5m0-9v.15" stroke-width="2.2"/>',
+  map: '<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/>',
+  close: '<path d="m6 6 12 12M6 18 18 6"/>',
+};
+
+function blueprint(up){
+ const h=up?280:560,dy=up?0:80;
+ const stair=Array.from({length:9},(_,i)=>'M7 '+(dy+136+i*11)+'h90').join('');
+ const ground='<path fill="#213c4a" d="M0 40H280V360H0Z"/><path fill="#67806a" d="M176 361H278V518H176Z"/><path d="M0 360h108m37 0h135M104 220V360m44 0V250M0 177h31m34 0h2V40M0 96h66"/><path stroke-width="8" stroke="#8ba8ab" d="M70 138V48h88"/><rect x="178" y="105" width="54" height="32" rx="4"/><path d="M247 248h22v84h-22Z"/><ellipse cx="209" cy="291" rx="15" ry="23"/><path stroke-width="2" stroke-dasharray="5 4" d="M0 520h280"/>';
+ const upper='<path fill="#213c4a" d="M0 0H280V280H0Z"/><path d="M104 280V137H0M0 98H50m33 0h7V0M142 0v97m0 34v10m0 34v105M142 137h138"/><rect x="192" y="32" width="72" height="42" rx="6"/><rect x="181" y="177" width="81" height="65" rx="5"/><path d="M250 178v63m1-208v40"/>';
+ if(!up&&document.body.classList.contains('walk'))return '<svg aria-hidden="true" viewBox="0 0 320 600" stroke="#f1eadd" style="color:#e5e2d2"><rect x="1" y="1" width="318" height="598" fill="#132a3a"/><path fill="#466655" d="M1 1h279v34H1Z"/><path fill="#485662" d="M2 36H315V560H284V80H2Z"/><g transform="translate(0 40)">'+ground+'<path stroke-width="4" stroke="#aec5cf" d="M33 40H63M223 40H270"/><path stroke-width="1.2" opacity=".67" d="'+stair+'M52 '+(dy+136)+'v93"/></g></svg>';
+ return '<svg aria-hidden="true" viewBox="0 0 280 '+h+'" stroke="#f1eadd" style="color:#e5e2d2"><rect x="2" y="2" width="276" height="'+(h-4)+'" fill="#132a3a"/>'+(up?upper:ground)+'<path stroke-width="1.2" opacity=".67" d="'+stair+'M52 '+(dy+136)+'v93"/></svg>';
+}
+
+// Opt-in foley. A single bus mutes wind, chirps and interactions together.
+function ambience() {
+  const ctx = new AudioContext();
+  const bus = ctx.createGain(), wind = ctx.createGain();
+  bus.gain.value = wind.gain.value = 0;
+  bus.connect(ctx.destination);
+  wind.connect(bus);
+  let day = 2, volume = 0, timer;
+  const noise = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
+  const data = noise.getChannelData(0);
+  for(let i=0;i<data.length;i++) data[i] = 2*Math.random()-1;
+  const loop = ctx.createBufferSource(), filter = ctx.createBiquadFilter();
+  loop.buffer=noise; loop.loop=true;
+  filter.frequency.value=420;
+  loop.connect(filter).connect(wind);
+  loop.start();
+
+  function pulse(delay, hz, end, length, gain, pitched=false) {
+    const source=pitched?ctx.createOscillator():ctx.createBufferSource();
+    const env=ctx.createGain();
+    const t=ctx.currentTime+delay;
+    let frequency;
+    if(pitched) {
+      frequency=source.frequency;
+      source.connect(env);
+    } else {
+      const band=ctx.createBiquadFilter();
+      source.buffer=noise;
+      band.type="bandpass";band.Q.value=.85;
+      frequency=band.frequency;
+      source.connect(band).connect(env);
+    }
+    frequency.setValueAtTime(hz,t);
+    frequency.exponentialRampToValueAtTime(end,t+length);
+    env.gain.setValueAtTime(0,t);
+    env.gain.linearRampToValueAtTime(gain,t+Math.min(.018,length*.25));
+    env.gain.exponentialRampToValueAtTime(.00001,t+length);
+    env.connect(bus);
+    if(pitched) source.start(t);
+    else source.start(t,Math.random()*3);
+    source.stop(t+length);
+  }
+
+  function call(){
+    if(!volume || day===1 || document.hidden)return;
+    const birds=day===0;
+    const pitch=birds?2300+Math.random()*900:3900+Math.random()*240;
+    const gain=Math.min(.009,volume*.033);
+    for(let i=0;i<(birds?2:4);i++)
+      pulse(i*(birds?.17:.077),pitch, pitch*(birds?1.32-i*.53:1.025),birds?.163:.053,gain,true);
+    schedule();
+  }
+  function schedule(){
+    clearTimeout(timer);
+    if(volume && day!==1)timer=setTimeout(call,(day===0?3700:1350)*(1+Math.random()));
+  }
+  function level(v) {
+    const change=!!volume!==!!v;
+    volume=v;
+    if(v && ctx.state==="suspended")ctx.resume().catch(()=>{});
+    bus.gain.setTargetAtTime(v?1:0,ctx.currentTime,.016);
+    wind.gain.setTargetAtTime(v*(day===1?.072:.178),ctx.currentTime,.22);
+    filter.frequency.setTargetAtTime([665,350,492,385][day],ctx.currentTime,.3);
+    if(change)schedule();
+  }
+  level.mood=i=>{day=i;level(volume);schedule();};
+  level.step=outdoor=>{
+    if(!volume)return;
+    pulse(0,145,78,.15,.41);
+    pulse(.024,outdoor?1370:875,275,.12,.068+Math.random()*.024);
+  };
+  level.fx=kind=>{
+    if(!volume)return;
+    if(kind==="seat"){
+      pulse(0,864,223,.38,.168);pulse(.084,193,107,.32,.22);
+    }else if(kind==="window"){
+      pulse(0,1560,611,.46,.11);pulse(.32,661,206,.085,.24);
+    }else{
+      pulse(0,717,225,.084,.22);pulse(.043,248,107,.21,.26);pulse(.057,288,199,.17,.014,true);
+    }
+  };
+  return level;
+}
+
+// A3 local frame in metres. u points north, d west. Ground level is +0.22 m.
+const rad=Math.PI/180,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const poses={
+ depan:[3.16,-9.5,-90,8],taman:[3.81,-3.49,-46,-10],pintu:[3.16,1.25,-90,-6],
+ keluarga:[5.32,3.69,86,-14],sofa:[4.5,1.71,0,-14],dapur:[6.03,4.28,-140,-12],
+ belakang:[5.99,8.54,173,-10],cuci:[1.18,8.03,127,-39],samping:[7.45,7.6,90,-6],
+ tangga:[.68,3.99,90,15],atas:[3.05,3.18,-16,-4,1],utama:[4.48,3.115,38,-13,1],kedua:[4.46,4.16,-49,-14,1]
+};
+let seated=false;
+const walker={u:3.16,d:-9.5,up:false,yaw:-90,pitch:8,zoom:1};
+const doors=[0,0,0,0,0];
+const radius=.17;
+const shell=[
+ [.0,0,.12,8],[6.88,0,7,8],[-1,0,2.70,.13],[3.62,0,7,.13],
+ [2.50,.13,2.6,3.60],[1.23,1.32,1.35,3.60], // stairs and handrail
+ [.12,4.78,.76,5.28]
+];
+const lower=[
+ [-1,-5.03,.08,0],[4.19,-5.04,7,0],[.05,-4.86,.22,-4.5],
+ [0,7.88,.82,8],[1.60,7.88,5.57,8],[6.755,7.88,7,8],
+ [.12,6.7,.817,7.59],[6.73,8.01,6.936,8.18],[1.33,3.5,2.50,3.60],[2.65,.07,2.82,1.01],
+ [3.65,.13,3.79,2.75],[3.8,.62,4.11,2.6],[6.01,.62,6.88,2.84],
+ [6.21,2.86,6.87,3.77],[3.82,.13,6.86,.30],
+ [1.60,4.60,1.70,7.88],[.12,6.60,1.6,6.7],[.12,4.55,.82,4.66],[.12,5.65,.98,5.68],[1.12,6.11,1.6,6.6],
+ [1.70,4.75,2.40,7.89],[2.25,7.29,4.0,7.88],[4.39,4.95,5.81,6.85]
+];
+const upper=[
+ [0,6.88,7,7],[2.67,0,3.66,.14],[.12,3.49,1.33,3.61],
+ [2.2,4.6,2.3,6.88],[.12,4.55,1.24,4.66],[2.06,4.55,2.25,4.66],[.12,5.93,.98,5.97],[1.72,6.38,2.2,6.88],
+ [3.5,.13,3.60,2.63],[3.5,3.48,3.60,3.73],[3.5,4.58,3.60,6.88],
+ [3.55,3.448,4.4,3.76],[3.6,3.55,6.88,3.65],[3.6,.18,4.26,2.51],
+ [4.79,.91,6.88,2.63],[6.38,.39,6.88,.85],[6.38,2.68,6.88,3.16],
+ [5.73,4.82,6.88,6.88],[3.60,5.02,4.27,6.88],[4.39,6.37,5.6,6.88],
+ [4.7,5.7,5.30,6.37],[2.52,.18,3.28,.66],[2.33,6.37,3.46,6.88],[2.61,5.7,3.19,6.37]
+];
+function overlaps(u,d,[x,y,X,Y]){
+ const du=u-clamp(u,x,X),dd=d-clamp(d,y,Y);
+ return du*du+dd*dd<radius*radius
+}
+function free(u,d,up){
+ if(!up&&onSite(u,d))return inWalkway(10-d,22+u);
+ if(!up){
+  if(d>9.12-radius||d> -5.03&&u>7.91-radius||u<.12&&d>7.88)return false;
+  if(u>=7&&d>=-5.03&&u<7+radius&&d<8.18)return false;
+  if(d>=8.&&u<.34)return false;
+  if(d>=7.72&&d<8.21){
+   if(overlaps(u,d,[.04,7.98,1.6-.78*easeDoor(3),8.025]))return false;
+   if(overlaps(u,d,[4.29,7.97,6.76-1.195*easeDoor(4),8.054]))return false
+  }
+ }
+ if(d< -11.25||d>(up?7.88:9.12)||u< -2.5||u>9.5||up&&d<.13)return false;
+ if(d> -5.03&&(u<.12||up&&u>6.88))return false;
+ if(d>= -.18&&u<2.67&&d<.17)return false;
+ if(!up&&((u-5.295)/.46)**2+((d-1.705)/.70)**2<1)return false;
+ for(const boxes of [shell,up?upper:lower])for(const b of boxes)if(overlaps(u,d,b))return false;
+ if(!up&&doors[0]<.96&&overlaps(u,d,[2.7,0,3.62,1]))return false;
+ const end=up?2.06:1.6;
+ const open=doors[up?2:1];
+ return !overlaps(u,d,[0,4.60,end-open*open*(3-2*open)*(up?.85:.79),4.70])
+}
+function stairs(u,d){return u>=0&&u<2.50&&d>=.13&&d<3.60}
+function height(u,d,up){
+ if(onSite(u,d))return parkHeight(10-d,22+u);
+ if(!up&&u>7)return .086+.086*clamp((d-7.45)/.85,0,1);
+ if(!up&&d>7.88)return .22-.048*clamp((d-7.88)/.36,0,1);
+ if(d<0)return .006+.084*clamp((d+6.68)/.42,0,1)+.13*clamp((d+1.53)/.48,0,1);
+ if(stairs(u,d))return .22+1.6+(u>1.29?1:-1)*1.6*clamp((d-1.32)/2.28,0,1);
+ return up?3.427:.22
+}
+function step(du,dd){
+ const p=walker,steps=Math.ceil(Math.hypot(du,dd)/.035);
+ for(let i=0;i<steps;++i){
+  if(free(p.u+du/steps,p.d,p.up))p.u+=du/steps;
+  if(free(p.u,p.d+dd/steps,p.up))p.d+=dd/steps;
+  if(stairs(p.u,p.d))p.up=p.u>1.29
+ }
+}
+function easeDoor(i){return doors[i]*doors[i]*(3-2*doors[i])}
+function animateDoors(dt){
+ const {u,d,up}=walker;
+ const targets=[!up&&u>2.10&&u<4.31&&d> -2.09&&d<2.4,!up&&u<1.93&&d>3.26&&d<5.87,up&&u<2.37&&d>3.26&&d<5.87,
+  !up&&u<2.37&&d>6.70,!up&&u>4.82&&u<7.17&&d>6.52];
+ let changed=false;
+ for(let i=0;i<doors.length;i++){
+  const v=Number(targets[i]),speed=i===0?2.4:2.85;
+  if(doors[i]===v)continue;
+  doors[i]=clamp(doors[i]+(v?1:-1)*speed*dt,0,1);changed=true
+ }
+ return changed
+}
+function locate(){
+ const {d,u,up}=walker;
+ if(!up){
+  if(onSite(u,d))return 'depan';
+  if(u>7&&d<8.15)return 'samping';
+  if(d>7.96||d>6.68&&u<1.6)return u<1.93?'cuci':'belakang'
+ }
+ if(d<0)return d< -5?'depan':'taman';
+ if(stairs(u,d))return 'tangga';
+ if(up)return u<3.58?'atas':d>3.6?'kedua':'utama';
+ if(d>=4.55||(u>3.75&&d>3.91))return 'dapur';
+ if(u<2.6)return 'tangga';
+ if(u<3.75)return 'pintu';
+ return d<2.95?'sofa':'keluarga'
+}
+function place(k){
+ const [u,d,yaw,pitch,floor]=poses[k]||outsideStops[k];
+ Object.assign(walker,{u,d,yaw,pitch,zoom:1,up:!!floor});
+ animateDoors(1)
+}
+function frame(aspect){
+ const {u,d,up,yaw,pitch,zoom}=walker;
+ const s=Math.sin(yaw*rad),c=Math.cos(yaw*rad),a=Math.sin(pitch*rad),b=Math.cos(pitch*rad);
+ const sy=Math.tan(rad*clamp(40-4.1*aspect,29,35)+(aspect<1?rad*12*(1-aspect)*2:0))/zoom;
+ return {eye:seated?sitPosition():[10-d,22+u,height(u,d,up)+1.51],f:[s*b,c*b,a],r:[c,-s,0],t:[-s*a,-c*a,b],sx:sy*aspect,sy}
+}
+
+// Garden centre lines, in site metres. Same coordinates for the overlay,
+// pedestrian clearance, camera, altitude and guidance back to A3.
+const parkLoop=[[24.5,26.5],[24.5,41.4],[24.5,44]];
+function corner(cx,cy,from){
+ for(let i=1;i<=6;i++){
+  const a=(from-15*i)*rad;
+  parkLoop.push([cx+2*Math.cos(a),cy+2*Math.sin(a)])
+ }
+}
+corner(26.5,44,180);
+parkLoop.push([33.5,46]);corner(33.5,44,90);
+parkLoop.push([35.5,41.4],[35.5,26.5],[35.5,16]);corner(33.5,16,0);
+parkLoop.push([26.5,14]);corner(26.5,16,-90);
+parkLoop.push([24.5,21],parkLoop[0]);
+const approachXY=[[25.75,0],[25.75,5.25],[25.55,6],[25.55,14.1],[24.5,15.4],[24.5,16],[24.5,21],[24.5,26.5],[15.75,26.5],[15.75,25.55],[11.15,25.55],[10.4,25.16],[9.3,25.16]];
+const parkPaths=[approachXY.slice(0,9),parkLoop,[[24.5,41.4],[30,41.4],[35.5,41.4]],[[24.5,21],[26.64,21]],[[35.5,26.5],[44.25,26.5]]];
+// Every crossing joins both banks and a vertex of the park loop.
+parkPaths[1]=parkLoop.flatMap(([x,y])=>x===24.5&&y===41.4?[[x,y],[x,42.5]]:x===35.5&&y===41.4?[[x,42.5],[x,y]]:x===35.5&&y===16?[[x,18.5],[x,y]]:x===24.5&&y===21?[[x,18.5],[x,y]]:[[x,y]]);
+for(const x of [15.75,44.25]){
+ parkPaths.push([5.25,18.5,26.5,42.5,53.14].map(y=>[x,y]));
+ for(const y of [18.5,42.5])parkPaths.push([[x,y],[x<30?24.5:35.5,y]]);
+}
+parkPaths.push([[15.75,5.25],[13.05,5.25],[13.05,3.52]]);
+// The R3 gatehouse is on the protected side of the pedestrian entry.
+parkPaths.push([[25.75,5.25],[24,5.25],[24,4.83]]);
+const outsideStops={
+ gerbang:[-21.78,-15.75,-10,1],kebun:[-1,-14.50,24,0],main:[.52,-25.50,-96,-5],
+ pendopo:[19.4,-18.22,92,-6],utara:[24,-20,180,-5],timur:[9,-25.5,-150,0],blok:[4.5,-32,90,6],lintas:[4.5,-14.5,-90,6]
+};
+const siteStops=[['Gerbang','gerbang'],['Taman','kebun'],['Area bermain','main'],['Pendopo','pendopo'],['Taman utara','utara'],['Jalur timur','timur'],['Blok B','blok'],['Depan A3','depan']];
+const plots=[];
+for(const side of ['A','B'])for(let i=1;i<=6;i++){
+ const east=side==='B',id=side+i,y=6+8*(i-1)+3.55,x=east?44.25:15.75;
+ const key='unit'+id;
+ outsideStops[key]=[y-22,10-x,east?90:-90,15];
+ plots.push({id,key,x,y,east});
+}
+outsideStops.pos=[-16.75,-14.0,174,-6];
+outsideStops.tamu=[-16.75,-3.05,-130,-11];
+outsideStops.resapan=[31.14,-5.75,71,-6];
+function onSite(u,d){
+ return d< -11.25||d<=-5.03&&(u< -2.5||u>9.5)||d>-5.03&&u< -15
+}
+function district(){return !walker.up&&onSite(walker.u,walker.d)}
+function siteKey(){
+ const x=10-walker.d,y=22+walker.u;
+ if(y<6&&x<16.6)return 'tamu';
+ if(y>51)return 'resapan';
+ if(y<6&&x<24.91)return 'pos';
+ if(y<6&&x<37.5)return 'gerbang';
+ if(x<17&&Math.abs(y-26.5)>1.45)return 'barat';
+ if(y<13.9&&x<26.2)return 'jalan';
+ if(x<22.5)return 'lintas';
+ if(x>37.5)return 'blok';
+ if(y>44)return 'utara';
+ if(x>=26.8&&x<=33.2&&Math.abs(y-41.4)<1.95)return 'pendopo';
+ if(y>19.8&&y<23.57&&(x>33.2||x>24.71&&x<27.22&&y<22.3))return 'main';
+ if(x>33.2||y<16&&x>29)return 'timur';
+ return 'kebun'
+}
+const siteLabels=Object.fromEntries(siteStops.map(([label,k])=>[k,label]));
+Object.assign(siteLabels,{resapan:'Sisi utara',barat:'Blok A',tamu:'Parkir tamu',pos:'Pos jaga',lintas:'Jalan A3',jalan:'Jalan masuk'});
+const network=new Map(),segments=[];
+function vertex(x,y){
+ const id=x.toFixed(4)+':'+y.toFixed(4);
+ if(!network.has(id))network.set(id,{x,y,links:[]});
+ return network.get(id)
+}
+for(const line of parkPaths){
+ for(let i=1;i<line.length;i++){
+  const a=vertex(...line[i-1]),b=vertex(...line[i]);
+  const dx=b.x-a.x,dy=b.y-a.y,r2=dx*dx+dy*dy;
+  if(r2<1e-8)continue;
+  a.links.push([b,Math.sqrt(r2)]);b.links.push([a,Math.sqrt(r2)]);
+  segments.push({a,b,dx,dy,r2})
+ }
+}
+function along(s,x,y){return clamp(((x-s.a.x)*s.dx+(y-s.a.y)*s.dy)/s.r2,0,1)}
+function inWalkway(x,y){
+ if(x<12.51||x>44.78||y<0||y>53.68||x<25.19&&x>22.81&&y<4.44)return false;
+ // The two benches and four posts remain outside the circulation strip.
+ if(Math.abs(x-30)<3.03&&Math.abs(y-41.4)<.91)return true;
+ for(const s of segments){
+  const q=along(s,x,y);
+  if((x-s.a.x-s.dx*q)**2+(y-s.a.y-s.dy*q)**2<=(.70-radius)**2)return true
+ }
+ return false
+}
+function parkHeight(x,y){
+ if(x<22.5)return .006+.086*clamp((x-21.94)/.56,0,1)+.077*clamp((17.06-x)/.56,0,1);
+ if(x>37.5)return .006+.086*clamp((x-43.03)/.47,0,1)+.086*clamp((38.06-x)/.56,0,1);
+ return .092+.068*clamp((3.36-Math.abs(x-30))/.32,0,1)*clamp(2-Math.abs(y-41.4),0,1)
+}
+function nearBench(){return district()&&Math.abs(walker.d+20)<2.14&&Math.abs(walker.u-19.4)<.93}
+function sitPosition(){
+ if(!district())return [8.27,28.27,1.36];
+ return [10-walker.d,walker.u>=19.4?42.87:39.93,1.37]
+}
+// Shortest distance to the crossing. Never snap from an eastern path
+// to the western side of the park when auto-walk takes over.
+const crossing=vertex(24.5,26.5);
+crossing.distance=0;
+const pending=new Set(network.values());
+while(pending.size){
+ let best;
+ for(const p of pending)if(!best||p.distance<best.distance||best.distance==null)best=p;
+ pending.delete(best);
+ for(const [next,dist] of best.links)if((next.distance??Infinity)>best.distance+dist){
+  next.distance=best.distance+dist;next.via=best
+ }
+}
+function returnLine(x,y){
+ let near=null,margin=Infinity;
+ for(const s of segments){
+  const q=along(s,x,y),X=s.a.x+s.dx*q,Y=s.a.y+s.dy*q;
+  const d=Math.hypot(X-x,Y-y);
+  if(d<margin){
+   const dest=s.a.distance+q*Math.sqrt(s.r2)<=s.b.distance+(1-q)*Math.sqrt(s.r2)?s.a:s.b;
+   near={x:X,y:Y,via:dest};margin=d
+  }
+ }
+ const line=[[x,y]];
+ if(x>16.5&&x<24.5&&y>25.9&&y<27.1)line.push([x,26.5]);
+ else for(let p=near;p;p=p.via)line.push([p.x,p.y]);
+ return line
+}
+function orientFrom(previous,target){return previous+(((target-previous)%360)+540)%360-180}
+function walkScript(points,yaw,pitch){
+ let [[x,y]]=points,t=0;
+ const out=[[t,y-22,10-x,yaw,pitch]];
+ for(const [a,b] of points.slice(1)){
+  const length=Math.hypot(a-x,b-y);
+  if(length<.002)continue;
+  const dir=orientFrom(yaw,Math.atan2(a-x,b-y)/rad);
+  const turn=Math.abs(dir-yaw);
+  if(turn>36){
+   t+=Math.max(.5,turn/74);
+   out.push([t,y-22,10-x,dir,-2])
+  }
+  x=a;y=b;yaw=dir;t+=length/1.56;
+  out.push([t,y-22,10-x,yaw,-2])
+ }
+ return out
+}
+function gardenScript(){
+ // Move on the same centre line. Look into the park at each point of interest
+ // before returning to the tangent for each rounded corner.
+ const points=parkLoop.flatMap(([x,y])=>{
+  if(x===24.5&&y===41.4)return [[x,34],[x,38.4],[x,y]];
+  if(x===35.5&&y===26.5)return [[x,38.4],[x,33],[x,y]];
+  if(x===35.5&&y===16)return [[x,23.8],[x,21.1],[x,18.3],[x,y]];
+  return [[x,y]]
+ });
+ const path=walkScript(points,0,-2);
+ for(const p of path){
+  const x=10-p[2],y=22+p[1];
+  if(x===24.5){
+   if(y===34)p[3]+=23;
+   if(y===38.4)p[3]+=53;
+   if(y===41.4)p[3]+=84
+  }else if(x===35.5){
+   if(y===41.4)p[3]+=54;
+   if(y===38.4)p[3]+=27;
+   if(y===23.8)p[3]+=50;
+   if(y===21.1){p[3]+=81;p[4]=-7}
+   if(y===18.3)p[3]+=43
+  }
+ }
+ // At the junction turn towards the front of A3, ready to cross.
+ path.push([path.at(-1)[0]+1.4,4.5,-14.5,orientFrom(path.at(-1)[3],-90),5]);
+ return path
+}
+function homeScript(){
+ const X=10-walker.d,Y=22+walker.u;
+ // Walk along the A sidewalk to the house without detouring across the road.
+ if(X<=16.52||X<24.5&&Math.abs(Y-26.5)<.62){
+  const toward=X<15.12?(X<13.64?[[13.05,5.25],[15.75,5.25]]:[[X,5.25],[15.75,5.25]]):X>16.52&&Math.abs(Y-26.5)<.62?[[X,26.5],[15.75,26.5]]:[[15.75,Y]];
+  const path=walkScript([[X,Y],...toward,[15.75,25.55],[11.15,25.55],[10.4,25.16],[9.3,25.16],[6.12,25.16],[6.12,27.43]],walker.yaw,walker.pitch);
+  const [s,u,d,yaw]=path.at(-1);
+  path.push([s+1.6,u,d,orientFrom(yaw,89),-13]);return path
+ }
+ const path=walkScript(returnLine(X,Y),walker.yaw,walker.pitch);
+ const [t,u,d,yaw]=path.at(-1),turn=orientFrom(yaw,-90);
+ const start=t+Math.max(.45,Math.abs(yaw-turn)/74);
+ path.push([start,u,d,turn,5]);
+ for(const [s,a,b,alpha,beta] of arrival){
+  if(s<=19.8||s===23.6&&d>= -8.97)continue;
+  path.push([start+(s-19.8)-(d+14.5)/1.46,a,b,turn+alpha+90,beta])
+ }
+ return path
+}
+
+// Small off-axis planar reflection, allocated only when a basin is in view.
+// Reflect the eye across x=X, align the frustum to the four mirror edges.
+// The GPU clips at the mirror so the wall behind the glass cannot hide the room.
+function makeMirror(gl,main,visible,submit){
+ let target,texture,buffer,width=0;
+ const q=[];
+ const {u}=main;
+ function resize(w){
+  const h=Math.round(w*.726/.418);
+  if(w===width)return;
+  if(target){gl.deleteTexture(texture);gl.deleteFramebuffer(target);gl.deleteRenderbuffer(buffer)}
+  width=w;
+  texture=gl.createTexture();target=gl.createFramebuffer();
+  gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,texture);
+  gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,w,h);
+  for(const flag of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,flag,gl.LINEAR);
+  for(const flag of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,flag,gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,texture,0);
+  buffer=gl.createRenderbuffer();
+  gl.bindRenderbuffer(gl.RENDERBUFFER,buffer);
+  gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);
+  gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,buffer);
+  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Mirror target incomplete');
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  gl.bindRenderbuffer(gl.RENDERBUFFER,null);
+ }
+ return (cam,planes)=>{
+  const {eye}=cam,upper=walker.up;
+  const X=upper?3.166:3.446,Y=upper?23.95:23.35,Z=upper?4.908:1.70;
+  const d=eye[0]-X;
+  gl.uniform3f(u.mirror,0,0,0);gl.uniform1i(u.reflection,8);
+  gl.uniform1i(u.mirrorOn,0);
+  if(d<=.015||eye[0]>7.88||eye[1]>(upper?24.4:23.84)||outside(planes,-d,Y-eye[1],Z-eye[2],.01,.22,.38))return 0;
+  if(eye[0]>5.38){
+   const s=(5.38-X)/d,edge=Y+(eye[1]-Y)*s,w=.22*(1-s);
+   if(edge+w<(upper?23.24:22.82)||edge-w>(upper?24.06:23.60))return 0
+  }
+  resize(mobile?(high?224:144):(high?384:256));
+  gl.bindFramebuffer(gl.FRAMEBUFFER,target);gl.viewport(0,0,width,Math.round(width*.726/.418));
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniform3f(u.eye,X-d,eye[1],eye[2]);gl.uniform3f(u.fw,1,0,0);
+  gl.uniform3f(u.side,0,-1,0);gl.uniform3f(u.topDir,0,0,1);
+  gl.uniform2f(u.lens,.209/d,.363/d);
+  gl.uniform3f(u.mirror,X,(eye[1]-Y)/.209,(Z-eye[2])/.363);
+  q.length=0;
+  for(const p of visible){
+   if(p.instances||p.hi[0]<X-.01||p.lo[0]>10.1||p.lo[1]>25.7||
+    p.lo[2]>Z+1.56||p.hi[2]<Z-1.52)continue;
+   // Cull against the angular extent of the frame from the reflected eye.
+   const a=(Math.max(X,p.lo[0])-X+d)/d,b=(p.hi[0]-X+d)/d;
+   const l=Y-eye[1],h=Z-eye[2];
+   if(p.hi[1]<eye[1]+Math.min(a*(l-.212),b*(l-.212))-p.margin||
+      p.lo[1]>eye[1]+Math.max(a*(l+.212),b*(l+.212))+p.margin||
+      p.hi[2]<eye[2]+Math.min(a*(h-.369),b*(h-.369))||
+      p.lo[2]>eye[2]+Math.max(a*(h+.369),b*(h+.369)))continue;
+   q.push(p)
+  }
+  const count=submit(u,q);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  gl.viewport(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight);
+  gl.uniform3f(u.mirror,0,0,0);gl.uniform1i(u.reflection,9);gl.uniform1i(u.mirrorOn,1);
+  return count
+ }
+}
+const bathShader=`
+void bathroom(in vec3 p,in vec3 n,in bool up,inout vec3 light,inout vec3 albedo){
+ float D=up?6.88:6.6,W=up?2.2:1.6;
+ float z=p.z-(up?3.208:0.);
+ if(p.y<4.646||p.y>D+.004||p.x<.11||p.x>W+.005||z<-.002||z>2.76)return;
+ vec3 q=vec3(p.x-W+.25,D-p.y,z);
+ float cone=1.-smoothstep(.01,.78,length(vec3(q.x*1.3,q.y,(q.z-1.61)*.55)));
+ float beam=1.-smoothstep(.09,1.74,length(vec3(q.xy,(q.z-1.38)*.65)));
+ float key=night?0.:.24+.13*max(0.,n.x);
+ light+=vec3(.99,.966,.917)*key+vec3(1.,.871,.694)*bulbs*(cone*.27+beam*.13);
+ if(lightUV.x<=0.)light*=night?.93:.82;
+ if(kind==4&&q.z>.705&&q.z<.78)albedo=mix(albedo,vec3(.95,.93,.88),.82);
+ float corner=min(min(W-p.x,p.x-.12),min(q.y,z));
+ if(kind==5 && abs(n.z)<.1){
+  bool rear=abs(n.x)>.8;
+  vec2 uv=vec2(rear?p.x:p.y,z);
+  vec2 a=uv/(rear?vec2(.15,.30):vec2(.60,.30));
+  vec2 line=abs(fract(a+.5)-.5);
+  vec2 w=fwidth(a)+.0001;
+  float grout=min(smoothstep(.0,.008+w.x,line.x),smoothstep(.0,.006+w.y,line.y));
+  float m=texture(stone,uv*.59).g-.615;
+  albedo=mix(albedo,rear?vec3(.78,.792,.735):vec3(.934,.894,.831),.68)*(1.+.46*m)*(.82+.18*grout);
+  if(rear)albedo*=.984+.026*sin(floor(a.x)*6.94+floor(a.y)*2.86);
+  light*=.78+.22*smoothstep(0.,.20,rear?min(z,min(W-p.x,p.x-.12)):min(z,q.y));
+ }
+ if(z<.016){
+  vec2 g=abs(fract(vec2(p.xy)/.30+.5)-.5);
+  albedo=mix(albedo,vec3(.54,.535,.5),.75)*(.79+.21*smoothstep(.0,.013,min(g.x,g.y)));
+  light*=.69+.31*smoothstep(.015,.205,corner);
+ }
+ if(z<.79&&abs(q.x)<.24&&abs(z-.768)<.006)
+  light*=.55+.45*smoothstep(.119,.195,length((q.xy-vec2(0.,.254))*vec2(1.,1.14)));
+}
+`;
+
+// Sun shadow is projected once when loading, with one refresh at each end of the door swing.
+const vertexSource=`#version 300 es
+precision highp float;
+layout(location=0) in vec3 xyz;
+layout(location=1) in vec3 encNorm;
+layout(location=2) in vec3 base;
+layout(location=3) in vec4 material;
+layout(location=4) in vec2 baked;
+out vec2 lightUV;
+uniform float slideWindow,slideRear;
+layout(std140) uniform PatchData{vec4 bounds[512];};
+uniform vec3 eye, fw, side, topDir,mirror;
+uniform bool repeatHouse;
+uniform float shifts[6],slide;
+uniform vec2 lens,rot;
+uniform bool depthOnly;
+uniform vec3 solar;
+uniform vec4 shadowRegion;
+out vec3 pos,N,col,depthUV;
+out float occlusion;
+flat out int kind;
+flat out int grain;
+void main(){
+ int index=int(material.w)*2;
+ vec3 p=bounds[index].xyz+bounds[index+1].xyz*xyz;
+ lightUV=baked;
+ p.y+=bounds[index].w>1.5?slideRear:slideWindow*bounds[index].w;
+ mat2 turn=mat2(rot.x,rot.y,-rot.y,rot.x);
+ const vec2 hinge=vec2(9.934,24.70);
+ p.xy=turn*(p.xy-hinge)+hinge;
+ pos=p+vec3(0.,repeatHouse?shifts[gl_InstanceID]:slide,0.);
+ N=(encNorm-128.)/127.;
+ N.xy=turn*N.xy;
+ col=base;kind=int(material.x);grain=int(material.z);occlusion=material.y/255.;
+ vec3 S=normalize(solar),R=normalize(vec3(-S.y,S.x,0.)),T=cross(S,R);
+ vec3 q=pos-shadowRegion.xyz;
+ vec3 light=vec3(dot(q,R)/shadowRegion.w,dot(q,T)/shadowRegion.w,-dot(q,S)/47.);
+ depthUV=light*.5+.5;
+ vec3 v=pos-eye; float t=dot(v,fw);
+ gl_Position=depthOnly?vec4(light,1.):vec4(dot(v,side)/lens.x,dot(v,topDir)/lens.y,1.0007*t-.057,t);
+ if(!depthOnly && mirror.x>0.){
+  gl_Position.xy-=mirror.yz*t;
+  // Clip the room behind the reflected plane at the vertex stage.
+  gl_Position.z=t-2.*(mirror.x-eye.x+.002);
+ }
+}`;
+const skyVertex=`#version 300 es
+out vec3 ray;
+uniform vec2 lens;
+uniform vec3 fw,side,topDir;
+void main(){
+ vec2 c=vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.;
+ ray=fw+c.x*lens.x*side+c.y*lens.y*topDir;
+ gl_Position=vec4(c,1.,1.);
+}`;
+const skySample=`
+uniform float timeOfDay;
+uniform sampler2D horizon;
+vec3 environmentAt(vec3 d){
+ float a=fract(atan(d.y,d.x)*.15915494+.517);
+ float h=asin(clamp(d.z,-1.,1.));
+ // Crossfade both ends of the non-periodic sky over a narrow overlap.
+ vec2 uvSky=vec2(a*.94,.56-h*.639);
+ vec3 c=textureLod(horizon,uvSky,0.).rgb;
+ if(a<.0638)c=mix(textureLod(horizon,uvSky+vec2(.94,0.),0.).rgb,c,smoothstep(0.,.0638,a));
+ float e=smoothstep(.31,.76,h);
+ c=mix(c,vec3(.25,.5,.79),e);
+ if(timeOfDay>2.5)return c*vec3(.047,.104,.18)+vec3(.016,.024,.045);
+ if(timeOfDay>1.5)return mix(c*vec3(.83,.67,.69),vec3(1.,.633,.36),.56*exp(-abs(h-.13)*5.));
+ if(timeOfDay<.5)c=mix(c,vec3(1.,.85,.69),.26*exp(-abs(h-.09)*3.));
+ return mix(c,vec3(.82,.856,.885),.11);
+}`;
+const skyFragment=`#version 300 es
+precision highp float;
+in vec3 ray;
+out vec4 color;
+${skySample}
+void main(){color=vec4(environmentAt(normalize(ray)),1.);}`;
+const fragSource=`#version 300 es
+precision highp float;
+precision highp sampler2DShadow;
+in vec3 pos,N,col,depthUV;
+in float occlusion;
+in vec2 lightUV;
+uniform highp sampler2D transport;
+flat in int kind;
+flat in int grain;
+uniform vec3 eye,mirror;
+uniform sampler2D reflection;
+uniform bool mirrorOn;
+uniform bool night;
+${skySample}
+uniform vec3 solar,solarTint;
+uniform float bulbs;
+uniform sampler2D wood,walnut,cloth,stone,plaster,bark;
+uniform sampler2DShadow sunMap;
+uniform float texel;
+out vec4 outputColor;
+float pool(vec3 p,vec3 o,float scale){
+ vec3 v=p-o;return 1./(1.+dot(v,v)*scale);
+}
+float shadow(float incidence){
+ vec3 uv=depthUV;
+ float border=max(abs(uv.x-.5),abs(uv.y-.5));
+ if(border>.499)return .84;
+ uv.z-=.00016+texel*(pos.x>20.?min(1.65,.66*sqrt(max(0.,1.-incidence*incidence))/max(.22,incidence)):.79*(1.-incidence));
+ vec2 i=vec2(.69,-.69)*texel;
+ float a=texture(sunMap,uv+vec3(i,0))+texture(sunMap,uv-vec3(i,0));
+ if(texel>.0007)return mix(a*.5,.84,smoothstep(.414,.495,border));
+ a+=texture(sunMap,uv+vec3(i.xx,0))+texture(sunMap,uv-vec3(i.xx,0));
+ return mix(a*.25,.84,smoothstep(.414,.495,border));
+}
+// Paint only the room-facing planes. Use a finer, low-amplitude plaster
+// grain so the baked lighting, rather than the albedo, defines the corners.
+vec3 paint(vec3 n,vec3 c){
+ vec3 p=vec3(pos.y-22.,10.-pos.x,pos.z-.22);
+ bool upper=p.z>3.08;
+ if(p.x<0.||p.x>7.||p.y<.04||p.y>(upper?7.:8.)||p.z>5.91||c.r<.89)return c;
+ if(n.z<-.94)return vec3(.986,.977,.957);
+ if(abs(n.z)>.15)return c;
+ if(n.y<-.98&&abs(p.x-6.88)<.03){
+  // Whole planes terminate at the bedroom partition or the end wall.
+  if(upper&&p.y>3.60)return vec3(.749,.802,.704);
+  if(!upper)return vec3(.948,.862,.757);
+ }
+ if(n.y>.98&&abs(p.x-.12)<.03)return vec3(.877,.826,.753);
+ if(n.x>.98&&abs(p.y-7.88)<.03)return vec3(.866,.856,.792);
+ return vec3(.966,.949,.906);
+}
+vec3 materialAt(vec3 n,out float fiber){
+ fiber=0.;
+ vec3 a=abs(n);
+ vec2 uv=a.z>max(a.x,a.y)?pos.xy:(a.x>a.y?pos.yz:pos.xz);
+ vec3 c=col;
+ if(kind==1||kind==2){
+  // Match the model's local X (north), Y (into house), Z (up) grain axes.
+  vec3 p=vec3(pos.y-22.,10.-pos.x,pos.z-.22);
+  vec3 face=abs(n.yxz);
+  int axis=face.x>max(face.y,face.z)?0:face.y>face.z?1:2;
+  int along=grain-1;
+  if(along<0||along==axis)along=(axis+1)%3;
+  vec2 g=vec2(p[along]*.62+p[axis]*.12,p[3-axis-along]*.97+p[axis]*.38);
+  fiber=kind==1?texture(wood,g).g-.5098:texture(walnut,g).g-.431;
+  c=kind==1?mix(c,vec3(.766,.564,.373),.57)*(1.+fiber*2.20):mix(c,vec3(.603,.407,.27),.61)*(1.+fiber*2.31);
+ }else if(kind==3)c=mix(c,vec3(1.,.973,.94),.055)*(1.+(texture(cloth,uv*1.37).g-.67)*.6);
+ else if(kind==4)c=mix(c,vec3(.94,.91,.86),.58)*(1.+(texture(stone,uv*.54).g-.615)*1.9);
+ else if(kind==5){
+  float grainMask=texture(plaster,uv*1.72).r-.525;
+  c=paint(n,c)*(1.+grainMask*(col.r>.89?.092:.32));
+ }
+ else if(kind==6)c*=1.+(texture(bark,uv*.9).g-.30)*1.85;
+ else if(kind==7||kind==11){
+  float leaf=mix(.85,1.08,smoothstep(.04,1.86,pos.z));
+  float cell=texture(plaster,uv*1.43).g-.525;
+  float speck=texture(bark,uv*1.69).g-.3;
+  c*=leaf*(.985+.25*cell+.11*speck);
+  c*=mix(vec3(.77,.90,.813),vec3(1.075,1.04,.965),smoothstep(.16,1.94,pos.z));
+ }
+ else if(kind==10){
+  float turf=texture(bark,uv*.21).g-.30;
+  c*=vec3(1.13,1.24,1.31)*(1.+turf*.66+(texture(plaster,uv*1.55).r-.525)*.42);
+ }
+ return c;
+}
+${bathShader}
+void main(){
+ if(kind==15){
+  vec2 anchor=pos.z>3.?vec2(23.95,4.908):vec2(23.35,1.7);
+  vec2 uv=(pos.yz-anchor)/vec2(-.418,.726)+.5;
+  outputColor=vec4(mirrorOn?texture(reflection,uv).rgb*vec3(.94,.97,.975)+.024:vec3(.28,.29,.3),1.);
+  return;
+ }
+ vec3 v=normalize(eye-pos),n=normalize(N);
+ n*=dot(n,v)<0.?-1.:1.;
+ float fiber;vec3 diffuse=materialAt(n,fiber);
+ vec3 sun=normalize(solar);
+ float lambert=dot(n,sun);
+
+ bool foliage=kind==7||kind==11;
+ float nl=foliage?.23+.77*abs(lambert):max(0.,lambert);
+ float direct=night||nl<=0.?0.:shadow(max(0.,lambert));
+ vec3 p=vec3(pos.y-22.,10.-pos.x,pos.z-.22);
+ bool up=p.z>3.08;
+ bool interior=p.x>0.&&p.x<7.&&p.y>.038&&p.y<(up?7.:8.)&&p.z<5.86;
+ float lift=clamp(.45+n.z*.31-n.x*.12,0.,1.);
+ vec3 sky=mix(vec3(.60,.55,.51),vec3(.76,.83,.94),lift);
+ vec3 bounce=mix(vec3(1.),solarTint,.43);
+ float rim=pow(clamp(1.-dot(n,v),0.,1.),4.);
+ vec3 illumination;
+ if(lightUV.x>0.){
+  // R sky, G fixtures, B reflected sunlight. Direct sun remains dynamic.
+  vec3 t=texture(transport,lightUV).rgb;
+  t=t*t*vec3(1.6,1.6,.65);
+  vec3 fill=night?vec3(.032,.046,.085)+vec3(.12,.17,.30)*t.r:
+    bounce*(vec3(.12,.115,.105)+vec3(1.25,1.30,1.37)*t.r+vec3(.71,.53,.34)*t.b*(timeOfDay<.5?1.:timeOfDay<1.5?.64:.46));
+  fill+=bulbs*vec3(1.,.765,.482)*t.g*(night?1.64:.71);
+  // Skylight and bounce on timber and plaster only. Preserve linen whites,
+  // direct sun and light switches. No added exposure outside the building.
+  if(interior&&(kind==1||kind==2||kind==5)){
+   float response=kind==5?.76:1.;
+   if(!night)fill+=response*bounce*(vec3(.058,.057,.054)+.34*t.r+.15*t.b);
+   fill+=response*bulbs*vec3(.86,.687,.47)*(.046+.29*t.g);
+  }
+  // Tiny folded seams can sit below the texel density of the light map.
+  // Limit abrupt shadow cuts on fabric and retain natural folds.
+  float weave=kind==3?1.:0.;
+  if(weave>.5)fill=max(fill,night?vec3(.042,.049,.084)+vec3(.155,.116,.072)*bulbs:vec3(.235,.225,.217)*bounce);
+  illumination=sqrt(fill+solarTint*(nl*direct*(1.04-.11*weave)))*mix(1.,occlusion,.52-.14*weave);
+ }else{
+  illumination=night?sky*vec3(.31,.42,.61):sky*bounce;
+  if(interior)illumination=(night?vec3(.23,.26,.32):sky*bounce*.79)+vec3(1.,.78,.52)*bulbs*(night?.34:.11);
+  else if(night){
+   float l=pool(p,vec3(3.49,-.41,2.69),.81)+pool(p,vec3(1.5,-3.7,2.64),.92)+pool(p,vec3(4.21,-1.62,.33),2.44)+pool(p,vec3(4.21,-3.89,.33),2.44);
+   illumination+=vec3(1.,.76,.46)*l*bulbs;
+  }
+  illumination=(illumination+solarTint*nl*direct*.62)*occlusion;
+  if(pos.x>16.&&pos.x<44.&&pos.y>10.&&pos.y<51.){
+   vec2 a=abs(pos.xy-vec2(30.,41.4));
+   float shade=(1.-smoothstep(2.45,3.7,a.x))*(1.-smoothstep(1.72,2.73,a.y));
+   illumination*=1.-.24*shade*(1.-smoothstep(1.5,2.86,pos.z));
+   if(timeOfDay>1.5){
+    float y=pos.y;
+    float dy=min(min(abs(y-16.6),abs(y-22.8)),min(abs(y-32.5),min(abs(y-39.5),abs(y-44.5))));
+    vec3 lamp=vec3(a.x-6.95,dy,(pos.z-3.92)*.42);
+    float playArea=max(1.-smoothstep(1.,5.55,length(pos-vec3(26.04,23.12,2.72))),1.-smoothstep(1.,5.55,length(pos-vec3(33.28,19.27,2.72))));
+    float street=1.-smoothstep(.1,5.45,length(lamp));
+    vec3 drop=vec3(a.x-1.95,a.y,(pos.z-2.42)*.66);
+    float deck=1.-smoothstep(.38,4.15,length(drop));
+    illumination+=vec3(1.,.78,.5)*(.65*street*street+.84*deck+.82*playArea)*(night?1.:.40)*occlusion;
+   }
+  }
+  if(foliage)illumination+=vec3(.24,.21,.11)*direct*max(0.,-lambert);
+ }
+ // Physical service openings, west-facing deck and planted strip.
+ if(p.y>6.68&&p.y<10.05&&p.x>.06&&p.x<7.91&&p.z<3.48){
+  vec3 warm=vec3(1.,.784,.543);
+  if(p.x<1.62&&p.y<8.025&&p.z<2.84){
+   vec3 q=vec3(p.x-.87,(p.y-7.41)*1.13,(p.z-2.79)*.48);
+   float wash=1.-smoothstep(.32,1.98,length(q));
+   float strip=1.-smoothstep(.11,.91,length(vec2(p.y-7.042,p.z-1.56)));
+   float indirect=pool(p,vec3(1.2,8.15,1.69),1.26);
+   float edges=min(min(p.x-.12,1.6-p.x),min(p.y-6.70,p.z));
+   float corner=.78+.22*smoothstep(0.,.21,max(.0,edges));
+   illumination=(night?vec3(.139,.157,.214):bounce*(.53+.53*indirect+.11*n.x))+
+    warm*bulbs*(wash*.678+.40*strip+.194)+solarTint*direct*nl*.51;
+   illumination*=corner*mix(.83,1.,occlusion);
+   if(p.z<.10)illumination*=.72+.28*smoothstep(.8,1.18,p.x);
+   if(p.z<.902&&p.z>.02&&p.x<.83&&p.y<7.645){
+    vec2 f=vec2(p.x-.47,p.z-.441);
+    float drum=length(f);
+    if(p.y>7.557&&drum<.249)illumination+=vec3(.45,.55,.62)*(.25+.67*pow(max(dot(v,normalize(vec3(.77,.35,.45))),0.),5.))*smoothstep(.06,.25,drum);
+   }
+  }else if(p.y>=7.992){
+   float a=min(abs(p.x-1.926),abs(p.x-4.123));
+   float h=abs(p.z-1.736),cone=smoothstep(.045,.33,h)*(1.-smoothstep(.07,.175+.31*h,a));
+   float wallGlow=(.41+.70*cone)*pool(vec3(a,p.y-8.052,h*.42),vec3(0.),3.5);
+   float foot=min(min(abs(p.x-1.05),abs(p.x-3.37)),abs(p.x-5.97));
+   float bed=pool(vec3(foot,p.y-9.30,p.z-.27),vec3(0.),3.8);
+   float glass=pool(p,vec3(5.55,7.96,1.03),.91);
+   float door=pool(p,vec3(1.24,7.98,1.33),1.54);
+   float contact=mix(.64,1.,smoothstep(.0,.164,min(abs(p.y-8.),abs(p.y-9.135))));
+   float edge=min(p.x-.14,6.97-p.x);
+   if(p.z<.018&&p.x<6.97)illumination*=contact*(.75+.25*smoothstep(.015,.23,edge));
+   float bamboo=1.-smoothstep(.22,1.40,abs(p.x-5.48));
+   float overhang=bamboo*(1.-smoothstep(8.33,9.22,p.y))*(1.-smoothstep(2.31,2.63,p.z));
+   illumination*=1.-.146*overhang;
+   if(!night)illumination+=vec3(.093,.081,.057)*bounce*(.36+.60*max(.0,n.z));
+   illumination+=warm*bulbs*(wallGlow+.99*bed+.39*glass+.31*door)*(night?1.:.52);
+  }
+ }
+ if(p.x>=6.99&&p.x<7.934&&p.y> -4.90&&p.y<8.82&&p.z<3.2){
+  float d=min(min(abs(p.y+3.76),abs(p.y+.35)),min(abs(p.y-3.3),abs(p.y-6.95)));
+  float foot=pool(vec3(p.x-7.82,d*.75,p.z-.77),vec3(0.),3.14);
+  illumination+=vec3(.94,.717,.47)*bulbs*foot*(night?.916:.42);
+  if(p.z<0.)illumination*=.56+.44*smoothstep(.0,.27,min(7.90-p.x,p.x-7.0));
+  if(!night)illumination+=vec3(.08,.071,.06)*smoothstep(-.05,1.95,p.z);
+ }
+ if((pos.x>44.84||pos.x<15.16&&(pos.y<21.98||pos.y>29.96))&&pos.y>=6.&&pos.y<54.&&pos.z<6.5){
+  float x=pos.x>44.84?pos.x-45.:15.-pos.x;
+  float y=mod(pos.y-6.,8.);
+  float z=pos.z;
+  if(x>-.15&&x<5.6){
+   float awning=(1.-smoothstep(2.62,3.32,y))*(1.-smoothstep(2.71,3.08,z));
+   illumination*=1.-.215*awning;
+   if(timeOfDay>1.5){
+    vec3 local=vec3(x,y,z);
+    float driveway=pool(local,vec3(1.30,1.5,2.86),.54)+pool(local,vec3(3.68,1.5,2.86),.54);
+    float porch=pool(local,vec3(4.55,3.54,2.74),.64)+pool(local,vec3(.17,4.48,.86),1.75);
+    float window=pool(local,vec3(4.89,5.33,5.89),1.45);
+    illumination+=vec3(1.,.771,.51)*(.88*driveway+porch+.72*window)*(night?1.:.47);
+   }
+  }
+ }
+ if(pos.y<6.&&timeOfDay>1.5){
+  float gate=pool(pos,vec3(24.,4.13,1.78),.43)+pool(pos,vec3(24.,1.3,2.36),.66);
+  float guest=pool(pos,vec3(13.,4.32,.91),.63);
+  illumination+=vec3(1.,.76,.48)*(gate+guest)*(night?.87:.41);
+ }
+ if(foliage){
+  float thin=pow(max(0.,dot(-v,sun)),3.);
+  illumination+=direct*(.105+.176*thin)*vec3(.83,1.,.48)+vec3(.038,.064,.029)*rim;
+ }
+ if(interior&&p.y>4.64&&p.x<2.22)bathroom(p,n,up,illumination,diffuse);
+ if(!up&&p.z<.05&&p.y>8.&&p.y<9.1&&p.x>.1&&p.x<7.92){
+  float seam=abs(fract((p.y-8.011)/.127)-.5);
+  diffuse*=.84+.16*(1.-smoothstep(.44,.5,seam));
+  illumination*=.92+.08*smoothstep(.02,.165,p.y-8.);
+ }
+ float gloss=kind==12?.4:kind==4?.136:kind==1||kind==2?.075:.028;
+ float spec=pow(max(0.,dot(n,normalize(sun+v))),26.)*direct*gloss;
+ vec3 result=diffuse*illumination+vec3(spec+rim*gloss*.54);
+ if(interior&&(kind==1||kind==2)&&lightUV.x>0.){
+  // Broad satin response. The clear coat follows grain and view direction.
+  vec3 src=vec3(p.y<(up?3.6:4.)?9.94:(up?3.08:2.1),27.22,up?4.95:1.69);
+  vec3 l=normalize(src-pos);
+  float alignment=max(0.,dot(reflect(-v,n),l));
+  float broad=pow(alignment,7.)*max(0.,dot(n,l));
+  float finish=clamp(.88+1.8*fiber,.55,1.18);
+  result+=finish*illumination*(broad*(night?.018:.133)+rim*.044)*vec3(.99,.963,.9);
+ }
+ if(interior&&kind==4&&n.z>.78){
+  // Broad, matte highlight from the front glazing. Keep tile joints readable.
+  vec3 incident=reflect(-v,n);
+  float x=(10.-pos.x)/max(.02,incident.x);
+  vec2 q=pos.yz+incident.yz*x;
+  float window=1.-smoothstep(.50,1.4,length((q-vec2(27.3,up?4.89:1.59))*vec2(.55,.62)));
+  result+=window*(night?.016:.108)*vec3(.9,.95,1.);
+ }
+ if(kind==3)result+=illumination*rim*.038;
+ if(kind==9||kind==14)result=((pos.x>16.||pos.y<22.||pos.y>30.)?timeOfDay>1.5:bulbs>.5)?vec3(1.,.921,.724)*1.18:mix(result,col,night?.025:.19);
+ if(kind==13){
+  // Exterior-only opaque proxy. Glazing reflects the same sky and daylight
+  // as A3. Simulate a closed curtain without loading neighbouring interiors.
+  vec3 r=reflect(-v,n);
+  vec3 env=environmentAt(r);
+  float drape=.94+.050*cos(pos.y*48.);
+  vec3 shade=night?vec3(.074,.089,.123):vec3(.34,.309,.283);
+  float curtain=smoothstep(-.09,.21,r.z);
+  if(timeOfDay>1.5&&mod(floor((pos.y-6.)/8.)+(pos.x>30.?1.:0.),3.)!=1.)
+   shade+=vec3(.41,.265,.116)*(.95+.056*cos(pos.y*21.));
+  result=mix(shade*drape*(1.-.31*curtain),env,.19+.34*rim+.18*curtain);
+ }
+ if(kind==8){
+  if(pos.y<24.22&&pos.y>22.1&&pos.x<4.55&&pos.x>3.4){
+   outputColor=vec4(mix(vec3(.58,.65,.67),vec3(.97,.87,.77),bulbs),.047+.20*rim);
+   return;
+  }
+  float a=clamp(.062+rim*.63,.06,.68);
+  vec3 r=reflect(-v,n);
+  vec3 sheen=environmentAt(r);
+  if(interior)sheen=mix(sheen,night?vec3(.7,.56,.42)*bulbs:vec3(.60,.73,.81),.73);
+  outputColor=vec4(sheen,a);
+  return;
+ }
+ // Soft shoulder in display space. Keep warm whites distinct even in direct sun.
+ result=min(result,.735)+.265*(1.-exp(-max(vec3(0.),result-.735)*3.77));
+ float haze=smoothstep(12.,62.,distance(pos,eye));
+ result=mix(result,night?vec3(.06,.11,.19):vec3(.79,.85,.912),haze*.33);
+ outputColor=vec4(result,1.);
+}`;
+
+// All static patches share a vertex/index buffer. The last byte in each vertex
+// references its original 16-bit quantization frame. No CPU unpack to float.
+function geometry(gl,buffer,parts){
+ const multi=gl.getExtension('WEBGL_multi_draw');
+ const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ const count=parts.length;
+ if(count>256)throw Error('A3 patch count');
+ const bounds=new Float32Array(256*8);
+ const vertices=new Uint8Array(parts.reduce((n,p)=>n+p.verts*16,0));
+ const uv=new Uint16Array(vertices.length/8);
+ const indices=new Uint32Array(parts.reduce((n,p)=>n+p.count,0));
+ const visible=[];
+ const glassPart=n=>n==='kaca'||n==='geser'||n==='pintuKaca';
+ let v=0,k=0;
+ for(const [id,patch] of parts.entries()){
+  const {name,lo,hi,start,verts,count}=patch;
+  const span=hi.map((x,i)=>x-lo[i]);
+  bounds.set(lo,id*8);bounds.set(span,id*8+4);
+  if(patch.uv)uv.set(new Uint16Array(buffer,patch.uv,2*verts),v*2);
+  bounds[id*8+3]=name==='daun'||name==='geser'?1:name==='pintuKaca'||name==='sliding'?2:0;
+  vertices.set(new Uint8Array(buffer,start,verts*16),v*16);
+  for(let i=v*16+15;i<(v+verts)*16;i+=16)vertices[i]=id;
+  const source=new (verts<65536?Uint16Array:Uint32Array)(buffer,start+verts*16,count);
+  for(let i=0;i<count;i++)indices[k+i]=v+source[i];
+  const offsets=name==='tetangga'?[-8,0,16,24,32]:name==='seberang'?[-8,0,8,16,24,32]:[0];
+  for(const offset of offsets){
+   const center=lo.map((x,i)=>x+span[i]*.5+(i===1?offset:0));
+   const margin=name==='sliding'||name==='pintuKaca'?1.26:name==='door'||name.startsWith('bath')?1:(name==='geser'||name==='daun'?.70:0);
+   const group={name,center,span,lo,hi,offset,margin,count,first:k*4,instances:offsets.length>1};
+   if(patch.cells){
+    let start=k*4;
+    group.cells=patch.cells.map(c=>{
+     const min=span.map((l,i)=>lo[i]+l*c[i+1]/255-.001);
+     const max=span.map((l,i)=>lo[i]+l*c[i+4]/255+.001);
+     const size=max.map((l,i)=>l-min[i]),mid=size.map((l,i)=>min[i]+l*.5);
+     const cell={name,center:mid,span:size,lo:min,hi:max,offset,margin,count:c[0],first:start,instances:false};
+     start+=4*c[0];return cell
+    })
+   }
+   visible.push(group)
+  }
+  v+=verts;k+=count
+ }
+ const upload=(target,bytes)=>{
+  const handle=gl.createBuffer();gl.bindBuffer(target,handle);gl.bufferData(target,bytes,gl.STATIC_DRAW);return handle
+ };
+ upload(gl.ARRAY_BUFFER,vertices);
+ upload(gl.ELEMENT_ARRAY_BUFFER,indices);
+ gl.bindBufferBase(gl.UNIFORM_BUFFER,0,upload(gl.UNIFORM_BUFFER,bounds));
+ for(let i=0;i<4;i++){
+  gl.enableVertexAttribArray(i);
+  gl.vertexAttribPointer(i,i===3?4:3,i===0?gl.UNSIGNED_SHORT:gl.UNSIGNED_BYTE,i===0||i===2,16,[0,6,9,12][i])
+ }
+ upload(gl.ARRAY_BUFFER,uv);
+ gl.enableVertexAttribArray(4);gl.vertexAttribPointer(4,2,gl.UNSIGNED_SHORT,true,4,0);
+ gl.bindVertexArray(null);
+ const order=p=>glassPart(p.name)?5:p.instances?(p.name==='tetangga'?3:4):p.margin&&p.name!=='daun'?2:1;
+ visible.sort((a,b)=>order(a)-order(b));
+ const capacity=visible.reduce((n,p)=>n+(p.cells?.length||1),0);
+ const sizes=new Int32Array(capacity),starts=new Int32Array(capacity),shifts=new Float32Array(6);
+ const stats={multi:!!multi,calls:0,patches:0,triangles:0,shadowCalls:0};
+ function submit(u,queue,depth=false,sky=null){
+  gl.bindVertexArray(vao);
+  let draws=0,total=0,n=0,staticCount=0;
+  gl.uniform1f(u.slideWindow,-smooth(sashPosition)*.67);
+  gl.uniform1f(u.slideRear,-smooth(doors[4])*1.195);
+  gl.uniform2f(u.rot,1,0);gl.uniform1f(u.slide,0);gl.uniform1i(u.repeatHouse,0);
+  for(const p of queue){
+   total+=p.count/3;
+   if((!p.margin||p.name==='daun')&&!p.instances&&!glassPart(p.name)){
+    staticCount++;
+    if(n&&starts[n-1]+4*sizes[n-1]===p.first)sizes[n-1]+=p.count;
+    else{starts[n]=p.first;sizes[n++]=p.count}
+   }
+  }
+  if(n&&multi){
+   multi.multiDrawElementsWEBGL(gl.TRIANGLES,sizes,0,gl.UNSIGNED_INT,starts,0,n);draws++
+  }else for(let j=0;j<n;j++){gl.drawElements(gl.TRIANGLES,sizes[j],gl.UNSIGNED_INT,starts[j]);draws++}
+  let glass=false;
+  for(let j=staticCount;j<queue.length;j++){
+   const p=queue[j];
+   if(p.instances){
+    let m=0;
+    do{shifts[m++]=queue[j++].offset}while(j<queue.length&&queue[j].first===p.first);
+    j--;
+    gl.uniform1i(u.repeatHouse,1);gl.uniform1fv(u['shifts[0]'],shifts);
+    gl.drawElementsInstanced(gl.TRIANGLES,p.count,gl.UNSIGNED_INT,p.first,m);
+    gl.uniform1i(u.repeatHouse,0);draws++;continue
+   }
+   if(glassPart(p.name)&&!glass){
+    if(sky){sky();draws++;sky=null}
+    glass=true;gl.enable(gl.BLEND);gl.depthMask(false);
+    // The static panes and sliding glass share a program. Preserve depth order.
+    if(multi){
+     let panes=0;
+     for(let k=j;k<queue.length;k++){
+      starts[panes]=queue[k].first;sizes[panes++]=queue[k].count;
+     }
+     multi.multiDrawElementsWEBGL(gl.TRIANGLES,sizes,0,gl.UNSIGNED_INT,starts,0,panes);
+     draws++;break
+    }
+   }
+   const gate=p.name==='door',bath=p.name.startsWith('bath');
+   if(gate){
+    const angle=smooth(doors[0])*Math.PI/2;
+    gl.uniform2f(u.rot,Math.cos(angle),Math.sin(angle))
+   }
+   if(bath)gl.uniform1f(u.slide,p.name==='bath2'?-smooth(doors[3])*.78:p.name==='bath0'?-smooth(doors[1])*.79:-smooth(doors[2])*.85);
+   gl.drawElements(gl.TRIANGLES,p.count,gl.UNSIGNED_INT,p.first);draws++;
+   if(gate)gl.uniform2f(u.rot,1,0);
+   if(bath)gl.uniform1f(u.slide,0)
+  }
+  if(sky){sky();draws++}
+  if(glass){gl.disable(gl.BLEND);gl.depthMask(true)}
+  gl.bindVertexArray(null);
+  if(!depth){stats.calls=draws;stats.patches=queue.length;stats.triangles=total}
+  else stats.shadowCalls=draws;
+  return total
+ }
+ const smooth=x=>x*x*(3.-2.*x);
+ return {visible,submit,stats}
+}
+
+// Apertures in world metres. Cull only if all rays to an entire patch are
+// outside every opening. Leave the depth pass intact so hidden objects cast shadows.
+const faceFront=[[2.67,3.65,.20,2.61],[3.89,6.80,.34,2.84],[.55,2.08,3.48,6.0],[2.89,3.27,3.48,6],[3.88,6.8,3.80,5.96]];
+const faceRear=[[.77,1.66,.18,2.51],[2.61,4.06,1.22,2.74],[4.21,6.86,.18,2.76],[.36,1.76,5.10,5.82],[2.32,3.42,4.26,5.83],[4.13,5.98,4.24,5.82]];
+function outside(planes,x,y,z,dx,dy,dz){
+ for(const [a,b,c] of planes)
+  if(a*x+b*y+c*z+Math.abs(a)*dx+Math.abs(b)*dy+Math.abs(c)*dz<-.018)return true;
+ return false
+}
+function portals(eye,planes,x,holes){
+ const windows=[];
+ for(const h of holes){
+  if(!outside(planes,x-eye[0],22+(h[0]+h[1])*.5-eye[1],(h[2]+h[3])*.5-eye[2],.09,(h[1]-h[0])*.5,(h[3]-h[2])*.5))windows.push(h)
+ }
+ return windows
+}
+function through(p,eye,plane,windows){
+ if(!windows.length)return false;
+ const [x,y,z]=eye,dx=p.center[0]-x,hx=p.span[0]*.5;
+ if(Math.abs(dx)<=hx+Math.abs(plane-x))return true;
+ const a=(plane-x)/(dx-hx),b=(plane-x)/(dx+hx);
+ const dy=p.center[1]-y,dz=p.center[2]-z,hy=p.span[1]*.5,hz=p.span[2]*.5;
+ const left=y-22+Math.min((dy-hy)*a,(dy-hy)*b);
+ const right=y-22+Math.max((dy+hy)*a,(dy+hy)*b);
+ const low=z+Math.min((dz-hz)*a,(dz-hz)*b);
+ const high=z+Math.max((dz+hz)*a,(dz+hz)*b);
+ for(const w of windows)if(left<w[1]&&right>w[0]&&low<w[3]&&high>w[2])return true;
+ return false
+}
+// A wall rectangle blocks a cluster only if it covers the entire projected box.
+// Floor-to-ceiling partitions in A3. 2 cm margin at the reveals.
+const walls=[
+ [1,24.55,6.43,9.84,.24,6.04],
+ [1,25.70,7.28,9.84,.24,3.04],
+ [1,25.55,7.40,9.84,3.45,6.04],
+ [1,25.55,3.14,5.39,3.45,6.04],
+ [0,6.4,25.62,28.86,3.45,6.04],
+ [1,23.65,2.16,5.37,.24,3.04],
+ [1,24.25,3.16,5.37,3.45,6.04],
+ [0,6.46,23.36,24.48,.24,3.04],
+ [1,22.06,2.03,9.97,.24,3.04],[1,28.94,2.03,9.97,.24,3.04],
+ [1,22.06,3.03,9.97,3.45,6.04],[1,28.94,3.03,9.97,3.45,6.04]
+];
+function blocked(p,eye){
+ for(const [j,at,L,R,B,T] of walls){
+  const t=at-eye[j],d=p.center[j]-eye[j],h=p.span[j]*.5;
+  if(t*d<=0||Math.abs(d)-h<=Math.abs(t)+.02)continue;
+  const a=t/(d-h),b=t/(d+h),k=1-j,v=p.center[k]-eye[k],w=p.span[k]*.5;
+  if(eye[k]+Math.min((v-w)*a,(v-w)*b)<L||eye[k]+Math.max((v+w)*a,(v+w)*b)>R)continue;
+  const z=p.center[2]-eye[2],r=p.span[2]*.5;
+  if(eye[2]+Math.min((z-r)*a,(z-r)*b)>B&&eye[2]+Math.max((z+r)*a,(z+r)*b)<T)return true
+ }
+ return false
+}
+
+function from64(str){
+ if(Uint8Array.fromBase64)return Uint8Array.fromBase64(str);
+ const s=atob(str),a=new Uint8Array(s.length);
+ for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
+ return a
+}
+async function createRenderer(canvas){
+ const gl=canvas.getContext('webgl2',{alpha:true,antialias:!mobile,powerPreference:'default',preserveDrawingBuffer:false});
+ if(!gl)throw new Error('WebGL 2');
+ const lookup=gl.getExtension('WEBGL_debug_renderer_info');
+ const cpu=!!lookup&&/swiftshader|llvmpipe/i.test(gl.getParameter(lookup.UNMASKED_RENDERER_WEBGL));
+ function build(fragment,vs=vertexSource){
+  const prog=gl.createProgram();
+  for(const [kind,source] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fragment]]){
+   const shader=gl.createShader(kind);
+   gl.shaderSource(shader,source);gl.compileShader(shader);
+   if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(shader));
+   gl.attachShader(prog,shader);gl.deleteShader(shader)
+  }
+  gl.linkProgram(prog);
+  if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(prog));
+  const u={};
+  for(let i=0;i<gl.getProgramParameter(prog,gl.ACTIVE_UNIFORMS);i++){
+   const name=gl.getActiveUniform(prog,i).name;
+   if(!name.startsWith('bounds'))u[name]=gl.getUniformLocation(prog,name)
+  }
+  if(vs===vertexSource)gl.uniformBlockBinding(prog,gl.getUniformBlockIndex(prog,'PatchData'),0);
+  return {prog,u}
+ }
+ const main=build(fragSource),depth=build('#version 300 es\nprecision highp float; void main(){}');
+ const backdrop=build(skyFragment,skyVertex);
+ gl.useProgram(backdrop.prog);gl.uniform1i(backdrop.u.horizon,8);
+ gl.useProgram(main.prog);
+ const aniso=gl.getExtension('EXT_texture_filter_anisotropic');
+ const loadImages=Promise.all(['wood','walnut','cloth','stone','plaster','bark','transport','horizon'].map(async(key,i)=>{
+  const unit=i>=6?i+1:i;
+  const im=new Image();im.src=key==='transport'&&!cfg.mesh&&(mobile||gl.getParameter(gl.MAX_TEXTURE_SIZE)<2560)?'transport-hp.webp':cfg.images[i];await im.decode();
+  gl.activeTexture(gl.TEXTURE0+unit);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  const limit=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  let source=im;
+  if(Math.max(im.width,im.height)>limit){
+   const ratio=limit/Math.max(im.width,im.height);
+   source=document.createElement('canvas');
+   source.width=Math.round(im.width*ratio);source.height=Math.round(im.height*ratio);
+   source.getContext('2d').drawImage(im,0,0,source.width,source.height)
+  }
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,source);
+  gl.uniform1i(main.u[key],unit);
+  if(key==='transport'){
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+   return
+  }
+  gl.generateMipmap(gl.TEXTURE_2D);
+  if(key==='horizon'){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return}
+  if(aniso)gl.texParameterf(gl.TEXTURE_2D,aniso.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(mobile?2:4,gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+
+ }));
+ const payload=cfg.mesh?new Blob([from64(cfg.mesh)]):await (await fetch('jalan.bin')).blob();
+ const stream=payload.stream().pipeThrough(new DecompressionStream('gzip'));
+ const buffer=await new Response(stream).arrayBuffer();
+ // Reconstruct one patch at a time so the scratch space never exceeds the largest patch.
+ const scratch=new Uint8Array(Math.max(...cfg.parts.map(p=>Math.max(p.verts*16,p.count*(p.verts<65536?2:4)))));
+ function unpack(offset,n,width){
+  const bytes=new Uint8Array(buffer,offset,n*width);
+  scratch.set(bytes);
+  for(let col=0;col<width;col++)for(let i=col,j=col*n;i<bytes.length;i+=width)bytes[i]=scratch[j++]
+ }
+ for(const p of cfg.parts){
+  unpack(p.start,p.verts,16);
+  unpack(p.start+p.verts*16,p.count,p.verts<65536?2:4)
+ }
+ await loadImages;
+ const {visible,submit,stats}=geometry(gl,buffer,cfg.parts);
+ const mirrorView=makeMirror(gl,main,visible,submit);
+ const queue=[];
+ const size=mobile?1024:2048;
+ gl.activeTexture(gl.TEXTURE6);
+ const sunMap=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,sunMap);
+ gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,size,size);
+ for(const [field,value] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE],[gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,field,value);
+ gl.uniform1i(main.u.sunMap,6);gl.uniform1f(main.u.texel,1/size);
+ const fb=gl.createFramebuffer();
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+ gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,sunMap,0);
+ gl.drawBuffers([gl.NONE]);gl.readBuffer(gl.NONE);
+ if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('Depth buffer');
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ gl.enable(gl.DEPTH_TEST);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+ const sunPath=[[1,-.40,.68],[.36,.14,1.],[-1,.29,.45],[1,-.4,.68]];
+ const sunlight=[[1.06,.94,.80],[1.03,1.01,.99],[1.08,.70,.43],[1,.93,.82]];
+ // Reuse a single texture. Keep a tight field in the home and cache a larger
+ // projection for the path. Avoid rebuilding when hovering on the threshold.
+ const garden=[29.,25.5,2.,30.],house=[8.,25.5,2.,10.3];
+ let shadowState=-1,shadowPeriod=-1,shadowService=-1,shadowWindow=-1,region=house,paintedRegion=null;
+ const parkCasters=visible.filter(p=>!['geser','pintuKaca','kaca','anak','utama','keluarga','dapur','atas','bawah'].includes(p.name));
+ const casters=visible.filter(p=>p.name!=='kaca'&&p.name!=='geser'&&p.name!=='pintuKaca'&&p.name!=='seberang'&&p.name!=='pohon'&&(!p.offset||p.offset===16));
+ function shadows(){
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,size,size);
+  gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(depth.prog);
+  gl.uniform3fv(depth.u.solar,sunPath[period]);shadowPeriod=period;
+  gl.uniform1i(depth.u.depthOnly,1);gl.uniform2f(depth.u.lens,1,1);
+  gl.uniform4fv(depth.u.shadowRegion,region);
+  submit(depth.u,region===garden?parkCasters:casters,true);paintedRegion=region;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  shadowWindow=sashPosition;shadowState=doors[0];shadowService=doors[3]
+ }
+ function paint(cam,night){
+  if(district()||walker.d< -6.8)region=garden;
+  else if(walker.d> -6.22)region=house;
+  if(!night&&(paintedRegion!==region||shadowPeriod!==period||shadowWindow!==sashPosition&&(sashPosition===0||sashPosition===1)||doors[3]!==shadowService&&(doors[3]===0||doors[3]===1)||shadowState===-1||doors[0]!==shadowState&&(doors[0]===0||doors[0]===1)))shadows();
+  gl.viewport(0,0,canvas.width,canvas.height);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const {eye,f,r,t,sx,sy}=cam,{u,prog}=main;gl.useProgram(prog);
+  gl.uniform4fv(u.shadowRegion,region);gl.uniform1i(u.night,night?1:0);
+  gl.uniform1f(u.timeOfDay,period);
+  gl.uniform3fv(u.solar,sunPath[period]);gl.uniform3fv(u.solarTint,sunlight[period]);gl.uniform1f(u.bulbs,lamps?1:0);
+  gl.uniform3fv(u.eye,eye);gl.uniform3fv(u.fw,f);gl.uniform3fv(u.side,r);gl.uniform3fv(u.topDir,t);gl.uniform2f(u.lens,sx,sy);
+  const planes=[f,r.map((x,i)=>f[i]*sx+x),r.map((x,i)=>f[i]*sx-x),t.map((x,i)=>f[i]*sy+x),t.map((x,i)=>f[i]*sy-x)];
+  const extra=mirrorView(cam,planes);
+  const mirrorCalls=extra?stats.calls:0;
+  if(extra){
+   gl.uniform3fv(u.eye,eye);gl.uniform3fv(u.fw,f);gl.uniform3fv(u.side,r);gl.uniform3fv(u.topDir,t);gl.uniform2f(u.lens,sx,sy)
+  }
+  const inside=walker.d>.19&&walker.d<7.84&&walker.u<7,indoor=inside&&!stairs(walker.u,walker.d);
+  const inBedroom=walker.up&&walker.u>=3.62;
+  const facingFront=walker.d<3.55;
+  const front=inside?portals(eye,planes,10,faceFront):faceFront;
+  const backPlane=walker.up?3:2;
+  // Test from the street as well as from the driveway. The side walls are solid.
+  const onDrive=eye[0]>10.18;
+  const outsideFront=onDrive?portals(eye,planes,10,faceFront):null;
+  function hiddenFromDrive(c){
+   if(c.hi[0]>9.86||c.lo[1]<22.02||c.hi[1]>28.98||c.hi[2]>6.03)return false;
+   if(c.lo[0]>2.08 && !through(c,eye,10,outsideFront))return true;
+   return blocked(c,eye)
+  }
+  const rear=inside?portals(eye,planes,backPlane,faceRear):faceRear;
+  queue.length=0;
+  for(const p of visible){
+   const {name,center,span,margin}=p;
+   if((name==='wet0'||name==='wet1')&&(name!==(walker.up?'wet1':'wet0')||walker.u>3.58||walker.d<.1))continue;
+   if(indoor){
+    if(!walker.up&&(name==='atas'||name==='utama'||name==='anak'||name==='bath1'))continue;
+    if(walker.up&&(name==='bawah'||name==='keluarga'||name==='dapur'||name==='bath0'||name==='bath2'||name==='door'))continue;
+    if(inBedroom&&name===(facingFront?'anak':'utama'))continue;
+    if(inBedroom&&facingFront&&(name==='belakang'||name==='luar'))continue;
+    if(inBedroom&&!facingFront&&(name==='tanaman'||name==='seberang'||name==='pohon'))continue;
+    if(name==='tetangga'&&walker.d>1.1&&Math.abs(p.center[1]-eye[1])>17)continue;
+   }
+   if(!inside&&walker.d<=0&&(name==='anak'||name==='utama'&&!walker.up))continue;
+   if((name==='laundry'||name==='bath2')&&(walker.up||walker.d<6.48))continue;
+   if(name==='link'&&inside&&walker.u<5.85&&walker.d>1&&walker.d<6.44)continue;
+   if((name==='frontage'||name==='utility')&&inside&&!front.length)continue;
+   if((name==='courtyard'||name==='foliage'||name==='sliding'||name==='pintuKaca')&&(walker.d< -5.04||walker.d<-.25&&walker.u<3.65))continue;
+
+   const x=center[0]-eye[0],y=center[1]-eye[1],z=center[2]-eye[2];
+   if(outside(planes,x,y,z,span[0]*.5+margin,span[1]*.5+margin,span[2]*.5+margin))continue;
+   if(inside && !margin){
+    if(p.lo[0]>=9.998&&!through(p,eye,10,front))continue;
+    if(p.hi[0]<=backPlane+.001&&!through(p,eye,backPlane,rear))continue;
+    if(name==='tetangga'&&!front.length&&!rear.length)continue;
+    if(p.count>=600 && blocked(p,eye))continue
+   }
+   if(!p.cells){ queue.push(p);continue}
+   for(const c of p.cells){
+    const {span:s,center:m}=c;
+    if(outside(planes,m[0]-eye[0],m[1]-eye[1],m[2]-eye[2],s[0]*.5,s[1]*.5,s[2]*.5))continue;
+    if(onDrive&&hiddenFromDrive(c))continue;
+    if(inside){
+     if(c.lo[0]>=10&&!through(c,eye,10,front))continue;
+     if(c.hi[0]<=backPlane&&!through(c,eye,backPlane,rear))continue;
+     if(blocked(c,eye))continue
+    }
+    queue.push(c)
+   }
+  }
+  // Draw at far depth once, before glass. Interior walls reject the sky.
+  const showSky=!inside||front.length||rear.length;
+  const count=submit(u,queue,false,showSky?()=>{
+   const b=backdrop.u;gl.useProgram(backdrop.prog);
+   gl.uniform3fv(b.fw,f);gl.uniform3fv(b.side,r);gl.uniform3fv(b.topDir,t);gl.uniform2f(b.lens,sx,sy);
+   gl.uniform1f(b.timeOfDay,period);
+   gl.depthFunc(gl.LEQUAL);
+   gl.drawArrays(gl.TRIANGLES,0,3);
+   gl.depthFunc(gl.LESS);gl.useProgram(prog)
+  }:null);
+  stats.calls+=mirrorCalls;stats.triangles+=extra;
+  return count+extra
+ }
+ return {paint,cpu,stats}
+}
+
+// [heading, elevation, vertical field of view] and markers with world XYZ.
+// Keep visual targets in the opening when a room is around a corner.
+const views={
+ depan:{name:'Tampak depan',level:'Area luar',angle:[-92,7,56],
+  spots:[['pintu',10,25.15,1.35,'Masuk rumah'],['taman',13.5,27.72,.73,'Taman']]},
+ taman:{name:'Taman depan',level:'Area luar',angle:[-55,-7,72],detail:['Palem','Taman depan'],
+  spots:[['pintu',10,25.14,1.2,'Masuk rumah'],['depan',18,25.7,.23,'Ke jalan']]},
+ pintu:{name:'Pintu masuk',angle:[-90,-4,66],
+  spots:[['keluarga',6.18,25.52,.97,'Ruang keluarga'],['taman',12.5,25.48,.75,'Taman']]},
+ keluarga:{name:'Ruang keluarga',angle:[80,-11,68],detail:['BantalSofa','Sofa dan bantal'],
+  spots:[['sofa',8.06,27.84,.77,'Sofa'],['dapur',4.65,26.47,.67,'Ruang makan'],['tangga',6.18,24.33,.49,'Tangga'],['pintu',7.07,25.4,.86,'Pintu masuk']]},
+ sofa:{name:'Sudut sofa',angle:[0,-11,62],detail:['BantalSofa','Sofa dan bantal'],
+  spots:[['dapur',4.48,26.58,.71,'Ruang makan'],['keluarga',6.57,27.04,.79,'Ruang keluarga']]},
+ dapur:{name:'Dapur dan ruang makan',angle:[-141,-10,69],detail:['Anyaman','Rotan dan kayu'],
+  spots:[['tangga',6.05,23.25,.54,'Tangga'],['keluarga',7.54,27.41,.57,'Ruang keluarga']]},
+ belakang:{name:'Teras belakang',level:'Area luar'},cuci:{name:'Ruang cuci'},samping:{name:'Jalur samping',level:'Area luar'},
+ tangga:{name:'Tangga',angle:[86,15,71],
+  spots:[['atas',8.75,22.77,2.03,'Lantai 2'],['dapur',5.9,26.4,.55,'Ruang makan'],['pintu',6.6,25.06,.9,'Pintu masuk']]},
+ atas:{name:'Selasar atas',level:'Lantai 2',angle:[-14,-4,79],
+  spots:[['utama',6.96,25.65,4.76,'Kamar utama'],['kedua',6.1,25.72,4.72,'Kamar kedua'],['tangga',6.38,23.92,3.48,'Turun']]},
+ utama:{name:'Kamar utama',level:'Lantai 2',angle:[36,-12,65],detail:['Bantal','Linen dan jahitan'],
+  spots:[['atas',7.02,25.56,4.48,'Selasar']]},
+ kedua:{name:'Kamar kedua',level:'Lantai 2',angle:[-45,-13,63],
+  spots:[['atas',5.85,25.61,4.33,'Selasar']]}
+};
+const order=Object.keys(views);
+const icons={
+ pano:'M2 5Q12 9 22 5V19Q12 15 2 19ZM7 12h10m-2-2 2 2-2 2M9 10l-2 2 2 2',
+ moon:'M20.6 14.1A9 9 0 0 1 9.9 3.4a9 9 0 1 0 10.7 10.7Z',
+ sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z',
+ sliders:'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+ full:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',exit:'M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4',
+ plan:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16M15 5v16',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14',reset:'M3 4v6h6M4 9a8.5 8.5 0 1 1 .8 8',
+ next:'M9 5l7 7-7 7',back:'M15 5l-7 7 7 7',pin:'M5 14l7-7 7 7',close:'M6 6l12 12M6 18L18 6',
+ play:'M6 4l13 8-13 8Z', pause:'M8 5v14M16 5v14',lens:'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0ZM15 15l6 6M8 10.5h5M10.5 8v5'
+};
+const ico=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[k]||'<path d="'+icons[k]+'"/>')+'</svg>';
+document.querySelectorAll('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',ico(el.dataset.icon));el.title=el.getAttribute('aria-label')||el.innerText});
+function describe(id,k,label){const el=$(id);el.innerHTML=ico(k);el.setAttribute('aria-label',label);el.title=label}
+function pressed(id,yes){$(id).setAttribute('aria-pressed',String(yes))}
+let active='depan';
+// Emit the same local events as WUUS. No analytics requests in the preview.
+let hasStarted=false,wasIndoors=false;
+function tourEvent(action,id=plotHere()?.id){
+ window.dispatchEvent(new CustomEvent('wuus:properti',{detail:{action,source:'serambi-grove',type:id||'kawasan'}}))
+}
+function visitStep(moving){
+ if(!hasStarted&&moving){hasStarted=true;tourEvent('tur_dimulai')}
+ const inHouse=!district()&&walker.d>.15&&walker.d<(walker.up?7:7.88)&&walker.u<7;
+ if(hasStarted&&inHouse&&!wasIndoors)tourEvent('masuk_interior','A3');
+ wasIndoors=inHouse
+}
+$('plan').addEventListener('toggle',e=>{if(e.newState==='open')tourEvent('peta_dibuka')});
+document.querySelector('#details .contact').addEventListener('click',()=>tourEvent('klik_kontak'));
+function estateSVG(full=false){
+ let blocks='';
+ for(const x of [2,48])for(let i=0;i<6;i++){
+  const isA3=i===2&&x===2;
+  blocks+='<rect x="'+x+'" y="'+(47-i*8)+'" width="10" height="7" rx=".6" fill="'+(isA3?'#ffd587':'#70879a')+'"/>';
+ }
+ const line=(pts,color,w)=>'<polyline points="'+pts.map(([x,y])=>x.toFixed(2)+','+(60-y).toFixed(2)).join(' ')+'" stroke="'+color+'" stroke-width="'+w+'" stroke-linejoin="round"/>';
+ return '<svg viewBox="0 0 60 60" aria-hidden="true" style="stroke:none;fill:none;background:#152c41">'+
+  '<rect x="15" y="6" width="30" height="48" rx="2" fill="#42586b"/><rect x="22.5" y="12" width="15" height="36" rx="2" fill="#365f54"/>'+
+  blocks+'<rect x="23" y="56" width="2" height="4" fill="#f1e6d4"/><rect x="8" y="56.5" width="5.8" height="3" fill="#859aa8"/><rect x="20" y=".75" width="20" height="4.5" fill="#446558"/>'+
+  parkPaths.slice(1).map(pts=>line(pts,'#cee2cd',.63)).join('')+
+  '<rect x="26.8" y="16.4" width="6.4" height="4.4" rx=".4" fill="#c88f68"/><rect x="26.5" y="35.8" width="6.4" height="4.6" rx=".6" fill="#c6ac70"/>'+
+  line(approachXY,'#ffdb95',.77)+
+  (full?'<g fill="#fff" style="font:600 2.9px Manrope,sans-serif"><text x="26" y="31">Taman</text><text x="29" y="58.5">Gerbang</text><text x="23.6" y="10.8">Pendopo</text><text x="25.8" y="44.4">Main</text></g>':'')+'</svg>'
+}
+function sitePosition(p){return [(10-p.d)/.6,100-(22+p.u)/.6,p.yaw]}
+function districtPlan(){
+ $('openLots').hidden=false;$('plan').classList.add('estate');const el=$('drawing');
+ pressed('lower',false);pressed('upper',false);pressed('district',true);
+ $('planTitle').textContent='Serambi Grove';
+ el.classList.add('up');el.innerHTML=estateSVG(true);
+ const [x,y,a]=sitePosition(panelPose());
+ for(const plot of plots){
+  const tag=document.createElement('span');tag.className='lotMark';
+  tag.style.left=(plot.east?88:12)+'%';tag.style.top=(60-plot.y)/.6+'%';
+  tag.textContent=plot.id;el.append(tag)
+ }
+ const dot=document.createElement('span');
+ dot.className='location';dot.setAttribute('aria-label','Posisi Anda');
+ dot.style.cssText='left:'+x+'%;top:'+Math.min(96,y)+'%;transform:translate(-50%,-50%) rotate('+a+'deg)';
+ el.append(dot);$('rooms').replaceChildren();$('rooms').setAttribute('aria-label','Tujuan di kawasan');
+   for(const [label,dest] of [...siteStops,['Keliling taman','parkTour'],['Ikuti rute ke A3','entrance']]){
+  const play=dest==='parkTour'||dest==='entrance';
+  const b=document.createElement('button');b.innerHTML=label+ico(play?'play':'next');b.dataset.dest=dest;
+  if(!play&&district()&&siteKey()===dest)b.setAttribute('aria-current','true');
+  b.onclick=()=>{$('plan').close();if(dest==='parkTour')startPark();else if(dest==='entrance')startArrival(district());else jump(dest)};
+  $('rooms').append(b)
+ }
+}
+$('district').onclick=districtPlan;
+$('toBack').onclick=()=>{$('details').close();startService()};
+let chosenPlot='A3';
+function plotHere(){
+ if(!district())return plots.find(p=>p.id==='A3');
+ return plots.find(p=>Math.abs(p.y-22-walker.u)<2.36&&Math.abs(p.x-10+walker.d)<1.07)
+}
+function readPlot(){
+ const plot=plotHere();
+ const other=plot&&plot.id!=='A3';
+ const viewingA3=plot?.id==='A3';
+ $('infoTitle').textContent='Serambi Grove'+(plot?' · '+plot.id:'');
+ $('homeNote').hidden=$('specA3').hidden=!viewingA3;
+ $('lotNote').hidden=viewingA3;
+ $('visitA3').hidden=!district();$('toA3').hidden=district();
+ $('lotNote').textContent=other?'Contoh desain di lahan 120 m². Kavling '+plot.id+' menampilkan fasad. Untuk melihat interior dua lantai, ikuti rute ke A3.':'Contoh desain dengan 12 kavling, taman, pendopo, dan area bermain. A3 dapat dijelajahi hingga lantai dua.';
+ $('toBack').hidden=!viewingA3;
+ const contact=document.querySelector('#details .contact');
+ const url=new URL(contact.href);
+ url.searchParams.set('utm_content','serambi-grove'+(plot?'-'+plot.id.toLowerCase():''));
+ contact.href=url.href
+}
+const offline=location.protocol==='file:';
+$('copyLot').textContent=offline?'Salin lokasi lokal':'Salin tautan';
+function selectPlot(id){
+ chosenPlot=id;
+ for(const b of $('lotList').children)b.setAttribute('aria-pressed',String(b.textContent===id));
+ $('selection').textContent=id+' · '+(id==='A3'?'Tur lengkap':'Tampak depan')+' · Tanah 120 m²';
+ $('openLot').textContent=id==='A3'?'Jelajahi A3':'Lihat fasad';
+ $('manualCopy').hidden=$('copyResult').hidden=true
+}
+for(const plot of plots){
+ const b=document.createElement('button');
+ b.textContent=plot.id;b.onclick=()=>selectPlot(plot.id);
+ $('lotList').append(b)
+}
+function openLots(){
+ $('details').close();$('plan').close();
+ const here=plotHere();
+ selectPlot(here?.id||chosenPlot);
+ $('lots').showModal()
+}
+$('openLots').onclick=$('choosePlot').onclick=openLots;
+$('visitA3').onclick=()=>{$('details').close();startArrival(true)};
+$('post').onclick=()=>{$('lots').close();jump('pos')};
+$('guest').onclick=()=>{$('lots').close();jump('tamu')};
+$('north').onclick=()=>{$('lots').close();jump('resapan')};
+function plotLink(){
+ const link=new URL('/tur/kawasan/serambi-grove',location.origin);
+ link.search='';link.hash='';
+ link.searchParams.set('unit',chosenPlot);
+ return link.href
+}
+$('copyLot').onclick=async()=>{
+ const link=plotLink();
+ try{
+  await navigator.clipboard.writeText(link);
+  tourEvent('tautan_disalin',chosenPlot);
+  $('copyResult').textContent=offline?'Lokasi disalin. Hanya berlaku di perangkat ini.':'Tautan disalin.'
+ }catch{
+  const field=$('manualCopy');field.hidden=false;field.value=link;field.select();
+  $('copyResult').textContent='Salin alamat yang dipilih.'
+ }
+ $('copyResult').hidden=false
+};
+$('openLot').onclick=()=>{
+ $('lots').close();
+ history.replaceState(null,'','?unit='+chosenPlot);
+ tourEvent('kavling_dipilih',chosenPlot);
+ jump(chosenPlot==='A3'?'depan':'unit'+chosenPlot)
+};
+$('toA3').onclick=()=>{$('details').close();startArrival()};
+function floorPlan(up){
+ $('openLots').hidden=true;$('plan').classList.remove('estate');
+ pressed('district',false);$('planTitle').textContent='Denah A3';
+ $('rooms').setAttribute('aria-label','Pilih ruang');
+ const panel=$('drawing');
+ pressed('upper',up);pressed('lower',!up);
+ panel.classList.toggle('up',up);
+ const h=up?280:600;
+ const dots={depan:[126,534],taman:[211,442],pintu:[126,310],keluarga:[186,225],sofa:[232,293],dapur:[146,118],belakang:[222,34],cuci:[52,60],samping:[299,184],tangga:[33,225],atas:[112,144],utama:[201,174],kedua:[197,83]};
+ panel.innerHTML=blueprint(up);
+ const pose=panelPose();
+ if(up===pose.up&&!district()){
+  const dot=document.createElement('span');
+  dot.className='location';dot.setAttribute('aria-label','Posisi Anda');
+  dot.style.left=clamp(pose.u/(up?7:8)*100,3,97)+'%';dot.style.top=clamp(((up?280:400)-pose.d*40)*100/h,2,97)+'%';
+  dot.style.transform='translate(-50%,-50%) rotate('+(90+pose.yaw)+'deg)';
+  panel.append(dot)
+ }
+ $('rooms').replaceChildren();
+ order.filter(k=>(views[k].level==='Lantai 2')===up).forEach(k=>{
+  const [x,y]=dots[k],title=views[k].name;
+  for(const pin of [false,true]){
+   const b=document.createElement('button');
+   b.setAttribute('aria-current',String(active===k));
+   b.onclick=()=>{$('plan').close();jump(k)};
+   if(pin){
+    b.className='pin';b.setAttribute('aria-label','Pilih '+title);b.title=title;
+    b.style.top=(y+(!up&&!['belakang','cuci','samping'].includes(k)?40:0))/h*100+'%';
+    b.style.left=x/(up?280:320)*100+'%';panel.append(b)
+   }else{b.dataset.dest=k;b.innerHTML=title+ico('next');$('rooms').append(b)}
+  }
+ })
+}
+$('lower').onclick=()=>floorPlan(false);
+$('upper').onclick=()=>floorPlan(true);
+$('map').onclick=()=>{if(active){stop();if(district())districtPlan();else floorPlan(walker.up);$('plan').showModal()}};
+$('options').onclick=()=>{stop();$('settings').showModal()};
+$('reset').onclick=()=>{if(active){jump('depan')}$('settings').close()};
+
+for(const d of document.querySelectorAll('dialog')){
+ d.querySelector('.close').onclick=()=>d.close();
+ d.addEventListener('click',e=>{
+  if(e.target!==d)return;
+  const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()
+ });
+}
+
+const canvas=$('scene'),stick=$('stick'),held=new Set(),touches=new Map();
+let joy=null,strafe=0,forward=0,night=false,high=false,renderer=null,request=0,prev=0,refine=0;
+let animation=false,pausedAt=null,started=0,tipSeen=false,scale=1,movingFrames=0,elapsed=0,triangles=0;
+const route=[
+ [0,3.16,-9.5,-90,8],[4,3.16,-4.8,-84,3],[7.8,3.16,-.75,-90,-4],[12,3.16,3.88,-90,-5],
+ [13.6,3.45,3.9,-12,-5],[16,5.43,3.88,75,-12],[18,5.44,3.83,89,-13],[21,5.69,3.94,209,-11],
+ [23,3.85,4.03,251,-11],[25,2.95,4.07,191,-13],[28,.68,4.03,110,12],
+ [28.9,.68,3.61,90,20],[32.5,.68,.74,90,4],[34,.74,.74,2,-5],[35.7,1.94,.74,-19,8],
+ [37,1.94,1.13,-90,18],[40.4,1.94,3.98,-90,1],[42.5,2.99,4.14,-9,-4],[44.6,4.52,4.16,-39,-11],
+ [46.5,4.58,4.17,-69,-12],[48,4.53,4.17,-125,-9],[50.25,3.04,4.16,-231,-5],
+ [51.8,3.06,3.02,-309,-6],[53,3.59,3.02,-358,-9],[55,4.47,3.02,-325,-13],[58,4.48,2.67,-349,-14],[60,4.48,2.64,-354,-12]
+];
+// Separate trip from the entrance, reusing the same collision and door code.
+// At the end of the crossing the visitor is on the original A3 route.
+const arrival=[
+ [0,25.75,.22,-10,1],[3.6,25.75,5.25,0,2],[4.2,25.55,6,0,1],
+ [9.6,25.55,14.1,-6,0],[10.9,24.5,15.4,0,0],[11.4,24.5,16,0,1],
+ [14.8,24.5,21,25,1],[17.9,24.5,25.68,-8,2],[19.8,24.5,26.5,-90,5],
+ [23.6,18.97,26.5,-96,7],[25.8,15.75,26.5,-104,6],[26.7,15.75,25.55,-91,4],
+ [30,11.15,25.55,-96,2],[30.7,10.4,25.16,-90,-3],[32.9,8.12,25.16,-90,-6],
+ [34.6,6.12,25.16,-52,-6],[36.2,6.12,26.12,5,-9],[37.3,6.12,27.43,71,-11],[39,6.12,27.43,89,-13]
+].map(([s,x,y,yaw,pitch])=>[s,y-22,10-x,yaw,pitch]);
+let approaching=false,trip=null;
+function tourPath(){return trip||(approaching?arrival:route)}
+function startArrival(here=false){
+ if(here){release();manual();seat(false);trip=homeScript()}
+ else jump('gerbang');
+ approaching=true;started=performance.now();animation=true;playLabel();redraw()
+}
+function startPark(){
+ jump('lintas');walker.yaw=0;walker.pitch=-2;
+ trip=gardenScript();started=performance.now();animation=true;playLabel();redraw()
+}
+const serviceTrip=[
+ [0,6.18,4.18,-92,-8],[2.7,6.18,7.51,-90,-8],[3.68,6.18,8.55,-112,-9],
+ [4.84,6.18,8.55,-182,-8],[7.55,3.2,8.55,-169,-9],[9.42,1.23,8.55,-226,-10],
+ [10.66,1.23,8.55,-268,-18],[11.89,1.23,7.41,-245,-28],[13.46,1.23,7.41,-204,-20],
+ [14.81,1.23,8.55,-98,-9],[16.13,1.23,8.55,-9,-12],[19,4.55,8.55,28,-7],
+ [21.5,7.45,8.55,14,-5],[22.88,7.45,8.55,90,-4],[32.28,7.45,-5.6,90,-3],
+ [34.05,7.45,-5.6,184,1],[37.31,3.55,-5.6,220,5],[38.53,3.55,-5.6,265,8]
+];
+function startService(){
+ jump('dapur');trip=serviceTrip;Object.assign(walker,{u:6.18,d:4.18,yaw:-92,pitch:-8});
+ started=performance.now();animation=true;playLabel();redraw()
+}
+function guided(time,path=tourPath()){
+ const duration=path[path.length-1][0];
+ let i=1;
+ while(i<path.length-1&&path[i][0]<time)i++;
+ const a=path[i-1],b=path[i],p=clamp((time-a[0])/(b[0]-a[0]),0,1);
+ const s=p*p*(3-2*p);
+ // Travel at a steady speed. Ease into turns and pauses.
+ step(a[1]+(b[1]-a[1])*p-walker.u,a[2]+(b[2]-a[2])*p-walker.d);
+ walker.yaw=a[3]+(b[3]-a[3])*s;walker.pitch=a[4]+(b[4]-a[4])*s;
+ $('progress').style.transform='scaleX('+time/duration+')';
+ if(time>=duration)stop()
+}
+function playLabel(){
+ const label=endurance?'Akhiri uji':animation?'Jeda tur':pausedAt!==null?'Lanjutkan':'Tur Otomatis';
+ $('play').innerHTML=ico(animation?'pause':'play')+label;$('play').setAttribute('aria-label',label);
+ $('play').title=label;pressed('play',animation);$('progress').hidden=!animation&&pausedAt===null;
+ syncExplore()
+}
+function stop(){trip=null;approaching=false;if(endurance)endTest(false);if(animation||pausedAt!==null){animation=false;pausedAt=null;playLabel()}}
+function manual(){stop();$('tip').hidden=true;tipSeen=true}
+function resetStick(){joy=null;strafe=forward=0;$('knob').style.transform=''}
+function release(){clearTimeout(refine);held.clear();touches.clear();resetStick();stop();prev=0}
+function jump(k){release();seat(false);place(k);refresh();visitStep(true);manual();redraw()}
+function refresh(){
+ active=locate();
+ const {u,d,up}=walker;
+ const wc=u<(up?2.25:1.64)&&d>4.64&&d<6.68;
+ const frontage=plots.find(v=>v.id!=='A3'&&Math.abs(v.y-22-u)<2.36&&Math.abs(v.x-10+d)<1.07);
+ const heading=frontage?'Serambi Grove · '+frontage.id:district()?'Serambi Grove':'Serambi Grove · A3';
+ if($('building').textContent!==heading)$('building').textContent=heading;
+ const title=frontage?'Kavling '+frontage.id:district()?siteLabels[siteKey()]:wc?'Kamar mandi':active==='pintu'&&d>3?'Selasar':active==='taman'&&u<3?'Carport':active==='taman'&&d>-1.6?'Teras':views[active].name;
+ if($('name').textContent!==title)$('name').textContent=title;
+ const level=frontage?'Tampak depan':district()?'Kawasan':stairs(u,d)?'Antarlantai':(d<0||active==='samping'||active==='belakang')?'Area luar':up?'Lantai 2':'Lantai 1';
+ if($('floor').textContent!==level)$('floor').textContent=level;
+ syncPanel()
+}
+function redraw(){if(!request&&renderer&&!document.hidden&&$('gallery').hidden)request=requestAnimationFrame(loop)}
+// Only count intervals between consecutive walking frames, never idle time.
+const intervals=new Float32Array(300);
+let sampleIndex=0,wasWalking=false;
+$('options').addEventListener('click',()=>{
+ const count=Math.min(sampleIndex,intervals.length),result=$('cadence');
+ if(count<20){result.hidden=true;return}
+ const ms=intervals.slice(0,count).sort();
+ const fps=Math.round(1000*count/ms.reduce((sum,v)=>sum+v,0));
+ result.textContent='Saat bergerak · '+fps+' fps rata-rata · P95 '+Math.round(ms[Math.ceil(count*.95)-1])+' ms';
+ result.hidden=false
+});
+function loop(now){
+ request=0;
+ if(document.hidden||!renderer||!$('gallery').hidden)return;
+ // Stop computing repeated frames at 90/120 Hz when a phone is already showing 60 fps.
+ if(mobile&&prev&&now-prev<13.4&&now>prev&&(animation||held.size||joy!==null)){redraw();return}
+ const gapMs=prev?now-prev:0;
+ const continuous=prev&&gapMs<160;
+ const dt=continuous?clamp((now-prev)/1000,0,.095):.0167;prev=now;
+ const key=k=>Number(held.has(k));
+ const turning=key('ArrowRight')-key('ArrowLeft'),tilt=key('PageUp')-key('PageDown');
+ const y=forward+key('KeyW')+key('ArrowUp')-key('KeyS')-key('ArrowDown');
+ const x=strafe+key('KeyD')-key('KeyA');
+ walker.yaw+=turning*dt*88;walker.pitch=clamp(walker.pitch+tilt*dt*54,-79,79);
+ const v=dt*(key('ShiftLeft')||key('ShiftRight')?2.85:stairs(walker.u,walker.d)?1.26:1.8)/Math.max(1,Math.hypot(x,y));
+ const a=walker.yaw*rad;
+ const beforeU=walker.u,beforeD=walker.d,opening=soundEnabled&&doors.some(v=>v>0&&v<1);
+ if(animation){
+  if(endurance)testFrame(now);
+  if(animation)guided(Math.max(0,(now-started)/1000))
+ }
+ else if(x||y)step(v*(y*Math.cos(a)-x*Math.sin(a)),v*(-y*Math.sin(a)-x*Math.cos(a)));
+ const movingSash=sashPosition!==Number(sashOpen);
+ if(movingSash)sashPosition=clamp(sashPosition+(sashOpen?1:-1)*dt*1.8,0,1);
+ const door=animateDoors(dt);
+ if(soundEnabled)playMovement(Math.hypot(walker.u-beforeU,walker.d-beforeD),door&&!opening,now);
+ refresh();
+ if(x||y||turning||tilt||animation)visitStep(true);
+ const ongoing=!!(x||y||turning||tilt||door||movingSash||animation);
+ if(wasWalking&&ongoing&&gapMs>0)intervals[sampleIndex++%intervals.length]=gapMs;
+ wasWalking=ongoing;
+ const moving=ongoing||touches.size>0;
+ if(moving){
+  if(continuous&&dt>0&&ongoing){elapsed+=dt;movingFrames++}
+  if(movingFrames>16){
+   const mean=elapsed/movingFrames;
+   const base=mobile?.036:.025;
+   scale=clamp(scale*(mean>base?.86:mean<base*.68?1.08:1),.63,1);elapsed=movingFrames=0
+  }
+  // Stationary poses get full resolution without a per-frame timeout.
+  if(!ongoing){clearTimeout(refine);refine=setTimeout(()=>{prev=0;redraw()},180)}
+ }else{clearTimeout(refine);prev=0}
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ const budget=(mobile?(high?970000:545000):(high?3100000:1920000))*(moving?(mobile?.62:.83)*scale*scale:1);
+ const density=Math.min(devicePixelRatio,Math.sqrt(budget/(w*h)));
+ const W=Math.max(1,Math.round(w*density)),H=Math.max(1,Math.round(h*density));
+ if(canvas.width!==W)canvas.width=W;
+ if(canvas.height!==H)canvas.height=H;
+ triangles=renderer.paint(frame(w/h),night);
+ if(canvas.parentElement.hasAttribute('aria-busy'))canvas.parentElement.removeAttribute('aria-busy');
+ if(ongoing)redraw()
+}
+function axis(e){
+ const r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;
+ const m=Math.hypot(x,y),range=(r.width-$('knob').offsetWidth)/2,ratio=1/Math.max(range,m);
+ strafe=m>4?x*ratio:0;forward=m>4?-y*ratio:0;
+ $('knob').style.transform='translate('+strafe*range+'px,'+(-forward*range)+'px)';redraw()
+}
+stick.onpointerdown=e=>{
+ if(joy!==null||e.button!==0)return;
+ manual();seat(false);joy=e.pointerId;stick.setPointerCapture(joy);axis(e)
+};
+stick.onpointermove=e=>{if(joy===e.pointerId)axis(e)};
+stick.onlostpointercapture=stick.onpointercancel=stick.onpointerup=e=>{if(joy===e.pointerId){resetStick();redraw()}};
+const gap=()=>{const [a,b]=touches.values();return Math.hypot(a[0]-b[0],a[1]-b[1])};
+function zoom(by){walker.zoom=clamp(walker.zoom*by,.81,2.35);redraw()}
+canvas.onpointerdown=e=>{
+ if(e.button!==0||touches.size>=2)return;
+ manual();canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,[e.clientX,e.clientY])
+};
+canvas.onpointermove=e=>{
+ const last=touches.get(e.pointerId);if(!last)return;
+ const before=touches.size===2?gap():0;
+ touches.set(e.pointerId,[e.clientX,e.clientY]);
+ if(before>0){zoom(gap()/before);return}
+ const factor=(e.pointerType==='mouse'?.15:.235)/walker.zoom;
+ walker.yaw-=(e.clientX-last[0])*factor;walker.pitch=clamp(walker.pitch+(e.clientY-last[1])*factor,-79,79);redraw()
+};
+canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{touches.delete(e.pointerId);redraw()};
+canvas.onwheel=e=>{e.preventDefault();manual();zoom(Math.exp(-e.deltaY*.0012))};
+window.addEventListener('keydown',e=>{
+ if(!renderer || e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]'))return;
+ if(!$('gallery').hidden){
+  if(e.key==='Escape')exitPano();
+  else if(e.code==='KeyW'||e.code==='KeyS'){
+   const f=$('gallery').querySelector('iframe');
+   if(f){e.preventDefault();f.focus();f.contentWindow.dispatchEvent(new KeyboardEvent('keydown',{code:e.code,key:e.key,repeat:e.repeat}))}
+  }
+  return
+ }
+ if(e.key==='Escape'){release();redraw();return}
+ if(e.key==='+'||e.key==='-'){zoom(e.key==='+'?1.1:1/1.1);return}
+ if(!['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown','ShiftLeft','ShiftRight'].includes(e.code))return;
+ e.preventDefault();manual();if(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown'].includes(e.code))seat(false);held.add(e.code);redraw()
+});
+window.addEventListener('keyup',e=>{
+ if(!$('gallery').hidden&&(e.code==='KeyW'||e.code==='KeyS')){
+  $('gallery').querySelector('iframe')?.contentWindow?.dispatchEvent(new KeyboardEvent('keyup',{code:e.code,key:e.key}))
+ }
+ held.delete(e.code);redraw()
+});
+window.addEventListener('blur',release);
+window.addEventListener('resize',redraw);
+document.addEventListener('visibilitychange',()=>document.hidden?release():redraw());
+$('plus').onclick=()=>zoom(1.16);$('minus').onclick=()=>zoom(1/1.16);
+$('play').onclick=()=>{
+ if(endurance){release();redraw();return}
+ if(animation){
+  pausedAt=Math.min(tourPath().at(-1)[0]*1000-1,performance.now()-started);animation=false
+ }else{
+  if(pausedAt===null){if(district()){startArrival(true);return}if(['cuci','belakang','samping'].includes(active)){startService();return}jump('depan')}
+  started=performance.now()-(pausedAt||0);pausedAt=null;animation=true
+ }
+ playLabel();redraw()
+};
+function quality(v){if(v!==high){sampleIndex=0;scale=1;movingFrames=elapsed=0}high=v;pressed('high',v);pressed('low',!v);redraw()}
+$('high').onclick=()=>quality(true);$('low').onclick=()=>quality(false);
+if(!document.fullscreenEnabled)$('full').hidden=true;
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.onfullscreenchange=()=>{describe('full',document.fullscreenElement?'exit':'full',document.fullscreenElement?'Keluar layar penuh':'Layar penuh');redraw()};
+for(const id of ['map','options','info','mood'])$(id).addEventListener('click',release,true);
+
+// Opt-in repeatability check. Data stays only in this document.
+let endurance=null;
+const trialMinutes=10;
+const reportNode=$('hasil');
+function endTest(complete){
+ const run=endurance;
+ endurance=null;
+ const report=reportNode;
+ report.hidden=false;
+ const scores=run.scores;
+ const text=complete?'Selesai.':'Uji dihentikan.';
+ const stat=scores.length?' '+scores.length+' menit penuh. FPS per menit '+scores.map(s=>s.toFixed(1)).join(' · ')+'.':' Belum ada satu menit penuh.';
+ report.textContent=text+stat+(scores.length?' P95 terlama per menit '+Math.max(...run.p95).toFixed(1)+' ms.':'');
+ if(complete){
+  stop();$('settings').showModal();
+  report.scrollIntoView({block:'nearest'});
+ }
+}
+function testFrame(now){
+ const run=endurance;
+ if(run.prev)run.times.push(now-run.prev);
+ run.prev=now;
+ if(now-started<60000)return;
+ const ms=run.times.sort((a,b)=>a-b);
+ if(ms.length){
+  run.scores.push(1000*ms.length/ms.reduce((a,b)=>a+b,0));
+  run.p95.push(ms[Math.ceil(ms.length*.95)-1]);
+ }
+ if(run.scores.length>=trialMinutes){
+  guided(59.999);
+  endTest(true);
+  return;
+ }
+ run.times=[];started=now;
+ place('depan');
+}
+$('uji').onclick=()=>{
+ $('settings').close();
+ jump('depan');
+ $('hasil').hidden=true;
+ endurance={prev:0,times:[],scores:[],p95:[]};
+ started=performance.now();animation=true;
+ playLabel();redraw()
+};
+
+// Mirrored controls for both camera engines. All positions are metres in the same A3 plan.
+const isPano=!!$('spots');
+let sashPosition=0,sashOpen=false;
+let period=night?3:0, lamps=night;
+let soundEnabled=false, roomAudio=null, oldLevel=null, oldRoom='', oldPosition='', miniArrow;
+const times=['Pagi','Siang','Sore','Malam'];
+const dots=order.map(()=>{const el=document.createElement('i');$('dots').append(el);return el});
+const compactPanel=matchMedia('(max-width:925px),(max-height:570px)');
+function panelPose(){
+ if(!isPano){
+  if(!seated)return walker;
+  const [x,y]=sitPosition();return {u:y-22,d:10-x,up:false,yaw:walker.yaw}
+ }
+ const [x,y,z]=config.poses[active];
+ return {u:y-22,d:10-x,up:z>3.7,yaw}
+}
+let exploreState='';
+function syncExplore(){
+ const state=animation||pausedAt!==null?'release':active==='depan'&&(isPano||!district())?'enter':'home';
+ if(exploreState===state)return;
+ exploreState=state;
+ const label=state==='release'?'Jelajahi sendiri':state==='enter'?'Jelajahi 3D':'Tampilan Awal';
+ $('explore').innerHTML=ico(state==='home'?'home':'walk')+label;
+ $('explore').title=label;$('explore').setAttribute('aria-label',label)
+}
+function syncPanel(){
+ if(!active)return;
+ const atSite=!isPano&&district();
+ const sel=atSite?siteKey():active;
+ if(oldRoom!==sel){
+  if(oldRoom&&isPano&&roomAudio)roomAudio.step(config.poses[active][0]>10);
+  oldRoom=sel;
+  const targets=atSite?siteStops.map(v=>v[1]):order;
+  const key=sel==='jalan'?'gerbang':sel==='lintas'?'depan':sel;
+  dots.forEach((dot,i)=>{dot.hidden=i>=targets.length;dot.classList.toggle('selected',targets[i]===key)});
+  if(!isPano)for(const [id,a] of [['prev','sebelumnya'],['next','berikutnya']]){
+   const txt=(atSite?'Lokasi ':'Ruang ')+a;
+   $(id).title=txt;$(id).setAttribute('aria-label',txt)
+  }
+ }
+ if(!isPano){
+  syncExplore();
+  const noPano=district()||['belakang','cuci','samping'].includes(active);
+  if($('pano').hidden!==noPano)$('pano').hidden=noPano;
+  const hidden=animation||pausedAt!==null||(!seated&&!nearBench()&&(walker.up||walker.d<.78||walker.d>2.76||walker.u<4.25||walker.u>6.05));
+  if($('sit').hidden!==hidden)$('sit').hidden=hidden
+ }
+ if(compactPanel.matches)return;
+ const p=panelPose(),up=p.up,site=!isPano&&district(),level=site?'site':up;
+ if(oldLevel!==level){
+  oldLevel=level;oldPosition='';
+  const el=$('mini');
+  el.classList.toggle('up',up||site);
+  el.innerHTML=(site?estateSVG():blueprint(up))+'<i></i>';miniArrow=el.lastChild
+ }
+ const x=site?(10-p.d)/.6:Math.min(94,Math.max(6,p.u/(up||isPano?7:8)*100)),y=site?Math.min(95,100-(p.u+22)/.6):Math.min(95,Math.max(5,((up?280:isPano?360:400)-p.d*40)*100/(up?280:isPano?560:600)));
+ const pos=x.toFixed(1)+' '+y.toFixed(1)+' '+Math.round(p.yaw);
+ if(oldPosition!==pos){
+  oldPosition=pos;
+  miniArrow.style.left=x+'%';miniArrow.style.top=y+'%';
+  miniArrow.style.transform='translate(-50%,-50%) rotate('+((site?0:90)+p.yaw)+'deg)'
+ }
+}
+function readLighting(){
+ if(isPano)period=night?3:0;
+ document.body.dataset.time=period;
+ describe('mood',['sunrise','sun','sunset','moon'][period],'Atur suasana · '+times[period]);
+ for(const b of document.querySelectorAll('[data-period]'))b.setAttribute('aria-pressed',String(+b.dataset.period===period));
+ if(!isPano){
+  pressed('lamps',lamps);$('lamps').querySelector('span').textContent=lamps?'Nyala':'Mati';
+  document.querySelector('main').classList.toggle('dark',night)
+ }
+ roomAudio?.mood(period)
+}
+function showPanel(id){
+ if(isPano){halt();stop()}else release();
+ $(id).showModal()
+}
+$('mood').onclick=()=>showPanel('lighting');
+$('info').onclick=()=>{if(!isPano)readPlot();showPanel('details')};
+$('showMap').onclick=()=>{$('details').close();$('map').click()};
+for(const b of document.querySelectorAll('[data-period]'))b.onclick=()=>{
+ const value=Number(b.dataset.period);
+ $('lighting').close();
+ if(value===period)return;
+ period=value;night=period===3;lamps=period>=2;readLighting();
+ if(isPano)move(desired,true);else redraw()
+};
+function audioState(){
+ const audible=soundEnabled&&!document.hidden&&(isPano||$('gallery').hidden);
+ roomAudio?.(audible?.44:0);
+ describe('sound',soundEnabled?'sound':'mute',soundEnabled?'Matikan suara':'Aktifkan suara');
+ pressed('sound',soundEnabled)
+}
+function getSound(){return soundEnabled}
+function setSound(on){
+ if(on&&!roomAudio){
+  try{roomAudio=ambience();roomAudio.mood(period)}
+  catch{$('sound').disabled=true;$('sound').title='Suara tidak tersedia di browser ini';return}
+ }
+ soundEnabled=on;audioState()
+}
+$('sound').onclick=()=>setSound(!soundEnabled);
+document.addEventListener('visibilitychange',audioState);
+window.addEventListener('pagehide',()=>roomAudio?.(0));
+window.addEventListener('pageshow',audioState);
+let stepDist=0,stepAt=0;
+function playMovement(delta,doorOpened,now){
+ if(!soundEnabled)return;
+ if(doorOpened)roomAudio.fx('door');
+ if(delta>.8){stepDist=0;return}
+ stepDist+=delta;
+ if(stepDist>.62&&now-stepAt>230){
+  stepDist=0;stepAt=now;roomAudio.step(walker.d<0||walker.d>8||walker.u>7)
+ }
+}
+function seat(on){
+ if(seated===on)return;
+ seated=on;
+ $('sit').innerHTML=ico(on?'walk':'sofa')+(on?'Berdiri':'Duduk');
+ $('sit').title=on?'Berdiri':'Duduk';
+ if(on){walker.yaw=district()&&walker.u<19.4?0:180;walker.pitch=-7;walker.zoom=1}
+ roomAudio?.fx('seat');redraw()
+}
+if(!isPano){
+ $('explore').onclick=()=>{
+  if(animation||pausedAt!==null){release();redraw();return}
+  jump(!district()&&active==='depan'?'pintu':'depan')
+ };
+ $('windowSwitch').onclick=()=>{
+  sashOpen=!sashOpen;pressed('windowSwitch',sashOpen);
+  $('windowSwitch').querySelector('span').textContent=sashOpen?'Terbuka':'Tertutup';
+  roomAudio?.fx('window');$('lighting').close();redraw()
+ };
+ $('lamps').onclick=()=>{lamps=!lamps;readLighting();$('lighting').close();redraw()};
+ for(const [id,delta] of [['prev',-1],['next',1]])$(id).onclick=()=>{
+  if(!district()){jump(order[(order.indexOf(active)+delta+order.length)%order.length]);return}
+  const key=siteKey(),idx= key==='jalan'?0:key==='lintas'?siteStops.length-1:Math.max(0,siteStops.findIndex(s=>s[1]===key));
+  jump(siteStops[(idx+delta+siteStops.length)%siteStops.length][1])
+ };
+ $('sit').onclick=()=>{release();manual();seat(!seated)}
+}
+readLighting();
+
+function enterPano(){
+ release();const gallery=$('gallery');
+ if(!gallery.hidden)return;
+ const {u,d,up}=walker;
+ let pose=active in poses&& !['belakang','cuci','samping'].includes(active)?active:'depan';
+ if(!up&&d<0&&d>-2.15&&Math.abs(u-3.16)<1)pose='teras';
+ else if(stairs(u,d)&&d<1.4)pose='bordes';
+ else if(stairs(u,d)&&up)pose='naik';
+ else if(up&&d>3.52&&u<3.55)pose='simpang';
+ else if(!up&&Math.abs(d-4)<.65&&Math.abs(u-3.1)<.68)pose='lorong';
+ const room=pose+(night?'-malam':'');
+ const f=document.createElement('iframe');
+ f.addEventListener('load',()=>{
+  f.focus();
+  if(soundEnabled)f.contentWindow?.setSound?.(true);
+  if(renderer)f.contentDocument?.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!f.contentDocument.querySelector('dialog[open]')&&!f.contentDocument.fullscreenElement)exitPano()
+  },true)
+ });
+ f.title='Panorama A3';f.allow='fullscreen';
+ if(cfg.pano)f.srcdoc=cfg.pano.replace('location.hash.slice(1)',JSON.stringify(room));
+ else f.src='panorama.html#'+room;
+ gallery.hidden=false;audioState();gallery.append(f);
+ document.querySelector('main').inert=true;
+ if(!renderer){
+  $('back').hidden=true;
+  gallery.firstElementChild.lastElementChild.textContent='Mode panorama. Untuk berjalan, buka tur di browser dengan WebGL 2.'
+ }
+ if(renderer)$('back').focus()
+}
+function exitPano(){
+ if(!renderer)return;
+ const gallery=$('gallery');gallery.hidden=true;
+ const f=gallery.querySelector('iframe');
+ if(f?.contentWindow?.getSound)setSound(f.contentWindow.getSound());
+ f?.remove();audioState();
+ document.querySelector('main').inert=false;
+ $('pano').focus();redraw()
+}
+$('pano').onclick=enterPano;$('back').onclick=exitPano;
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();release();renderer=null;$('notice').textContent='Menyiapkan ulang tampilan…'});
+canvas.addEventListener('webglcontextrestored',init);
+async function init(){
+ document.querySelector('main').inert=true;
+ const unit=new URLSearchParams(location.search).get('unit');
+ const plot=plots.find(p=>p.id===unit);
+ const stopID=plot?(unit==='A3'?'depan':plot.key):location.hash.slice(1);
+ place(Object.hasOwn(outsideStops,stopID)||Object.hasOwn(poses,stopID)?stopID:'depan');refresh();
+ try{
+  renderer=await createRenderer(canvas);$('back').hidden=false;
+  if($('gallery').hidden)document.querySelector('main').inert=false;
+  $('notice').textContent='';
+  $('tip').textContent=mobile?'Geser tuas untuk berjalan.':'Geser tuas atau tekan WASD untuk berjalan. Seret layar untuk menoleh.';
+  $('tip').hidden=tipSeen;
+  setTimeout(()=>{$('tip').hidden=true},8800);
+  redraw();
+  if(unit&&!plot){districtPlan();$('plan').showModal()}
+ }catch(err){
+  if(err.message!=='WebGL 2')console.error(err);
+  enterPano();
+  if(err.message!=='WebGL 2')$('gallery').firstElementChild.lastElementChild.textContent='Mode panorama. Tur jalan bebas gagal dimuat. Coba buka ulang halaman.'
+ }
+}
+window.addEventListener('wuus:properti',({detail})=>{
+ if(parent!==window)parent.postMessage({tour:'kawasan',...detail},location.origin);
+});
+init();
+
+</script>
+</body></html>

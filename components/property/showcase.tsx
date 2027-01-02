@@ -10,17 +10,20 @@ export function Homes({ catalog = false }: { catalog?: boolean }) {
   return (
     <div className={s.list}>
       {collection.map((item) => (
-        <article key={item.project + item.slug}>
+        <article key={item.project + item.slug} className={item.view === "kawasan" ? s.estate : undefined}>
           <Link href={tourUrl(item)}>
             <div className={s.cover}>
               <Image src={collectionCover(item)} alt={(item.view === "kawasan" ? "Kawasan " : "Fasad ") + item.name} fill unoptimized />
             </div>
-            <div className={s.row}>
-              <Heading>{item.name}</Heading>
-              <ArrowUpRight aria-hidden="true" size={20} />
+            <div className={s.summary}>
+              <div className={s.row}>
+                <Heading>{item.name}</Heading>
+                <ArrowUpRight aria-hidden="true" size={20} />
+              </div>
+              <p>{item.label}{item.example && " · Contoh desain"}</p>
+              {(catalog || item.view === "kawasan") && <p>{item.note}</p>}
+              {!catalog && item.view === "kawasan" && <span>Jelajahi kawasan</span>}
             </div>
-            <p>{item.label}{item.example && " · Contoh desain"}</p>
-            {catalog && <p>{item.note}</p>}
           </Link>
           {catalog && (
             <div className={s.row}>

@@ -4,7 +4,7 @@ import { QrCode } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Check, ChevronLeft, Copy, X } from "lucide-react";
-import { collection, consultation, tourTitle, tourUrl, type Property } from "./collection";
+import { collection, consultation, tourTitle, tourUrl, validUnit, type Property } from "./collection";
 import { record } from "./events";
 import s from "./property.module.css";
 
@@ -12,11 +12,13 @@ export function Contact({
   className = s.gold,
   service,
   property,
+  unit,
   children,
 }: {
   className?: string;
   service: "tur" | "website" | "konsultasi";
   property?: Property;
+  unit?: string;
   children: string;
 }) {
   const agent =
@@ -29,16 +31,22 @@ export function Contact({
             " " +
             property.label +
             ". Bisa saya jadwalkan kunjungan? https://webuntukusaha.com" +
-            tourUrl(property),
+            tourUrl(property, unit),
         )
       : null;
+  const estate = property?.view === "kawasan" ? property : undefined;
+  const context = estate ? "&utm_content=" + encodeURIComponent(
+    estate.slug + (validUnit(estate, unit) ? "-" + unit.toLowerCase() : "")
+  ) : "";
   return (
     <a
       className={className}
       href={agent || (service === "konsultasi" && !property
         ? "https://wa.me/6281383521750?text=" + encodeURIComponent("Halo WUUS, saya ingin membahas pembuatan tur 3D untuk properti saya.")
-        : consultation(service))}
-      onClick={() => record("klik_kontak", agent ? "agen" : "wuus", property?.slug || service)}
+        : consultation(service) + context)}
+      onClick={() => estate
+        ? record("klik_kontak", estate.slug, unit ?? "kawasan")
+        : record("klik_kontak", agent ? "agen" : "wuus", property?.slug || service)}
     >
       {agent ? "Hubungi agen" : children}
       <ArrowUpRight size={18} />
@@ -46,7 +54,7 @@ export function Contact({
   );
 }
 
-export function CopyLink({ item }: { item: Property }) {
+export function CopyLink({ item, unit }: { item: Property; unit?: string }) {
   const [status, set] = useState("");
   const manual = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -60,11 +68,11 @@ export function CopyLink({ item }: { item: Property }) {
     return () => clearTimeout(id);
   }, [status]);
   async function copy() {
-    const url = location.origin + tourUrl(item);
+    const url = location.origin + tourUrl(item, unit);
     try {
       await navigator.clipboard.writeText(url);
       set("Tersalin");
-      record("tautan_disalin", item.project, item.slug);
+      record("tautan_disalin", unit ? item.slug : item.project, unit ?? item.slug);
     } catch {
       set(url);
     }
@@ -125,13 +133,40 @@ export function TourQR({ item }: { item: Property }) {
   );
 }
 
-export function Viewer({ home }: { home: Property }) {
+type ViewerProps = { home: Property; initialUnit?: string; showMap?: boolean };
+const estateEvents = new Set(["tur_dimulai", "peta_dibuka", "kavling_dipilih", "masuk_interior", "tautan_disalin", "klik_kontak"]);
+
+function playerUrl({ home, initialUnit, showMap }: ViewerProps) {
+  if (home.view === "kawasan") {
+    const selection = showMap ? "peta" : initialUnit;
+    return `/tours/kawasan/${home.id}/index.html` + (selection ? "?unit=" + encodeURIComponent(selection) : "");
+  }
+  return home.view === "koleksi" ? `/tours/koleksi/index.html?id=${encodeURIComponent(home.id)}` : "/tours/index.html?type=" + home.type;
+}
+
+export function Viewer(props: ViewerProps) {
+  const { home, initialUnit } = props;
   const [item, set] = useState(home);
+  const [unit, selectUnit] = useState(initialUnit);
   const [failed, fail] = useState(false);
   const ref = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
     function update({ origin, source, data }: MessageEvent) {
       if (origin !== location.origin || source !== ref.current?.contentWindow || !data) return;
+      if (home.view === "kawasan") {
+        if (data.tour !== "kawasan" || data.source !== home.id || !estateEvents.has(data.action)) return;
+        if (data.type !== "kawasan" && !validUnit(home, data.type)) return;
+        if (data.action === "kavling_dipilih") {
+          if (!validUnit(home, data.type)) return;
+          selectUnit(data.type);
+          const url = new URL(location.href);
+          url.searchParams.set("unit", data.type);
+          history.replaceState(history.state, "", url);
+          document.title = tourTitle(home, data.type);
+        }
+        record(data.action, home.id, data.type);
+        return;
+      }
       const selected = collection.find((p) => p.project === home.project && p.view === home.view && p.id === home.id && p.type === data.type);
       if (!selected) return;
       if (data.tour === "change") {
@@ -161,15 +196,16 @@ export function Viewer({ home }: { home: Property }) {
         ) : (
           <b>{item.name}</b>
         )}
-        <CopyLink key={item.slug} item={item} />
-        <Contact property={item} service="tur">
+        <CopyLink key={tourUrl(item, unit)} item={item} unit={unit} />
+        <Contact property={item} unit={unit} service="tur">
           {item.example ? "Buat tur serupa" : "Hubungi agen"}
         </Contact>
       </div>
       <iframe
         ref={ref}
         title={"Tur " + item.name + " " + item.label}
-        src={home.id && home.view ? `/tours/${home.view}/index.html?id=${encodeURIComponent(home.id)}` : "/tours/index.html?type=" + home.type}
+        src={playerUrl(props)}
+        allow="clipboard-write"
         allowFullScreen
       />
       {failed && (

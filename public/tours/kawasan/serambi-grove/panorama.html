@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101e2a">
+<link rel="icon" href="data:,">
+<title>Serambi Grove · Panorama A3 — WUUS Properti 3D</title>
+<style>@font-face{font-family:Manrope;src:url(../../manrope.woff2) format('woff2');font-weight:400 800;font-display:swap}
+@font-face{font-family:Newsreader;src:url(../../newsreader.woff2) format('woff2');font-weight:400;font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--ink:#0e2131;--light:#fffaf0;--accent:#ffda92;--rule:#fff3;--edge:clamp(22px,3vw,56px);--base:max(var(--edge),env(safe-area-inset-bottom))}
+body,html{margin:0;width:100%;height:100%;background:var(--ink);color:var(--light);overflow:hidden;overscroll-behavior:none;font:500 14px/1.48 Manrope,Arial,sans-serif}
+button{color:inherit;background:none;border:0;font:inherit;font-weight:650;cursor:pointer;touch-action:manipulation;display:flex;gap:9px;justify-content:center;align-items:center;padding:0 16px;min-height:46px;min-width:46px;border-radius:32px;transition:background .15s}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+button:disabled{opacity:.54;cursor:default}
+[hidden]{display:none!important}
+svg{display:block;width:20px;height:20px;stroke-width:1.65;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button:active{background:#ffffff26}
+@media(hover:hover){button:not(:disabled):hover{background-color:#ffffff24}}
+main,#scene,#shade,#spots{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+main{user-select:none;-webkit-user-select:none}
+#scene{display:block;cursor:grab;touch-action:none}
+#scene:active{cursor:grabbing}
+#shade{pointer-events:none;background:linear-gradient(#0917268c,transparent 23%,transparent 71%,#061521af)}
+#spots{pointer-events:none}
+header,.footer{position:absolute;display:flex;align-items:center;justify-content:space-between;left:max(var(--edge),env(safe-area-inset-left));right:max(var(--edge),env(safe-area-inset-right));text-shadow:0 2px 8px #020c18a8;pointer-events:none;z-index:2}
+header{top:max(var(--edge),env(safe-area-inset-top))}
+h1,h2,p{margin:0}
+h1,h2{font:400 36px/1.04 Newsreader,Georgia,serif;letter-spacing:-.025em}
+.glass{pointer-events:auto;display:flex;align-items:center;background:#0e2135db;border:1px solid #ffffff4a;box-shadow:0 3px 14px #05132014;border-radius:40px;text-shadow:none}
+.tools,.switch,#zoom{padding:3px}
+.tools button,.switch button,#zoom button{padding:0}
+#zoom{position:absolute;right:max(var(--edge),env(safe-area-inset-right));top:50%;transform:translateY(-50%);flex-direction:column}
+#zoom:after{content:'';position:absolute;left:25%;right:25%;height:1px;top:50%;background:var(--rule)}
+#progress{position:absolute;bottom:0;height:3px;background:var(--accent);width:100%;transform-origin:left}
+#notice,noscript{position:absolute;left:50%;transform:translateX(-50%);top:18%;max-width:83vw;background:#0d2132e6;text-align:center;border-radius:18px;padding:10px 18px;pointer-events:none}
+#notice:empty{display:none}
+dialog{width:min(420px,96vw);background:#0e2135f2;color:inherit;border:1px solid #ffffff38;border-radius:23px;padding:22px;overscroll-behavior:contain;max-height:92vh;max-height:92dvh}
+dialog::backdrop{background:#06111d6b}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.head h2{font-size:30px;padding-top:6px}
+.close{padding:0;border:1px solid var(--rule)}
+.choice{display:flex;gap:3px;background:#ffffff10;border-radius:30px;padding:3px;margin:9px 0 14px}
+.choice button{flex:1;padding:0 9px}
+.row{border-radius:0;width:100%;padding:0;border-bottom:1px solid var(--rule);justify-content:space-between}
+.row span{color:var(--accent)}
+#guide,#guidePano,.keyboard{margin-top:16px;color:#e7ecf2;font-weight:450}
+small{display:block;font-size:12px;margin-top:16px;color:var(--accent)}
+#plan{width:min(620px,96vw)}
+#plan.estate{width:min(774px,96vw)}
+#plan.estate .layout{grid-template-columns:1fr 1.17fr}
+#plan.estate #drawing{width:100%;max-width:294px;overflow:hidden;border-radius:10px}
+#plan.estate #rooms{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#plan.estate #rooms button{font-size:13px;min-height:44px;gap:4px;line-height:1.25}
+#plan.estate #rooms button:nth-last-child(-n+2){background:#ffda921e;color:#ffda92}
+@media(max-width:650px) and (orientation:portrait){
+ #plan.estate .layout{grid-template-columns:1fr}
+ #plan.estate #drawing{max-width:clamp(142px,31dvh,245px)}
+ #plan.estate #rooms button{font-size:12px;justify-content:center}
+ #plan.estate #rooms svg{display:none}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #plan.estate #drawing{max-width:50vh}
+ #plan.estate .layout{grid-template-columns:.8fr 1.3fr}
+ #plan.estate #rooms svg{display:none}
+ #plan.estate #rooms button{font-size:12px}
+}
+#plan .choice button{min-height:44px;white-space:nowrap}
+@media(max-width:400px){#plan .choice button{font-size:12px;padding:0 3px}}
+#plan #drawing>svg{display:block}
+.layout{display:grid;grid-template-columns:1.07fr 1fr;gap:20px;align-items:center}
+#drawing{position:relative;margin:auto;width:min(100%,240px);aspect-ratio:7/14}
+#drawing.up{aspect-ratio:1}
+#drawing svg{width:100%;height:100%;stroke-width:1.6}
+.pin{position:absolute;transform:translate(-50%,-50%);padding:0;min-width:40px;min-height:40px}
+.pin:after{content:'';width:12px;height:12px;border:3px solid #102534;background:#fff7eb;border-radius:50%;box-shadow:0 0 0 1px #fff7}
+.pin[aria-current=true]:after,.pin:hover:after{background:#ffcc78;box-shadow:0 0 0 5px #ffda9259}
+#rooms button{border-radius:10px;width:100%;padding:0 10px;justify-content:space-between;text-align:left}
+#rooms button[aria-current=true]{background:#ffffff15;color:var(--accent)}
+#rooms svg{width:16px}
+#photo{width:fit-content;max-width:96vw;padding:12px}
+#photo img{display:block;max-width:100%;max-height:72vh;border-radius:13px}
+#photo h2{padding-left:9px}
+@media(max-width:520px),(max-height:500px){
+ .keyboard{display:none}
+ dialog{padding:14px}
+ .layout{gap:9px}
+ #rooms button{font-size:13px;padding:0 7px;gap:0;min-height:44px}
+ #rooms svg{display:none}
+ .pin{min-width:30px;min-height:30px}
+ .pin:after{width:9px;height:9px;border-width:2px}
+ #plan .head{margin:0}
+ #plan .choice{margin:8px 0}
+}
+
+@media(max-height:610px) and (orientation:portrait){
+ #plan.estate{max-height:96dvh;padding:10px}
+ #plan.estate #drawing{max-width:min(30dvh,calc(96dvh - 379px));min-width:130px}
+ #plan.estate #rooms{gap:2px}
+}
+@media(max-height:440px) and (orientation:landscape){
+ #plan.estate{max-height:97dvh;padding:8px 12px}
+ #plan.estate .head{position:absolute;top:8px;right:8px}
+ #plan.estate .head h2{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #plan.estate .choice{margin:0 52px 4px 0}
+ #plan.estate #rooms{max-height:none;gap:2px}
+ #plan.estate #rooms button{min-height:42px;justify-content:center}
+ #plan.estate #drawing{max-width:min(56vh,100%)}
+}
+.location{display:block;position:absolute;width:17px;height:19px;pointer-events:none;background:#ffc46c;clip-path:polygon(50% 0,100% 100%,50% 76%,0 100%);z-index:4}
+
+.spot{pointer-events:auto;position:absolute;top:0;left:0;gap:0;padding:0 2px;justify-content:center;flex-direction:column;will-change:transform;text-shadow:0 1px 3px #0006;min-width:48px;min-height:48px}
+button.spot:hover,button.spot:active{background:none}
+.spot span{background:#091c2dd6;color:#fffcf4;line-height:1;padding:8px 12px;border-radius:16px;font-size:13px;white-space:nowrap}
+.spot svg{width:39px;height:39px;padding:6px;background:#fff9eb;color:#122433;border-radius:50%;margin:10px 0 4px;box-shadow:0 0 0 5px #fff5,0 2px 9px #0004;transition:transform .17s}
+.spot:hover svg,.spot:focus-visible svg{transform:translateY(-4px)}
+
+
+/* One control surface for the walk and the rendered views. */
+:root{--panel:#0e2135db;--line:1px solid #ffffff4d;--foot:clamp(22px,3.4vh,42px);--base:max(var(--foot),env(safe-area-inset-bottom))}
+body[data-time="1"] main{background:linear-gradient(#508ccd,#ccedff 60%,#eee1c3)}
+body[data-time="2"] main{background:linear-gradient(#738eaf,#f0b897 57%,#ece0ca)}
+h1{font:800 20px/1.25 Manrope,Arial,sans-serif;letter-spacing:-.035em}
+header p{font-size:13px;font-weight:600;margin-top:3px}
+.tools,.switch,.actions,.tray{display:flex;pointer-events:auto;align-items:center;padding:0;text-shadow:none}
+.tools{gap:10px}
+.tools button,.switch button,#map>span:last-child,#sit{border:var(--line);background:var(--panel);border-radius:40px}
+.tools button,.switch button,#zoom button{min-width:44px;min-height:44px}
+.tools button[aria-pressed=true]{color:var(--accent)}
+#zoom{padding:1px;z-index:1}
+.footer{bottom:var(--base);display:block}
+.room,.switch,#map,.tray{position:absolute;bottom:0}
+.room{bottom:58px;max-width:35vw;text-wrap:balance}
+.room p{display:flex;align-items:center;gap:10px;color:var(--accent);font-size:13px;font-weight:800;margin-bottom:9px}
+.room p:before{content:'';width:29px;height:2px;background:currentColor}
+.room h2{font-size:clamp(38px,3.5vw,56px);line-height:.99}
+.switch{gap:16px}
+.switch button{background:#0e21358a}
+#dots{display:flex;align-items:center;gap:8px}
+#dots i{width:6px;height:6px;border-radius:6px;background:#ffffff80;box-shadow:0 0 3px #0006}
+#dots .selected{width:21px;background:var(--accent)}
+.tray{left:50%;transform:translateX(-50%);width:max-content;max-width:100%;padding:7px;border:var(--line);border-radius:45px;background:var(--panel)}
+.actions{gap:2px}
+.actions button{padding:0 17px;min-height:48px;font-size:14px;letter-spacing:-.015em;white-space:nowrap}
+#explore,.panorama #play,.choice button[aria-pressed=true]{color:#13263b;background:var(--accent)}
+#pano{position:absolute;top:calc(50% - 110px);right:max(var(--edge),env(safe-area-inset-right));flex-direction:column;gap:2px;border-radius:17px;min-height:55px;padding:6px 10px;font-size:11px}
+#knob{width:46px;height:46px;flex:none}
+#stick{padding:0}
+#info:before{content:'';height:21px;border-left:1px solid #fff5;margin-left:-12px;margin-right:7px}
+#map{right:calc(50% - 50vw + max(var(--edge),env(safe-area-inset-right)));flex-direction:column;gap:12px;padding:0;border-radius:8px;pointer-events:auto}
+#map>span:last-child{display:flex;align-items:center;gap:7px;font-size:13px;min-height:36px;padding:0 13px}
+#map svg{width:16px;height:16px}
+.walk #play[aria-pressed=true]{color:var(--accent)}
+#mini i{pointer-events:none}
+#mini{display:block;position:relative;height:112px;aspect-ratio:1/2;background:#102236c9;border:1px solid #fffc;overflow:hidden}
+#mini.up{height:94px;aspect-ratio:1}
+#mini svg{width:100%;height:100%;stroke-width:4}
+#mini svg :is(path,rect,ellipse){fill-opacity:.48}
+#mini i{position:absolute;width:9px;height:9px;border:1.6px solid white;border-radius:50%;background:#ffbe57;transform-origin:center}
+#mini i:after{content:'';position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:30px;height:25px;background:#ffda9266;clip-path:polygon(0 0,100% 0,50% 100%)}
+#stick{width:104px;height:104px;bottom:calc(var(--base) + 226px)}
+#tip{bottom:calc(var(--base) + 257px);left:calc(var(--edge) + 120px)}
+#sit{position:absolute;bottom:calc(var(--base) + 78px);left:50%;transform:translateX(-50%);z-index:3;color:var(--accent)}
+#notice{width:max-content;z-index:4}
+#lighting,#details,#settings,#plan{box-shadow:0 22px 80px #03091145;border-radius:22px}
+.periods{padding:5px;border-radius:18px}
+.periods button{padding:9px 1px;border-radius:14px;flex-direction:column;gap:5px;font-size:13px}
+.row{gap:11px;min-height:50px;text-align:left;justify-content:flex-start}
+.row span{margin-left:auto}
+#details p,dd,#guide,#guidePano,.keyboard{color:#e1e9f1;line-height:1.65}
+dt{color:var(--accent);font-weight:700;margin-top:12px}
+dd{margin:2px 0 0}
+#showMap{border:var(--line);justify-content:center;border-radius:32px}
+@media(hover:hover){
+ .tools button:hover,.switch button:hover,#map:hover>span:last-child,#sit:hover{background:#274761}
+ #map:hover{background:none}
+ #explore:hover,.panorama #play:hover{background:#ffe5b6}
+}
+@media(max-width:1120px),(max-height:640px){
+ :root{--edge:22px;--foot:20px}
+ .room{bottom:65px;max-width:46vw}
+ .room h2{font-size:36px}
+ .switch{gap:10px}
+ #dots{gap:5px}
+ .actions button{padding:0 12px;font-size:13px}
+ .tray{padding:5px}
+ #stick{bottom:calc(var(--base) + 182px);width:92px;height:92px}
+ #tip{bottom:calc(var(--base) + 202px)}
+}
+@media(max-width:925px),(max-height:570px){
+ :root{--edge:18px;--foot:16px}
+ .tray{padding:4px}
+ .room{bottom:74px;max-width:calc(100% - 124px)}
+ .room h2{font-size:clamp(28px,5.4vw,38px)}
+ .room p{font-size:12px;margin-bottom:4px;gap:8px}
+ .switch{right:0;bottom:74px}
+ #dots,#mini,#info:before{display:none}
+ #map{position:static;min-height:44px;min-width:44px;font-size:0;border-radius:50%}
+ #map>span:last-child{border:0;background:none;font-size:0;gap:0;padding:0}
+ #map svg{width:20px;height:20px}
+ .tools{gap:5px}
+ #pano{right:max(var(--edge),env(safe-area-inset-right));padding:6px;font-size:10px;min-height:50px;top:calc(50% - 104px)}
+ #knob{width:36px;height:36px}
+ .tools svg,.switch svg{width:18px;height:18px}
+ .actions button{min-height:44px}
+ #stick{bottom:calc(var(--base) + 176px);width:88px;height:88px}
+ #tip{left:calc(var(--edge) + 99px);bottom:calc(var(--base) + 189px);max-width:44vw;padding:8px 12px;font-size:12px}
+ #sit{bottom:calc(var(--base) + 180px)}
+ #notice{font-size:12px;padding:8px 13px;top:14%}
+ .spot span{font-size:12px}
+ h1{font-size:17px}
+}
+@media(max-width:545px){
+ :root{--edge:12px;--foot:12px}
+ #info span{display:none}
+ .actions #info{padding:0;min-width:44px}
+ .actions button{gap:6px;padding:0 10px;font-size:12px}
+ .actions svg{width:17px;height:17px}
+ .tools{gap:3px}
+ h1{font-size:15px}
+ header p{font-size:12px}
+ .head h2{font-size:26px}
+ .room h2{font-size:29px}
+ .switch{gap:5px}
+ #tip{max-width:calc(100vw - 190px)}
+ #shade{background:linear-gradient(#08192aaf,transparent 22%,transparent 56%,#04111ec7)}
+}
+@media(max-width:380px){
+ :root{--edge:9px}
+ .tools{gap:1px}
+ h1{font-size:13px}
+ .room h2{font-size:25px}
+ .tray{padding:3px}
+ .actions button{gap:4px;padding:0 7px}
+ .actions button:not(#info) svg{display:none}
+ .layout{grid-template-columns:1fr 1.06fr}
+ .switch{gap:3px}
+ #stick{width:82px;height:82px}
+ #stick i:first-child{top:7px}
+ #stick i:nth-child(2){bottom:7px}
+ #stick i:nth-child(3){left:7px}
+ #stick i:nth-child(4){right:7px}
+ #tip{left:98px;max-width:calc(100vw - 166px)}
+}
+@media(max-height:530px) and (orientation:landscape){
+ :root{--edge:12px;--foot:10px}
+  .room{bottom:59px;max-width:39vw}
+ #pano{right:calc(max(var(--edge),env(safe-area-inset-right)) + 58px);top:calc(50% - 25px)}
+ .room h2{font-size:24px}
+ .room p{margin-bottom:2px}
+ .switch{bottom:0;left:0;right:auto}
+ .tray{left:auto;right:0;transform:none}
+ #stick{bottom:calc(var(--base) + 145px);height:76px;width:76px}
+ #tip,#info span,#dots{display:none}
+ .actions button{padding:0 9px;font-size:12px;gap:5px}
+ #sit{bottom:calc(var(--base) + 64px)}
+ #drawing{max-width:31vh}
+ .layout{gap:10px}
+ #rooms{max-height:56vh;overflow:auto}
+ #notice{top:22%;max-width:52vw}
+}
+@media(max-height:375px) and (orientation:landscape){
+ .room{bottom:53px;max-width:48vw}
+ .room h2{font-size:22px}
+ #stick i{display:none}
+ #stick{bottom:calc(var(--base) + 128px);width:68px;height:68px}
+ .actions button:not(#info) svg{display:none}
+ #sit{left:59%}
+}
+@media(max-height:455px) and (orientation:portrait){
+ #stick{bottom:calc(var(--base) + 158px);height:70px;width:70px}
+ #tip{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="panorama">
+<main>
+ <canvas id="scene" tabindex="0" aria-label="Panorama rumah A3. Geser atau gunakan tombol panah untuk melihat sekeliling."></canvas>
+ <div id="shade"></div>
+ <header>
+  <div><h1>Serambi Grove · A3</h1><p>Contoh desain</p></div>
+  <div class="tools">
+   <button id="mood" data-icon="sunrise" aria-label="Atur suasana" aria-haspopup="dialog"></button>
+   <button id="sound" data-icon="mute" aria-label="Aktifkan suara" aria-pressed="false"></button>
+   <button id="options" data-icon="help" aria-label="Bantuan dan pengaturan" aria-haspopup="dialog"></button>
+   <button id="full" data-icon="full" aria-label="Layar penuh"></button>
+  </div>
+ </header>
+ <div id="spots"></div>
+ <div id="zoom" class="glass">
+  <button id="plus" data-icon="plus" aria-label="Perbesar"></button>
+  <button id="minus" data-icon="minus" aria-label="Perkecil"></button>
+ </div>
+ <section class="footer" aria-label="Navigasi tur">
+  <div class="room" aria-live="polite"><p id="floor"></p><h2 id="name"></h2></div>
+  <div class="switch">
+   <button id="prev" data-icon="left" aria-label="Ruang sebelumnya"></button>
+   <div id="dots" aria-hidden="true"></div>
+   <button id="next" data-icon="right" aria-label="Ruang berikutnya"></button>
+  </div>
+  <div class="tray">
+   <div class="actions">
+    <button id="closeup" data-icon="lens" hidden>Detail</button>
+    <button id="play" data-icon="play">Tur Otomatis</button>
+    <button id="info" aria-label="Info Rumah" data-icon="info" aria-haspopup="dialog"><span>Info Rumah</span></button>
+   </div>
+   <button id="map" aria-label="Denah" aria-haspopup="dialog"><span id="mini" aria-hidden="true"></span><span data-icon="map">Denah</span></button>
+  </div>
+ </section>
+
+ <div id="notice" role="status"></div>
+ <div id="progress" hidden></div>
+ <noscript>Aktifkan JavaScript di browser untuk melihat tur.</noscript>
+</main>
+<dialog id="lighting" aria-labelledby="lightTitle">
+ <div class="head"><h2 id="lightTitle">Suasana rumah</h2><button class="close" aria-label="Tutup suasana" data-icon="close"></button></div>
+ <div class="choice periods">
+  <button data-period="0" data-icon="sunrise">Pagi</button>
+
+  <button data-period="3" data-icon="moon" id="night">Malam</button>
+ </div>
+
+</dialog>
+<dialog id="details" aria-labelledby="infoTitle">
+ <div class="head"><h2 id="infoTitle">Serambi Grove · A3</h2><button class="close" aria-label="Tutup info rumah" data-icon="close"></button></div>
+ <p>Contoh desain rumah dua lantai dengan taman depan dan ruang keluarga yang terhubung ke ruang makan.</p>
+ <dl><dt>Lantai 1</dt><dd>Ruang keluarga, ruang makan, dapur dan kamar mandi</dd>
+ <dt>Lantai 2</dt><dd>Dua kamar tidur dan kamar mandi</dd></dl>
+ <button class="row" id="showMap" data-icon="map">Lihat denah</button>
+</dialog>
+<dialog id="plan" aria-labelledby="planTitle">
+ <div class="head"><h2 id="planTitle">Denah A3</h2><button class="close" aria-label="Tutup denah" data-icon="close"></button></div>
+ <div class="choice"><button id="lower" aria-pressed="true">Lantai 1</button><button id="upper" aria-pressed="false">Lantai 2</button></div>
+ <section class="layout">
+  <div id="drawing"></div><nav id="rooms" aria-label="Pilih ruang"></nav>
+ </section>
+</dialog>
+<dialog id="settings" aria-labelledby="setTitle">
+ <div class="head"><h2 id="setTitle">Panduan tur</h2><button class="close" aria-label="Tutup pengaturan" data-icon="close"></button></div>
+ <div id="quality"><p>Ketajaman panorama</p>
+ <div class="choice"><button id="low" aria-pressed="true">Hemat</button><button id="high" aria-pressed="false">Detail tinggi</button></div></div>
+ <button class="row" id="spotsToggle" aria-pressed="true">Penanda ruangan <span>Aktif</span></button>
+ <button class="row" id="reset" data-icon="reset">Kembalikan sudut pandang</button>
+ <p id="guide">Geser layar untuk menoleh. Ketuk penanda untuk melangkah, atau tahan tombol › di samping nama ruangan untuk mengikuti rute. Denah membuka daftar ruang.</p>
+ <p class="keyboard">Tekan W untuk maju sesuai arah pandang, S untuk kembali. Tahan W untuk mengikuti rute. Gunakan panah untuk menoleh. Tekan Esc untuk berhenti.</p>
+ <small>WUUS Properti 3D · Contoh desain</small>
+</dialog>
+<dialog id="photo" aria-labelledby="photoTitle">
+ <div class="head"><h2 id="photoTitle"></h2><button class="close" aria-label="Tutup detail" data-icon="close"></button></div>
+ <img alt="" id="still">
+</dialog>
+<script>const config={"poses":{"depan":[20.6,25.82,1.65,-0.5],"taman":[13.75,26.115,1.54,-0.47],"pintu":[9.13,25.2,1.74,-0.22],"keluarga":[6.46,27.34,1.54,-0.46],"sofa":[8.28,26.36,1.37,-0.58],"dapur":[5.99,27.95,1.72,0.32],"tangga":[6.05,22.76,1.8,0.45],"atas":[6.79,25.02,4.94,0.1],"utama":[7.14,26.36,4.91,-0.33],"kedua":[5.645,26.565,4.878,-0.05],"teras":[11.45,25.16,1.68,-0.29],"lorong":[6.01,25.12,1.744,-0.1],"bordes":[9.27,22.88,3.39,0.23],"naik":[7.56,23.94,4.18,0.23],"simpang":[5.94,24.91,4.94,0.1]},"inline":false,"files":{},"hd":true,"night":true,"focus":true};</script>
+<script>// Ikon WUUS Properti v1 dan geometri denah A3 bersama.
+const paths = {
+  sofa: '<path d="M5 10V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v2M4 18v2m16-2v2M3 10a2 2 0 0 0-1 2v4a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-4a2 2 0 0 0-4 0v2H6v-2a2 2 0 0 0-3-2Z"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>',
+  sunset: '<path d="M3 17h18M5 20h14M7 17a5 5 0 0 1 10 0M3 11l1.6 1M21 11l-1.6 1M12 2v7m-3-3 3 3 3-3"/>',
+  sunrise: '<path d="M3 17h18M5 20h14M7 17a5 5 0 0 1 10 0M3 11l1.6 1M21 11l-1.6 1M12 2v7m-3-4 3-3 3 3"/>',
+  moon: '<path d="M20.9 13.3A9 9 0 1 1 10.6 3a7.8 7.8 0 0 0 10.3 10.3Z"/>',
+  bulb: '<path d="M9.5 18h5m-4 3h3M9 15c0-3-3-3-3-7a6 6 0 1 1 12 0c0 4-3 4-3 7Z"/>',
+  window: '<rect x="4" y="3" width="16" height="17" rx="1"/><path d="M12 3v17M4 8h16M2 21h20"/>',
+  pin: '<path d="M20 10c0 5.6-8 12-8 12S4 15.6 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.75"/>',
+  help: '<circle cx="12" cy="12" r="9.4"/><path d="M9.3 9.4a2.8 2.8 0 1 1 4.1 2.48c-1.21.59-1.4 1.14-1.4 2.12M12 17h.01"/>',
+  mute: '<path d="M11 4 5.5 9H2v6h3.5l5.5 5zM16 9l6 6m0-6-6 6"/>',
+  sound: '<path d="M11 4 5.5 9H2v6h3.5l5.5 5zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+  full: '<path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/>',
+  exit: '<path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/>',
+  door: '<path d="M3 20h18M6 20V4h11v16m-11 0 8 2V6L6 4M11 13h.05"/>',
+  home: '<path d="m2.5 11 9.5-8 9.5 8M5 9v12h5v-7h4v7h5V9"/>',
+  left: '<path d="m14.5 5.5-6 6.5 6 6.5"/>',
+  right: '<path d="m9.5 5.5 6 6.5-6 6.5"/>',
+  walk: '<circle cx="13" cy="4" r="2"/><path d="m4 14 2-5 5-1 4 5 4 1m-8-6-1 6 4 3 1.5 5m-5.5-8-1 4-4 4"/>',
+  play: '<path d="M6.5 4.5a1 1 0 0 1 1.5-.8l12 7.5a1 1 0 0 1 0 1.6L8 20.3a1 1 0 0 1-1.5-.8Z"/>',
+  pause: '<path d="M8 5v14m8-14v14" stroke-width="3.4"/>',
+  info: '<circle cx="12" cy="12" r="9.3"/><path d="M12 11v5m0-9v.15" stroke-width="2.2"/>',
+  map: '<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/>',
+  close: '<path d="m6 6 12 12M6 18 18 6"/>',
+};
+
+function blueprint(up){
+ const h=up?280:560,dy=up?0:80;
+ const stair=Array.from({length:9},(_,i)=>'M7 '+(dy+136+i*11)+'h90').join('');
+ const ground='<path fill="#213c4a" d="M0 40H280V360H0Z"/><path fill="#67806a" d="M176 361H278V518H176Z"/><path d="M0 360h108m37 0h135M104 220V360m44 0V250M0 177h31m34 0h2V40M0 96h66"/><path stroke-width="8" stroke="#8ba8ab" d="M70 138V48h88"/><rect x="178" y="105" width="54" height="32" rx="4"/><path d="M247 248h22v84h-22Z"/><ellipse cx="209" cy="291" rx="15" ry="23"/><path stroke-width="2" stroke-dasharray="5 4" d="M0 520h280"/>';
+ const upper='<path fill="#213c4a" d="M0 0H280V280H0Z"/><path d="M104 280V137H0M0 98H50m33 0h7V0M142 0v97m0 34v10m0 34v105M142 137h138"/><rect x="192" y="32" width="72" height="42" rx="6"/><rect x="181" y="177" width="81" height="65" rx="5"/><path d="M250 178v63m1-208v40"/>';
+ if(!up&&document.body.classList.contains('walk'))return '<svg aria-hidden="true" viewBox="0 0 320 600" stroke="#f1eadd" style="color:#e5e2d2"><rect x="1" y="1" width="318" height="598" fill="#132a3a"/><path fill="#466655" d="M1 1h279v34H1Z"/><path fill="#485662" d="M2 36H315V560H284V80H2Z"/><g transform="translate(0 40)">'+ground+'<path stroke-width="4" stroke="#aec5cf" d="M33 40H63M223 40H270"/><path stroke-width="1.2" opacity=".67" d="'+stair+'M52 '+(dy+136)+'v93"/></g></svg>';
+ return '<svg aria-hidden="true" viewBox="0 0 280 '+h+'" stroke="#f1eadd" style="color:#e5e2d2"><rect x="2" y="2" width="276" height="'+(h-4)+'" fill="#132a3a"/>'+(up?upper:ground)+'<path stroke-width="1.2" opacity=".67" d="'+stair+'M52 '+(dy+136)+'v93"/></svg>';
+}
+
+// Opt-in foley. A single bus mutes wind, chirps and interactions together.
+function ambience() {
+  const ctx = new AudioContext();
+  const bus = ctx.createGain(), wind = ctx.createGain();
+  bus.gain.value = wind.gain.value = 0;
+  bus.connect(ctx.destination);
+  wind.connect(bus);
+  let day = 2, volume = 0, timer;
+  const noise = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate);
+  const data = noise.getChannelData(0);
+  for(let i=0;i<data.length;i++) data[i] = 2*Math.random()-1;
+  const loop = ctx.createBufferSource(), filter = ctx.createBiquadFilter();
+  loop.buffer=noise; loop.loop=true;
+  filter.frequency.value=420;
+  loop.connect(filter).connect(wind);
+  loop.start();
+
+  function pulse(delay, hz, end, length, gain, pitched=false) {
+    const source=pitched?ctx.createOscillator():ctx.createBufferSource();
+    const env=ctx.createGain();
+    const t=ctx.currentTime+delay;
+    let frequency;
+    if(pitched) {
+      frequency=source.frequency;
+      source.connect(env);
+    } else {
+      const band=ctx.createBiquadFilter();
+      source.buffer=noise;
+      band.type="bandpass";band.Q.value=.85;
+      frequency=band.frequency;
+      source.connect(band).connect(env);
+    }
+    frequency.setValueAtTime(hz,t);
+    frequency.exponentialRampToValueAtTime(end,t+length);
+    env.gain.setValueAtTime(0,t);
+    env.gain.linearRampToValueAtTime(gain,t+Math.min(.018,length*.25));
+    env.gain.exponentialRampToValueAtTime(.00001,t+length);
+    env.connect(bus);
+    if(pitched) source.start(t);
+    else source.start(t,Math.random()*3);
+    source.stop(t+length);
+  }
+
+  function call(){
+    if(!volume || day===1 || document.hidden)return;
+    const birds=day===0;
+    const pitch=birds?2300+Math.random()*900:3900+Math.random()*240;
+    const gain=Math.min(.009,volume*.033);
+    for(let i=0;i<(birds?2:4);i++)
+      pulse(i*(birds?.17:.077),pitch, pitch*(birds?1.32-i*.53:1.025),birds?.163:.053,gain,true);
+    schedule();
+  }
+  function schedule(){
+    clearTimeout(timer);
+    if(volume && day!==1)timer=setTimeout(call,(day===0?3700:1350)*(1+Math.random()));
+  }
+  function level(v) {
+    const change=!!volume!==!!v;
+    volume=v;
+    if(v && ctx.state==="suspended")ctx.resume().catch(()=>{});
+    bus.gain.setTargetAtTime(v?1:0,ctx.currentTime,.016);
+    wind.gain.setTargetAtTime(v*(day===1?.072:.178),ctx.currentTime,.22);
+    filter.frequency.setTargetAtTime([665,350,492,385][day],ctx.currentTime,.3);
+    if(change)schedule();
+  }
+  level.mood=i=>{day=i;level(volume);schedule();};
+  level.step=outdoor=>{
+    if(!volume)return;
+    pulse(0,145,78,.15,.41);
+    pulse(.024,outdoor?1370:875,275,.12,.068+Math.random()*.024);
+  };
+  level.fx=kind=>{
+    if(!volume)return;
+    if(kind==="seat"){
+      pulse(0,864,223,.38,.168);pulse(.084,193,107,.32,.22);
+    }else if(kind==="window"){
+      pulse(0,1560,611,.46,.11);pulse(.32,661,206,.085,.24);
+    }else{
+      pulse(0,717,225,.084,.22);pulse(.043,248,107,.21,.26);pulse(.057,288,199,.17,.014,true);
+    }
+  };
+  return level;
+}
+
+// Blender Z up, utara di tengah gambar. Semua sudut dalam derajat.
+const $=id=>document.getElementById(id), canvas=$('scene'),rad=Math.PI/180;
+const clip=(n,a,b)=>Math.max(a,Math.min(b,n));
+const small=matchMedia('(pointer:coarse)').matches||screen.width<740;
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let yaw=0,pitch=0,zoom=1,base=48,sx=1,sy=1,axes=[],raf=0,changed=true;
+function webgl(g){
+ function shader(type,code){
+  const sh=g.createShader(type);g.shaderSource(sh,code);g.compileShader(sh);
+  if(!g.getShaderParameter(sh,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(sh));
+  return sh;
+ }
+ const program=g.createProgram();
+ g.attachShader(program,shader(g.VERTEX_SHADER,`attribute vec2 pos;
+ varying vec2 xy;
+ void main(){xy=pos;gl_Position=vec4(pos,0.,1.);}`));
+ g.attachShader(program,shader(g.FRAGMENT_SHADER,`precision highp float;
+ varying vec2 xy;
+ uniform sampler2D pano;
+ uniform mat3 camera;
+ void main(){
+   vec3 r=normalize(camera*vec3(xy,1.0));
+   vec2 uv=vec2(.5+atan(r.x,r.y)/6.283185307,.5-asin(clamp(r.z,-1.,1.))/3.141592654);
+   gl_FragColor=texture2D(pano,uv);
+ }`));
+ g.linkProgram(program);
+ if(!g.getProgramParameter(program,g.LINK_STATUS))throw Error(g.getProgramInfoLog(program));
+ g.useProgram(program);
+ const v=g.getAttribLocation(program,'pos'), u=g.getUniformLocation(program,'camera');
+ g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());
+ g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
+ g.enableVertexAttribArray(v);g.vertexAttribPointer(v,2,g.FLOAT,false,0,0);
+ g.bindTexture(g.TEXTURE_2D,g.createTexture());
+ for(let k of [g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.LINEAR);
+ g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
+ return {max:g.getParameter(g.MAX_TEXTURE_SIZE),budget:small?570000:2100000,
+  upload(img){
+   g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,img);
+   if(g.getError()!==g.NO_ERROR)throw Error('Memori grafis tidak cukup');
+  },
+  draw(basis){
+   g.viewport(0,0,canvas.width,canvas.height);
+   g.uniformMatrix3fv(u,false,basis);g.drawArrays(g.TRIANGLES,0,3);
+  }};
+}
+// Fallback when acceleration is unavailable. Interpolate directions on small cells
+// and unwrap longitude at the rear seam. Only run after an actual camera change.
+function portable(){
+ const ctx=canvas.getContext('2d',{alpha:false});
+ let source,W,H,frame,out;
+ return {max:2048,budget:214000,
+  upload(img){
+   const c=document.createElement('canvas');c.width=W=img.naturalWidth;c.height=H=img.naturalHeight;
+   const cc=c.getContext('2d');cc.drawImage(img,0,0);
+   source=new Uint32Array(cc.getImageData(0,0,W,H).data.buffer);c.width=c.height=0;
+  },
+  draw(a){
+   let w=canvas.width,h=canvas.height;
+   if(!frame||w!==frame.width||h!==frame.height){
+    frame=ctx.createImageData(w,h);out=new Uint32Array(frame.data.buffer);
+   }
+   function ray(i,j){
+    const u=(i+.5)*2/w-1,v=1-(j+.5)*2/h;
+    const x=a[6]+u*a[0]+v*a[3],y=a[7]+u*a[1]+v*a[4],z=a[8]+u*a[2]+v*a[5];
+    return [(0.5+Math.atan2(x,y)/(Math.PI*2))*W,(.5-Math.atan2(z,Math.sqrt(x*x+y*y))/Math.PI)*H];
+   }
+   for(let y=0;y<h;y++){
+    let prev=ray(0,y);
+    for(let x=0;x<w;x+=8){
+     const end=ray(x+8,y);let dx=end[0]-prev[0];
+     if(dx>W/2)dx-=W;if(dx<-W/2)dx+=W;
+     const dy=(end[1]-prev[1])/8;dx/=8;
+     for(let i=0;i<8&&x+i<w;i++){
+      let q=Math.min(H-1,(prev[1]+dy*i)|0),p=(prev[0]+dx*i+W)&(W-1);
+      out[y*w+x+i]=source[q*W+p];
+     }
+     prev=end;
+    }
+   }
+   ctx.putImageData(frame,0,0);
+  }};
+}
+const gl=canvas.getContext('webgl',{alpha:false,depth:false,stencil:false,antialias:false,powerPreference:'low-power'});
+let renderer=gl?webgl(gl):portable();
+function render(){
+ raf=0;if(!active||document.hidden)return;
+ const w=innerWidth,h=innerHeight,aspect=w/h;
+ if(changed){
+  const d=Math.min(devicePixelRatio||1,Math.sqrt(renderer.budget/(w*h)),1.6);
+  canvas.width=Math.max(1,Math.round(w*d));canvas.height=Math.max(1,Math.round(h*d));
+  changed=false;
+ }
+ const a=yaw*rad,b=pitch*rad,sa=Math.sin(a),ca=Math.cos(a),sb=Math.sin(b),cb=Math.cos(b);
+ const vfov=base+clip((1.55-aspect)/.95,0,1)*(base<60?26:27);
+ sy=clip(Math.tan(vfov*rad/2)/zoom,.238,Math.min(1.36,1.89/aspect));sx=sy*aspect;
+ axes=[ca,-sa,0,-sa*sb,-ca*sb,cb,sa*cb,ca*cb,sb];
+ renderer.draw([ca*sx,-sa*sx,0,-sa*sb*sy,-ca*sb*sy,cb*sy,sa*cb,ca*cb,sb]);
+ syncPanel();updateMarkers(w,h);
+}
+function redraw(){if(!raf)raf=requestAnimationFrame(render)}
+function resize(){changed=true;measure();redraw()}
+function setZoom(x){zoom=clip(x,.72,2.55);redraw()}
+function orient(id){
+ [yaw,pitch,base]=views[id].angle;zoom=1;
+ if(innerWidth<innerHeight){if(id==='keluarga')yaw=57;if(id==='taman')yaw=-74}
+}
+const fingers=new Map();
+function distance(){
+ const [a,b]=[...fingers.values()];return Math.max(1,Math.hypot(a[0]-b[0],a[1]-b[1]));
+}
+canvas.onpointerdown=e=>{
+ stop();if(fingers.size>=2)return;
+ fingers.set(e.pointerId,[e.clientX,e.clientY]);
+ if(canvas.hasPointerCapture(e.pointerId)===false&&e.isTrusted)canvas.setPointerCapture(e.pointerId);
+};
+canvas.onpointermove=e=>{
+ const pt=fingers.get(e.pointerId);if(!pt)return;
+ let gap=fingers.size===2&&distance();
+ fingers.set(e.pointerId,[e.clientX,e.clientY]);
+ if(gap){setZoom(zoom*distance()/gap);return}
+ yaw-=Math.atan((e.clientX-pt[0])*2*sx/innerWidth)/rad;
+ pitch=clip(pitch+Math.atan((e.clientY-pt[1])*2*sy/innerHeight)/rad,-78,78);redraw();
+};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>fingers.delete(e.pointerId);
+canvas.onwheel=e=>{
+ e.preventDefault();stop();
+ setZoom(zoom*Math.exp(-clip(e.deltaY*(e.deltaMode?16:1),-120,120)*.002));
+};
+canvas.ondblclick=()=>{stop();setZoom(zoom>1.4?1:1.9)};
+$('plus').onclick=()=>{stop();setZoom(zoom*1.23)};
+$('minus').onclick=()=>{stop();setZoom(zoom/1.23)};
+window.addEventListener('resize',resize);
+window.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]')||!active)return;
+ switch(e.key){
+ case 'ArrowLeft':yaw-=8/zoom;break;
+ case 'ArrowRight':yaw+=8/zoom;break;
+ case 'ArrowUp':pitch=clip(pitch+6/zoom,-78,78);break;
+ case 'ArrowDown':pitch=clip(pitch-6/zoom,-78,78);break;
+ case 'PageDown':step(1);break;
+ case 'PageUp':step(-1);break;
+ case 'Home':orient(active);break;
+ case '+':case '=':setZoom(zoom*1.18);break;
+ case '-':setZoom(zoom/1.18);break;
+ case 'Escape':stop();return;
+ default:return;
+ }
+ stop();e.preventDefault();redraw()
+});
+
+// [heading, elevation, vertical field of view] and markers with world XYZ.
+// Keep visual targets in the opening when a room is around a corner.
+const views={
+ depan:{name:'Tampak depan',level:'Area luar',angle:[-92,7,56],
+  spots:[['pintu',10,25.15,1.35,'Masuk rumah'],['taman',13.5,27.72,.73,'Taman']]},
+ taman:{name:'Taman depan',level:'Area luar',angle:[-55,-7,72],detail:['Palem','Taman depan'],
+  spots:[['pintu',10,25.14,1.2,'Masuk rumah'],['depan',18,25.7,.23,'Ke jalan']]},
+ pintu:{name:'Pintu masuk',angle:[-90,-4,66],
+  spots:[['keluarga',6.18,25.52,.97,'Ruang keluarga'],['taman',12.5,25.48,.75,'Taman']]},
+ keluarga:{name:'Ruang keluarga',angle:[80,-11,68],detail:['BantalSofa','Sofa dan bantal'],
+  spots:[['sofa',8.06,27.84,.77,'Sofa'],['dapur',4.65,26.47,.67,'Ruang makan'],['tangga',6.18,24.33,.49,'Tangga'],['pintu',7.07,25.4,.86,'Pintu masuk']]},
+ sofa:{name:'Sudut sofa',angle:[0,-11,62],detail:['BantalSofa','Sofa dan bantal'],
+  spots:[['dapur',4.48,26.58,.71,'Ruang makan'],['keluarga',6.57,27.04,.79,'Ruang keluarga']]},
+ dapur:{name:'Dapur dan ruang makan',angle:[-141,-10,69],detail:['Anyaman','Rotan dan kayu'],
+  spots:[['tangga',6.05,23.25,.54,'Tangga'],['keluarga',7.54,27.41,.57,'Ruang keluarga']]},
+ tangga:{name:'Tangga',angle:[86,15,71],
+  spots:[['atas',8.75,22.77,2.03,'Lantai 2'],['dapur',5.9,26.4,.55,'Ruang makan'],['pintu',6.6,25.06,.9,'Pintu masuk']]},
+ atas:{name:'Selasar atas',level:'Lantai 2',angle:[-14,-4,79],
+  spots:[['utama',6.96,25.65,4.76,'Kamar utama'],['kedua',6.1,25.72,4.72,'Kamar kedua'],['tangga',6.38,23.92,3.48,'Turun']]},
+ utama:{name:'Kamar utama',level:'Lantai 2',angle:[36,-12,65],detail:['Bantal','Linen dan jahitan'],
+  spots:[['atas',7.02,25.56,4.48,'Selasar']]},
+ kedua:{name:'Kamar kedua',level:'Lantai 2',angle:[-45,-13,63],
+  spots:[['atas',5.85,25.61,4.33,'Selasar']]}
+};
+Object.assign(views,{
+ teras:{name:'Teras',level:'Area luar',angle:[-90,-3,69],spots:[['pintu',9.45,25.16,1.16,'Masuk rumah'],['taman',13.78,26.84,.74,'Taman'],['depan',18,25.37,.5,'Ke jalan']]},
+ lorong:{name:'Selasar',angle:[-28,-8,75],spots:[['pintu',8.7,25.16,.93,'Pintu masuk'],['keluarga',6.5,27.45,.81,'Ruang keluarga'],['dapur',4.65,26.46,.63,'Ruang makan'],['tangga',6.07,22.78,.49,'Tangga']]},
+ bordes:{name:'Belokan tangga',level:'Tangga',angle:[-49,6,75],spots:[['naik',7.75,23.92,3.5,'Naik'],['tangga',7.45,22.75,2.06,'Turun']]},
+ naik:{name:'Menuju lantai 2',level:'Tangga',angle:[-90,6,72],spots:[['simpang',6,23.98,3.93,'Lantai 2'],['bordes',9.21,23.96,2.5,'Turun']]},
+ simpang:{name:'Depan kamar',level:'Lantai 2',angle:[-7,-8,74],spots:[['atas',6.83,24.98,4.3,'Selasar atas'],['kedua',5.97,25.83,4.54,'Kamar kedua'],['naik',7.6,23.99,3.62,'Turun']]}
+});
+views.depan.spots[0]=['teras',10,25.15,1.35,'Ke teras'];
+views.taman.spots[0]=['teras',10,25.14,1.2,'Ke teras'];
+views.pintu.spots=[['lorong',6,25.16,.87,'Masuk'],['teras',11.5,25.16,1.15,'Teras']];
+views.tangga.spots[0]=['bordes',8.75,22.77,2.03,'Naik tangga'];
+views.atas.spots[2]=['simpang',6.1,24.86,4.37,'Depan kamar'];
+views.kedua.spots[0][0]='simpang';
+views.kedua.spots[0][4]='Depan kamar';
+const order=['depan','taman','teras','pintu','lorong','keluarga','sofa','dapur','tangga','bordes','naik','simpang','kedua','atas','utama'];
+const extra=['teras','lorong','naik','bordes','simpang'];
+const icons={
+ moon:'M20.6 14.1A9 9 0 0 1 9.9 3.4a9 9 0 1 0 10.7 10.7Z',
+ sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z',
+ sliders:'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+ full:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',exit:'M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4',
+ plan:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16M15 5v16',
+ plus:'M5 12h14M12 5v14',minus:'M5 12h14',reset:'M3 4v6h6M4 9a8.5 8.5 0 1 1 .8 8',
+ next:'M9 5l7 7-7 7',back:'M15 5l-7 7 7 7',pin:'M5 14l7-7 7 7',close:'M6 6l12 12M6 18L18 6',
+ play:'M6 4l13 8-13 8Z', pause:'M8 5v14M16 5v14',lens:'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0ZM15 15l6 6M8 10.5h5M10.5 8v5'
+};
+const ico=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+(paths[k]||'<path d="'+icons[k]+'"/>')+'</svg>';
+document.querySelectorAll('[data-icon]').forEach(el=>{el.insertAdjacentHTML('afterbegin',ico(el.dataset.icon));el.title=el.getAttribute('aria-label')||el.innerText});
+function describe(id,k,label){const el=$(id);el.innerHTML=ico(k);el.setAttribute('aria-label',label);el.title=label}
+function pressed(id,yes){$(id).setAttribute('aria-pressed',String(yes))}
+let active='',markers=[],show=true,avoid=[];
+function makeMarkers(){
+ $('spots').replaceChildren();
+ markers=views[active].spots.map(([target,x,y,z,label])=>{
+  const btn=document.createElement('button');
+  btn.className='spot';btn.innerHTML=ico('pin')+'<span>'+label+'</span>';
+  btn.onclick=()=>jump(target);$('spots').append(btn);
+  const origin=config.poses[active];
+  return {btn,x:x-origin[0],y:y-origin[1],z:z-origin[2]};
+ });
+ measure();
+}
+function measure(){
+ for(const m of markers){m.width=m.btn.offsetWidth;m.height=m.btn.offsetHeight}
+ avoid=[...document.querySelectorAll('header,.room,.actions,.switch,#map,#zoom,#notice')].map(b=>b.getBoundingClientRect());
+}
+function updateMarkers(w,h){
+ const boxes=[...avoid];
+ for(const {btn,x,y,z,width,height} of markers){
+  const dot=i=>axes[i]*x+axes[i+1]*y+axes[i+2]*z,t=dot(6);
+  const cx=w*.5*(1+dot(0)/(sx*t));
+  const left=Math.round(clip(cx-width/2,7,w-width-7));
+  const top=Math.round(h*.5*(1-dot(3)/(sy*t))-height*.36);
+  const right=left+width,bottom=top+height;
+  const ok=show&&!auto&&t>.01&&cx>15&&cx<w-15&&left>=6&&right<=w-6&&top>=6&&bottom<=h-6&&
+   !boxes.some(b=>left<b.right+5&&right>b.left-5&&top<b.bottom+6&&bottom>b.top-6);
+  btn.style.visibility=ok?'visible':'hidden';
+  if(ok){btn.style.transform='translate('+left+'px,'+top+'px)';boxes.push({left,right,top,bottom})}
+ }
+}
+function floorPlan(up){
+ const panel=$('drawing');
+ pressed('upper',up);pressed('lower',!up);
+ panel.classList.toggle('up',up);
+ const h=up?280:560;
+ const dots={depan:[127,539],taman:[211,433],pintu:[121,330],keluarga:[184,236],sofa:[226,309],dapur:[121,133],tangga:[48,227],atas:[92,127],utama:[211,210],kedua:[197,68]};
+ panel.innerHTML=blueprint(up);
+ const pose=panelPose();
+ if(up===pose.up){
+  const dot=document.createElement('span');
+  dot.className='location';dot.setAttribute('aria-label','Posisi Anda');
+  dot.style.left=clip(pose.u/7*100,3,97)+'%';dot.style.top=clip(((up?280:360)-pose.d*40)*100/h,2,97)+'%';
+  dot.style.transform='translate(-50%,-50%) rotate('+(90+pose.yaw)+'deg)';
+  panel.append(dot)
+ }
+ $('rooms').replaceChildren();
+ order.filter(k => !extra.includes(k)&&(views[k].level==='Lantai 2')===up).forEach(k=>{
+  const [x,y]=dots[k],title=views[k].name;
+  for(const pin of [false,true]){
+   const b=document.createElement('button');
+   b.setAttribute('aria-current',String((({teras:'taman',lorong:'pintu',naik:'tangga',bordes:'tangga',simpang:'atas'})[active]||active)===k));
+   b.onclick=()=>{$('plan').close();jump(k)};
+   if(pin){
+    b.className='pin';b.setAttribute('aria-label','Pilih '+title);b.title=title;
+    b.style.top=y/h*100+'%';
+    b.style.left=x/280*100+'%';panel.append(b)
+   }else{b.innerHTML=title+ico('next');$('rooms').append(b)}
+  }
+ })
+}
+$('lower').onclick=()=>floorPlan(false);
+$('upper').onclick=()=>floorPlan(true);
+$('map').onclick=()=>{if(active){stop();floorPlan(panelPose().up);$('plan').showModal()}};
+$('options').onclick=()=>{stop();$('settings').showModal()};
+$('reset').onclick=()=>{if(active){orient(active);redraw()}$('settings').close()};
+$('spotsToggle').onclick=()=>{show=!show;pressed('spotsToggle',show);$('spotsToggle').querySelector('span').textContent=show?'Aktif':'Nonaktif';redraw()};
+for(const d of document.querySelectorAll('dialog')){
+ d.querySelector('.close').onclick=()=>d.close();
+ d.addEventListener('click',e=>{
+  if(e.target!==d)return;
+  const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()
+ });
+}
+
+// Follow the photographic path without synthesizing pixels between viewpoints.
+const links={
+ depan:['teras','taman'],taman:['teras','depan'],teras:['pintu','taman','depan'],
+ pintu:['lorong','teras'],lorong:['keluarga','dapur','tangga','pintu'],
+ keluarga:['sofa','dapur','lorong'],sofa:['keluarga'],dapur:['keluarga','lorong'],
+ tangga:['bordes','lorong'],bordes:['naik','tangga'],naik:['simpang','bordes'],
+ simpang:['atas','kedua','naik'],atas:['utama','simpang'],utama:['atas'],kedua:['simpang']
+};
+const trail=[];
+let holding=null,repeat=0,readyImage=null,primeTimer=0;
+function facing(sign){
+ const here=config.poses[active],a=yaw*rad;
+ let choice=null,best=.19;
+ for(const id of links[active]){
+  const [x,y]=config.poses[id],X=x-here[0],Y=y-here[1];
+  const score=sign*(X*Math.sin(a)+Y*Math.cos(a))/Math.hypot(X,Y);
+  if(score>best){best=score;choice=id}
+ }
+ return choice
+}
+function warm(){
+ clearTimeout(primeTimer);
+ if(!active||document.hidden||navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType))return;
+ primeTimer=setTimeout(()=>{
+  if(pending||document.hidden||!active)return;
+  const id=order[(order.indexOf(active)+1)%order.length];
+  const mode=night?'malam':high?'detail':'pano';
+  if(readyImage?.key===mode+'/'+id)return;
+  const img=new Image();img.decoding='async';img.fetchPriority='low';img.src=url(mode,id);
+  readyImage={key:mode+'/'+id,img};
+  img.decode().catch(()=>{if(readyImage?.img===img)readyImage=null})
+ },500)
+}
+function halt(){
+ clearTimeout(repeat);holding=null
+}
+function follow(id){
+ if(!id||!active||active===id)return;
+ if(trail.at(-1)===id)trail.pop();
+ else{trail.push(active);if(trail.length>32)trail.shift()}
+ move(id)
+}
+function walk(delta,aim){
+ if(!active||pending)return;
+ const id=aim?(delta<0?trail.at(-1)||facing(-1):facing(1)):null;
+ follow(id||order[(order.indexOf(active)+delta+order.length)%order.length])
+}
+function hold(key,delta,aim){
+ halt();stop();holding=key;
+ walk(delta,aim);
+ const again=()=>{
+  if(holding!==key||document.hidden||document.querySelector('dialog[open]'))return halt();
+  if(!pending)walk(delta,false);
+  repeat=setTimeout(again,pending?950:240)
+ };
+ repeat=setTimeout(again,1050)
+}
+for(const [id,d] of [['prev',-1],['next',1]]){
+ const b=$(id);
+ b.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  b.setPointerCapture(e.pointerId);hold(e.pointerId,d,false)
+ });
+ b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>{if(e.pointerId===holding)halt()};
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('click',e=>{if(e.detail===0){stop();walk(d,false)}})
+}
+window.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||document.querySelector('dialog[open]'))return;
+ if(e.code==='Escape')halt();
+ if(!['KeyW','KeyS'].includes(e.code)||e.repeat)return;
+ e.preventDefault();hold(e.code,e.code==='KeyW'?1:-1,true)
+});
+window.addEventListener('keyup',e=>{if(holding===e.code)halt()});
+window.addEventListener('blur',halt);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){halt();clearTimeout(primeTimer)}else warm()});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.switch'))halt()},true);
+
+
+// A3 uses a single texture. Ignore stale decodes if the user changes rooms quickly.
+let startAngle=0,desired='depan',night=false,high=!!(config.hd&&!small&&renderer.max>=4096);
+let auto=false,autoPause=null,first=0,started=0,tick=0,serial=0,current='',pending=false,waitInfo,infoTimer,initial;
+const url=(dir,name)=>config.inline?config.files[dir+'/'+name]:dir+'/'+name+(dir==='fokus'?'.jpg':'.webp');
+function notify(msg,ms=2500){
+ clearTimeout(infoTimer);$('notice').textContent=msg;
+ if(active){measure();redraw()}
+ if(ms)infoTimer=setTimeout(()=>{$('notice').textContent='';measure();redraw()},ms);
+}
+function announce(){
+ const r=views[active];
+ $('name').textContent=r.name;$('floor').textContent=r.level||'Lantai 1';
+ $('closeup').hidden=!(config.focus&&r.detail)||night;
+ $('quality').hidden=!config.hd||renderer.max<4096||night;
+ $('night').hidden=!config.night;
+ pressed('night',night);pressed('high',high);pressed('low',!high);
+ readLighting();
+ canvas.setAttribute('aria-label','Panorama '+r.name+(night?' malam':' pagi')+'. Geser untuk menoleh.');
+ document.body.dataset.room=active;document.body.dataset.period=night?'malam':'pagi';
+ document.body.dataset.quality=current.split('/')[0];
+}
+async function move(id,keep=false){
+ const n=++serial;
+ desired=id;pending=true;
+ clearTimeout(waitInfo);
+ waitInfo=setTimeout(()=>notify('Membuka '+views[id].name.toLowerCase()+'…',0),320);
+ const mode=night?'malam':high?'detail':'pano';
+ const key=mode+'/'+id;
+ try{
+  if(key!==current){
+   const cached=readyImage?.key===key;
+   const image=cached?readyImage.img:new Image();
+   readyImage=null;
+   if(!cached)image.src=url(mode,id);
+   await image.decode();
+   if(serial!==n)return;
+   renderer.upload(image);
+   current=key;
+  }
+  clearTimeout(waitInfo);notify('',0);
+  if(!keep||active!==id){orient(id);startAngle=yaw}
+  active=id;pending=false;announce();makeMarkers();
+  if(location.protocol.startsWith('http')){
+   try{history.replaceState(null,'','#'+active+(night?'-malam':''))}catch{}
+  }
+  if(raf){cancelAnimationFrame(raf);raf=0}
+  render();warm();
+  if(!reduced&&!keep)canvas.animate([{opacity:.54},{opacity:1}],{duration:290,easing:'ease-out'});
+  if(initial){initial=false;document.fonts.ready.then(resize);if(!auto)notify(small?'Tahan tombol › untuk berkeliling.':'Tahan W atau tombol › untuk berkeliling.',3400)}
+ }catch(err){
+  if(serial!==n)return;
+  clearTimeout(waitInfo);
+  if(mode==='detail'){high=false;await move(id,keep);notify('Mode hemat aktif.');return}
+  if(mode==='malam'){night=false;await move(id,keep);notify('Tampilan malam belum tersedia.');return}
+  pending=false;stop();desired=active||'depan';
+  notify('Panorama belum terbuka. Coba muat ulang di browser.',0);
+  console.error(err);
+ }
+}
+function jump(id){halt();stop();follow(id)}
+function step(k){jump(order[(order.indexOf(desired)+k+order.length)%order.length])}
+
+$('high').onclick=()=>{high=true;$('settings').close();move(desired,true)};
+$('low').onclick=()=>{high=false;$('settings').close();move(desired,true)};
+$('full').hidden=!document.fullscreenEnabled;
+$('full').onclick=async()=>{
+ try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
+ catch{notify('Layar penuh tidak tersedia di browser ini.')}
+};
+document.addEventListener('fullscreenchange',()=>{describe('full',document.fullscreenElement?'exit':'full',document.fullscreenElement?'Keluar layar penuh':'Layar penuh');resize()});
+$('closeup').onclick=()=>{
+ stop();const [key,caption]=views[active].detail;
+ $('photoTitle').textContent=caption;
+ $('still').alt=caption;$('still').src=url('fokus',key);
+ $('photo').showModal()
+};
+$('photo').onclose=()=>$('still').removeAttribute('src');
+function togglePlay(){
+ const label=auto?'Jeda tur':autoPause!==null?'Lanjutkan':'Tur Otomatis';
+ $('play').innerHTML=ico(auto?'pause':'play')+label;$('play').title=label;pressed('play',auto);
+ $('play').setAttribute('aria-label',label);$('progress').hidden=!auto&&autoPause===null;
+ measure();redraw()
+}
+function stop(){
+ if(!auto&&autoPause===null)return;
+ auto=false;autoPause=null;clearTimeout(tick);togglePlay()
+}
+$('play').onclick=()=>{
+ if(auto){autoPause=Math.min(59999,performance.now()-started);auto=false;clearTimeout(tick);togglePlay();return}
+ if(!active)return;
+ halt();trail.length=0;auto=true;
+ if(autoPause===null)first=order.indexOf(active);
+ let prev=autoPause===null?-1:Math.floor(autoPause*order.length/60000),lastPaint=-Infinity;
+ started=performance.now()-(autoPause||0);autoPause=null;togglePlay();
+ function advance(){
+  if(!auto)return;
+  const t=performance.now()-started;
+  if(t>=60000){stop();return}
+  const i=Math.floor(t*order.length/60000);
+  if(i!==prev){prev=i;move(order[(first+i)%order.length])}
+  if(!reduced&&!pending&&active===desired&&t-lastPaint>=39){
+   lastPaint=t;
+   const p=t*order.length/60000-i;
+   yaw=startAngle-Math.cos(Math.PI*p)*8;
+   redraw()
+  }
+  $('progress').style.transform='scaleX('+(t/60000)+')';
+  tick=setTimeout(advance,reduced?180:42)
+ }
+ advance()
+};
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();serial++;notify('Menyiapkan ulang tampilan…',0)});
+canvas.addEventListener('webglcontextrestored',()=>{renderer=webgl(gl);current='';move(desired,true)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();fingers.clear()}else resize()});
+initial=true;
+function openLink(){
+ const [room,mode]=location.hash.slice(1).split('-');
+ stop();night=config.night&&mode==='malam';move(order.includes(room)?room:'depan');
+}
+window.addEventListener('hashchange',openLink);
+
+// Mirrored controls for both camera engines. All positions are metres in the same A3 plan.
+const isPano=!!$('spots');
+let sashPosition=0,sashOpen=false;
+let period=night?3:0, lamps=night;
+let soundEnabled=false, roomAudio=null, oldLevel=null, oldRoom='', oldPosition='', miniArrow;
+const times=['Pagi','Siang','Sore','Malam'];
+const dots=order.map(()=>{const el=document.createElement('i');$('dots').append(el);return el});
+const compactPanel=matchMedia('(max-width:925px),(max-height:570px)');
+function panelPose(){
+ if(!isPano){
+  if(!seated)return walker;
+  const [x,y]=sitPosition();return {u:y-22,d:10-x,up:false,yaw:walker.yaw}
+ }
+ const [x,y,z]=config.poses[active];
+ return {u:y-22,d:10-x,up:z>3.7,yaw}
+}
+let exploreState='';
+function syncExplore(){
+ const state=animation||pausedAt!==null?'release':active==='depan'&&(isPano||!district())?'enter':'home';
+ if(exploreState===state)return;
+ exploreState=state;
+ const label=state==='release'?'Jelajahi sendiri':state==='enter'?'Jelajahi 3D':'Tampilan Awal';
+ $('explore').innerHTML=ico(state==='home'?'home':'walk')+label;
+ $('explore').title=label;$('explore').setAttribute('aria-label',label)
+}
+function syncPanel(){
+ if(!active)return;
+ const atSite=!isPano&&district();
+ const sel=atSite?siteKey():active;
+ if(oldRoom!==sel){
+  if(oldRoom&&isPano&&roomAudio)roomAudio.step(config.poses[active][0]>10);
+  oldRoom=sel;
+  const targets=atSite?siteStops.map(v=>v[1]):order;
+  const key=sel==='jalan'?'gerbang':sel==='lintas'?'depan':sel;
+  dots.forEach((dot,i)=>{dot.hidden=i>=targets.length;dot.classList.toggle('selected',targets[i]===key)});
+  if(!isPano)for(const [id,a] of [['prev','sebelumnya'],['next','berikutnya']]){
+   const txt=(atSite?'Lokasi ':'Ruang ')+a;
+   $(id).title=txt;$(id).setAttribute('aria-label',txt)
+  }
+ }
+ if(!isPano){
+  syncExplore();
+  const noPano=district()||['belakang','cuci','samping'].includes(active);
+  if($('pano').hidden!==noPano)$('pano').hidden=noPano;
+  const hidden=animation||pausedAt!==null||(!seated&&!nearBench()&&(walker.up||walker.d<.78||walker.d>2.76||walker.u<4.25||walker.u>6.05));
+  if($('sit').hidden!==hidden)$('sit').hidden=hidden
+ }
+ if(compactPanel.matches)return;
+ const p=panelPose(),up=p.up,site=!isPano&&district(),level=site?'site':up;
+ if(oldLevel!==level){
+  oldLevel=level;oldPosition='';
+  const el=$('mini');
+  el.classList.toggle('up',up||site);
+  el.innerHTML=(site?estateSVG():blueprint(up))+'<i></i>';miniArrow=el.lastChild
+ }
+ const x=site?(10-p.d)/.6:Math.min(94,Math.max(6,p.u/(up||isPano?7:8)*100)),y=site?Math.min(95,100-(p.u+22)/.6):Math.min(95,Math.max(5,((up?280:isPano?360:400)-p.d*40)*100/(up?280:isPano?560:600)));
+ const pos=x.toFixed(1)+' '+y.toFixed(1)+' '+Math.round(p.yaw);
+ if(oldPosition!==pos){
+  oldPosition=pos;
+  miniArrow.style.left=x+'%';miniArrow.style.top=y+'%';
+  miniArrow.style.transform='translate(-50%,-50%) rotate('+((site?0:90)+p.yaw)+'deg)'
+ }
+}
+function readLighting(){
+ if(isPano)period=night?3:0;
+ document.body.dataset.time=period;
+ describe('mood',['sunrise','sun','sunset','moon'][period],'Atur suasana · '+times[period]);
+ for(const b of document.querySelectorAll('[data-period]'))b.setAttribute('aria-pressed',String(+b.dataset.period===period));
+ if(!isPano){
+  pressed('lamps',lamps);$('lamps').querySelector('span').textContent=lamps?'Nyala':'Mati';
+  document.querySelector('main').classList.toggle('dark',night)
+ }
+ roomAudio?.mood(period)
+}
+function showPanel(id){
+ if(isPano){halt();stop()}else release();
+ $(id).showModal()
+}
+$('mood').onclick=()=>showPanel('lighting');
+$('info').onclick=()=>{if(!isPano)readPlot();showPanel('details')};
+$('showMap').onclick=()=>{$('details').close();$('map').click()};
+for(const b of document.querySelectorAll('[data-period]'))b.onclick=()=>{
+ const value=Number(b.dataset.period);
+ $('lighting').close();
+ if(value===period)return;
+ period=value;night=period===3;lamps=period>=2;readLighting();
+ if(isPano)move(desired,true);else redraw()
+};
+function audioState(){
+ const audible=soundEnabled&&!document.hidden&&(isPano||$('gallery').hidden);
+ roomAudio?.(audible?.44:0);
+ describe('sound',soundEnabled?'sound':'mute',soundEnabled?'Matikan suara':'Aktifkan suara');
+ pressed('sound',soundEnabled)
+}
+function getSound(){return soundEnabled}
+function setSound(on){
+ if(on&&!roomAudio){
+  try{roomAudio=ambience();roomAudio.mood(period)}
+  catch{$('sound').disabled=true;$('sound').title='Suara tidak tersedia di browser ini';return}
+ }
+ soundEnabled=on;audioState()
+}
+$('sound').onclick=()=>setSound(!soundEnabled);
+document.addEventListener('visibilitychange',audioState);
+window.addEventListener('pagehide',()=>roomAudio?.(0));
+window.addEventListener('pageshow',audioState);
+let stepDist=0,stepAt=0;
+function playMovement(delta,doorOpened,now){
+ if(!soundEnabled)return;
+ if(doorOpened)roomAudio.fx('door');
+ if(delta>.8){stepDist=0;return}
+ stepDist+=delta;
+ if(stepDist>.62&&now-stepAt>230){
+  stepDist=0;stepAt=now;roomAudio.step(walker.d<0||walker.d>8||walker.u>7)
+ }
+}
+function seat(on){
+ if(seated===on)return;
+ seated=on;
+ $('sit').innerHTML=ico(on?'walk':'sofa')+(on?'Berdiri':'Duduk');
+ $('sit').title=on?'Berdiri':'Duduk';
+ if(on){walker.yaw=district()&&walker.u<19.4?0:180;walker.pitch=-7;walker.zoom=1}
+ roomAudio?.fx('seat');redraw()
+}
+if(!isPano){
+ $('explore').onclick=()=>{
+  if(animation||pausedAt!==null){release();redraw();return}
+  jump(!district()&&active==='depan'?'pintu':'depan')
+ };
+ $('windowSwitch').onclick=()=>{
+  sashOpen=!sashOpen;pressed('windowSwitch',sashOpen);
+  $('windowSwitch').querySelector('span').textContent=sashOpen?'Terbuka':'Tertutup';
+  roomAudio?.fx('window');$('lighting').close();redraw()
+ };
+ $('lamps').onclick=()=>{lamps=!lamps;readLighting();$('lighting').close();redraw()};
+ for(const [id,delta] of [['prev',-1],['next',1]])$(id).onclick=()=>{
+  if(!district()){jump(order[(order.indexOf(active)+delta+order.length)%order.length]);return}
+  const key=siteKey(),idx= key==='jalan'?0:key==='lintas'?siteStops.length-1:Math.max(0,siteStops.findIndex(s=>s[1]===key));
+  jump(siteStops[(idx+delta+siteStops.length)%siteStops.length][1])
+ };
+ $('sit').onclick=()=>{release();manual();seat(!seated)}
+}
+readLighting();
+
+openLink();</script>
+</body></html>

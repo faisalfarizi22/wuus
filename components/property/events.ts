@@ -2,6 +2,9 @@ import { track } from "@vercel/analytics";
 export type EventName =
   | "tur_dimulai"
   | "tipe_diganti"
+  | "peta_dibuka"
+  | "kavling_dipilih"
+  | "masuk_interior"
   | "tautan_disalin"
   | "klik_kontak"
   | "formulir_berhasil";

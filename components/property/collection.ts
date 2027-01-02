@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 
 type TourSource =
-  | { view?: "legacy"; id?: never }
-  | { view: "koleksi"; id: string }
-  | { view: "kawasan"; id: string; cover: string };
+  | { view?: "legacy"; id?: never; type: number }
+  | { view: "koleksi"; id: string; type: number }
+  | { view: "kawasan"; id: string; cover: string; units: string[]; type?: never };
 
 type Home = TourSource & {
   project: string;
   slug: string;
   name: string;
-  type: number;
   label: string;
   area: string;
   note: string;
@@ -25,6 +24,19 @@ type Home = TourSource & {
 };
 export type Property = Home & ({ example: true } | { example: false; agent: `https://wa.me/${string}` });
 export const collection: Property[] = [
+  {
+    example: true,
+    project: "kawasan",
+    slug: "serambi-grove",
+    view: "kawasan",
+    id: "serambi-grove",
+    name: "Serambi Grove",
+    label: "Kawasan perumahan · 12 kavling",
+    area: "120 m² per kavling",
+    note: "Susuri taman dan lihat fasad 12 rumah. Di A3, Anda bisa masuk hingga lantai dua dan menjelajahi teras belakang.",
+    cover: "/tours/kawasan/serambi-grove/sampul.webp",
+    units: ["A1", "A2", "A3", "A4", "A5", "A6", "B1", "B2", "B3", "B4", "B5", "B6"],
+  },
   {
     example: true,
     project: "rumah",
@@ -79,10 +91,14 @@ export const collection: Property[] = [
 ];
 export const propertyBridge = "WUUS membantu usaha tampil dan menjual secara online, termasuk properti yang bisa dijelajahi sebelum dibangun.";
 export const featuredHome = collection.find(item => item.id === "aksara")!;
-export const tourTitle = (item: Property) =>
-  item.name + " · " + item.label + (item.example ? " | Contoh desain" : "");
-export const tourUrl = (item: Property) => `/tur/${item.project}/${item.slug}`;
-export const collectionCover = (item: Property) => item.cover ?? `/tours/${item.type}.webp`;
+export const validUnit = (item: Property, value: unknown): value is string =>
+  item.view === "kawasan" && typeof value === "string" && item.units.includes(value);
+export const tourTitle = (item: Property, unit?: string) =>
+  item.name + " · " + (validUnit(item, unit) ? "Kavling " + unit : item.label) + (item.example ? " | Contoh desain" : "");
+export const tourUrl = (item: Property, unit?: string) =>
+  `/tur/${item.project}/${item.slug}` + (validUnit(item, unit) ? "?unit=" + encodeURIComponent(unit) : "");
+export const collectionCover = (item: Property, unit?: string) =>
+  validUnit(item, unit) ? `/tours/kawasan/${item.id}/kavling/${unit}.jpg` : item.cover ?? `/tours/${item.type}.webp`;
 export const consultation = (service: "tur" | "website" | "konsultasi") =>
   "/inquiries?jenis=general&utm_source=properti-3d&utm_medium=website&utm_campaign=" + service;
 

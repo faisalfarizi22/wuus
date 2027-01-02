@@ -7,7 +7,7 @@ import s from "@/components/property/property.module.css";
 
 export const metadata = propertyMeta(
   "Katalog tur properti 3D | WUUS",
-  "Jelajahi contoh desain rumah satu dan dua lantai, lihat denah, lalu bagikan tautan tur.",
+  "Jelajahi kawasan Serambi Grove dan contoh rumah satu atau dua lantai. Lihat denah dan bagikan tautan tur.",
   "/properti-3d/katalog",
 );
 
